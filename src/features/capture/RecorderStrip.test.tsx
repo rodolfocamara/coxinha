@@ -242,7 +242,7 @@ it('records into the calendar meeting under way, and the arrow offers recording 
     endsAt: at(55),
     cancelled: false,
     allDay: false,
-    attendees: [{ name: 'Ana', email: 'y@example.com' }],
+    attendees: [{ name: 'Ana', email: 'ana@example.com' }],
   };
   const lunch = {
     ...roadmap,
