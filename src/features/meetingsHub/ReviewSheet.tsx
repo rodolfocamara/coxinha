@@ -44,6 +44,7 @@ export function ReviewSheet({
           isLive={isLive}
           attention={attention}
           onSelect={onOpen}
+          onNavigate={() => onOpenChange(false)}
         />
       ) : (
         <EmptyState title={k('reviewEmpty')} description={k('reviewEmptyHint')} />

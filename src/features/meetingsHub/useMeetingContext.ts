@@ -13,7 +13,7 @@ import type { MeetingRow } from './meetingRows';
 import type { DetailPanel } from './meetingsSearch';
 
 /** The same meeting commands for a calendar block, a row, the peek and Hoje. */
-export function useMeetingContext(row: MeetingRow | null) {
+export function useMeetingContext(row: MeetingRow | null, beforeNavigate?: () => void) {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const label = (key: string) => t(`contextMenu.${key}`);
@@ -22,8 +22,9 @@ export function useMeetingContext(row: MeetingRow | null) {
     const event = row.kind === 'recording' ? null : row.event;
     const session = row.kind === 'session' ? row.session : null;
     const meetingId = session?.meeting_id ?? (row.kind === 'recording' ? row.recording.id : null);
-    const open = (panel?: DetailPanel) =>
-      session
+    const open = (panel?: DetailPanel) => {
+      beforeNavigate?.();
+      return session
         ? navigate({
             to: '/meetings/$sessionId',
             params: { sessionId: session.id },
@@ -40,6 +41,7 @@ export function useMeetingContext(row: MeetingRow | null) {
                   : {}),
             },
           });
+    };
     const capture = useCaptureStore.getState();
     const busy = !!capture.status?.active || !!capture.busy;
     const actions: ContextAction[] = [
@@ -71,6 +73,7 @@ export function useMeetingContext(row: MeetingRow | null) {
         label: label('record'),
         disabled: busy,
         run: async () => {
+          beforeNavigate?.();
           const createdId = await recordMeetingTarget(session, event);
           if (createdId)
             await navigate({ to: '/meetings/$sessionId', params: { sessionId: createdId } });

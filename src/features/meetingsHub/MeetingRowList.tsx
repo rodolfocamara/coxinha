@@ -14,6 +14,7 @@ type Props = {
   rows: MeetingRow[];
   selectedKey?: string | null;
   onSelect: (row: MeetingRow) => void;
+  onNavigate?: () => void;
   isLive: (row: MeetingRow) => boolean;
   attention: (row: MeetingRow) => Attention;
   now: Date;
@@ -33,7 +34,7 @@ export function MeetingRowList(p: Props) {
 }
 
 function RowButton({ row, ...p }: Props & { row: MeetingRow }) {
-  const context = useMeetingContext(row);
+  const context = useMeetingContext(row, p.onNavigate);
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const selected = p.selectedKey === row.key;

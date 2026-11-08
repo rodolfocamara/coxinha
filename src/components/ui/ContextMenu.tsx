@@ -87,6 +87,19 @@ export function ContextMenuProvider({ children }: { children: ReactNode }) {
   const selected = useRef(false);
   useEscapeLayer(open, () => setOpen(false), { modal: true, scope: 'context-menu' });
 
+  useEffect(() => {
+    if (!container) return;
+    const owner = container;
+    const detached = () => {
+      if (!owner.isConnected) setContainer((current) => (current === owner ? null : current));
+    };
+    detached();
+    // Radix Presence may remove its portal after this provider's layout phase.
+    const observer = new MutationObserver(detached);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [container]);
+
   function prepare(event: MouseEvent<HTMLDivElement>) {
     if (!(event.target instanceof Element)) return;
     const target = event.target;
@@ -241,7 +254,7 @@ export function ContextMenuProvider({ children }: { children: ReactNode }) {
               <X size={14} />
             </button>
           </div>,
-          container ?? document.body
+          container?.isConnected ? container : document.body
         )}
     </RegistryContext.Provider>
   );
