@@ -63,6 +63,7 @@ export function RecorderStrip() {
   const autoStop = useAutoStop();
   const ended = useEndedWithCall();
   const callPrompt = useAutoRecord((s) => s.status?.prompt);
+  const binding = useAutoRecord((s) => s.status?.binding);
   const sessions = sessionListCache((s) => s.data);
   const work = useBackgroundWork();
   const background = work && <BackgroundLine text={work} />;
@@ -96,10 +97,11 @@ export function RecorderStrip() {
 
   const detecting = detection.enabled && !detection.failed && !detection.status?.unavailable;
   const nextCall: ActiveCall | undefined =
-    detecting && active && detection.recordedCallKey
+    detecting && active && binding?.meetingId === active.meetingId && binding.calls.length > 0
       ? detection.status?.calls.find(
           (c) =>
-            callKey(c) !== detection.recordedCallKey && !detection.dismissed.includes(callKey(c))
+            !binding.calls.some((f) => callKey(f) === callKey(c)) &&
+            !detection.dismissed.includes(callKey(c))
         )
       : undefined;
   const pendingCall: ActiveCall | undefined =

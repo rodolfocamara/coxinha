@@ -73,7 +73,6 @@ beforeEach(async () => {
     failed: false,
     recording: false,
     dismissed: [],
-    recordedCallKey: null,
     alertedNextCallKeys: [],
   });
 });

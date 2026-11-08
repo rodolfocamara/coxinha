@@ -61,7 +61,6 @@ beforeEach(async () => {
     failed: false,
     recording: false,
     dismissed: [],
-    recordedCallKey: null,
     alertedNextCallKeys: [],
   });
   useDirectCapture.setState({ busy: false, attempt: null, error: null, receipt: null });

@@ -23,8 +23,6 @@ export const useMeetingDetection = create<{
   failed: boolean;
   recording: boolean;
   dismissed: string[];
-  /** UI selection for the next-call prompt, not call-lifecycle state. */
-  recordedCallKey: string | null;
   alertedNextCallKeys: string[];
 }>(() => ({
   enabled: false,
@@ -32,6 +30,5 @@ export const useMeetingDetection = create<{
   failed: false,
   recording: false,
   dismissed: [],
-  recordedCallKey: null,
   alertedNextCallKeys: [],
 }));

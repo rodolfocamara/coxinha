@@ -9,7 +9,9 @@ use std::sync::atomic::Ordering;
 #[derive(Default, Deserialize, Type)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SettingsUpdate {
+    #[serde(default)]
     pub enabled: Option<bool>,
+    #[serde(default)]
     pub stop_when_call_ends: Option<bool>,
     #[serde(default, deserialize_with = "present_source")]
     pub mic_source: Option<Option<String>>,

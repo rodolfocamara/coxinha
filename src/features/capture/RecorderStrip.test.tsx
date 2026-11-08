@@ -85,7 +85,6 @@ beforeEach(async () => {
     failed: false,
     recording: false,
     dismissed: [],
-    recordedCallKey: null,
     alertedNextCallKeys: [],
   });
   useDirectCapture.setState({ busy: false, attempt: null, error: null, receipt: null });
@@ -171,6 +170,7 @@ it('prompts to stop when the recorded call ends, and focuses the window', async 
 });
 
 it('offers to record a back-to-back call as a new meeting', async () => {
+  useAutoRecord.setState({ status: backendStatus(null) });
   useCaptureStore.setState({ status: live() });
   acceptDetectionStatus(detection, true);
   render(<RecorderStrip />);
