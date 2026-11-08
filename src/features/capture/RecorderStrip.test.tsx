@@ -5,6 +5,7 @@ import i18n from '../../lib/i18n';
 import type { ActiveCall } from '../../lib/bindings';
 import { useDirectCapture } from '../detection/directCapture';
 import { acceptDetectionStatus, callKey, useMeetingDetection } from '../detection/meetingDetection';
+import { acceptAutoRecord, useAutoRecord, type AutoRecordStatus } from './autoRecord';
 import { initialCaptureState, useCaptureStore } from './captureStore';
 import { useLiveStatus } from './live';
 import { RecorderStrip, formatElapsed } from './RecorderStrip';
@@ -56,6 +57,22 @@ const live = (paused = false) => ({
 });
 const idle = { active: null, error: null };
 
+function backendStatus(reason: 'call' | 'silence' | null): AutoRecordStatus {
+  return {
+    settings: {
+      enabled: false,
+      detectionEnabled: true,
+      stopWhenCallEnds: false,
+      micSource: null,
+      outputSource: null,
+    },
+    binding: { sessionId: null, meetingId: 'm1', calls: [call], keep: false },
+    stopInMs: null,
+    ended: null,
+    prompt: reason ? { meetingId: 'm1', call, reason } : null,
+  };
+}
+
 beforeEach(async () => {
   await i18n.changeLanguage('en');
   vi.clearAllMocks();
@@ -68,9 +85,7 @@ beforeEach(async () => {
     failed: false,
     recording: false,
     dismissed: [],
-    trackedCall: null,
     recordedCallKey: null,
-    callEndedPrompt: null,
     alertedNextCallKeys: [],
   });
   useDirectCapture.setState({ busy: false, attempt: null, error: null, receipt: null });
@@ -82,6 +97,7 @@ beforeEach(async () => {
   library.pause.mockResolvedValue(live(true));
   createSession.mockResolvedValue({ id: 'new-session' });
   vi.mocked(invoke).mockResolvedValue(live());
+  useAutoRecord.setState({ status: null, stopAt: null });
 });
 afterEach(() => cleanup());
 
@@ -147,7 +163,7 @@ it('prompts to stop when the recorded call ends, and focuses the window', async 
   useCaptureStore.setState({ status: live() });
   acceptDetectionStatus(detection, true);
   render(<RecorderStrip />);
-  act(() => acceptDetectionStatus({ ...detection, calls: [] }, true));
+  act(() => acceptAutoRecord(backendStatus('call')));
   await waitFor(() => expect(windowBridge.setFocus).toHaveBeenCalledOnce());
   expect(screen.getByRole('alert')).toHaveTextContent('The Microsoft Teams call ended');
   fireEvent.click(screen.getByRole('button', { name: 'Stop and save' }));
@@ -280,16 +296,12 @@ it('records into the calendar meeting under way, and the arrow offers recording 
 it('says when the call went silent, and keeps recording on request', async () => {
   useCaptureStore.setState({ status: live() });
   acceptDetectionStatus(detection, true);
-  useMeetingDetection.setState({
-    trackedCall: call,
-    recordedCallKey: callKey(call),
-    callEndedPrompt: call,
-    endedBy: 'silence',
-  });
+  acceptAutoRecord(backendStatus('silence'));
+  vi.mocked(invoke).mockResolvedValue(backendStatus(null));
   render(<RecorderStrip />);
   expect(screen.getByRole('alert')).toHaveTextContent(
     'No one has spoken in the Microsoft Teams call for 2 minutes. Did it end?'
   );
   fireEvent.click(screen.getByRole('button', { name: 'Keep recording' }));
-  expect(useMeetingDetection.getState().callEndedPrompt).toBeNull();
+  await waitFor(() => expect(useAutoRecord.getState().status?.prompt).toBeNull());
 });

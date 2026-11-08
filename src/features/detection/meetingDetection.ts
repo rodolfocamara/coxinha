@@ -1,133 +1,70 @@
-import { create } from 'zustand';
-import { isTauri } from '@tauri-apps/api/core';
-import { getCurrentWindow } from '@tauri-apps/api/window';
-import type { ActiveCall } from '../../lib/bindings';
-import { autoStopsCall, updateAutoRecord, useAutoRecord } from '../capture/autoRecord';
+import { invoke, isTauri } from '@tauri-apps/api/core';
+import type { ActiveCall, DetectionStatus } from '../../lib/bindings';
+import { callKey, focusMainWindow, useMeetingDetection } from './detectionState';
+export { callKey, focusMainWindow, useMeetingDetection } from './detectionState';
+export type { DetectionStatus } from '../../lib/bindings';
+import { acceptAutoRecord, refreshAutoRecord, type AutoRecordStatus } from '../capture/autoRecord';
 
-const preference = 'coxinha:meeting-detection';
-function enabledPreference() {
+const legacyPreference = 'coxinha:meeting-detection';
+// Reads and writes share one queue. A delayed read cannot undo a newer intent.
+let pending: Promise<unknown> = Promise.resolve();
+let revision = 0;
+function request<T>(operation: () => Promise<T>) {
+  const next = pending.catch(() => {}).then(operation);
+  pending = next;
+  return next;
+}
+export async function refreshDetection(recording: boolean) {
+  if (!isTauri()) return;
+  const observed = revision;
   try {
-    return localStorage.getItem(preference) !== 'false';
+    let legacyEnabled: boolean | null = null;
+    try {
+      const saved = localStorage.getItem(legacyPreference);
+      if (saved !== null) legacyEnabled = saved !== 'false';
+    } catch {
+      /* Backend defaults apply when browser storage is unavailable. */
+    }
+    const status = await request(() =>
+      invoke<DetectionStatus>('call_detection_status', { legacyEnabled })
+    );
+    try {
+      localStorage.removeItem(legacyPreference);
+    } catch {
+      /* Migration is already durable. */
+    }
+    if (revision === observed) acceptDetectionStatus(status, recording);
   } catch {
-    return true;
+    if (revision === observed) useMeetingDetection.setState({ failed: true });
   }
 }
-export type DetectionStatus = {
-  enabled: boolean;
-  supported: boolean;
-  unavailable: boolean;
-  calls: ActiveCall[];
-};
-export const callKey = (call: ActiveCall) => `${call.pid}:${call.process_name}:${call.detected_at}`;
-
-export async function focusMainWindow() {
+export async function setDetectionEnabled(enabled: boolean) {
+  const observed = ++revision;
   try {
-    if (!isTauri()) return;
-    const win = getCurrentWindow();
-    await win.show();
-    await win.unminimize();
-    await win.setFocus();
+    const status = await request(() =>
+      invoke<DetectionStatus>('set_call_detection_enabled', { enabled })
+    );
+    if (revision === observed)
+      acceptDetectionStatus(status, useMeetingDetection.getState().recording);
+    await refreshAutoRecord();
   } catch {
-    /* Window API unavailable outside desktop runtime or when unmocked in tests. */
+    if (revision === observed) useMeetingDetection.setState({ failed: true });
   }
 }
-
-export const useMeetingDetection = create<{
-  enabled: boolean;
-  status: DetectionStatus | null;
-  failed: boolean;
-  recording: boolean;
-  dismissed: string[];
-  trackedCall: ActiveCall | null;
-  recordedCallKey: string | null;
-  callEndedPrompt: ActiveCall | null;
-  /** Why the prompt shows: the call's streams closed, or nobody spoke for a while. */
-  endedBy: 'call' | 'silence' | null;
-  /** Last time the recorded call's output carried sound (spec 0114). */
-  lastOutputAt: number | null;
-  alertedNextCallKeys: string[];
-}>(() => ({
-  enabled: enabledPreference(),
-  status: null,
-  failed: false,
-  recording: false,
-  dismissed: [],
-  trackedCall: null,
-  recordedCallKey: null,
-  callEndedPrompt: null,
-  endedBy: null,
-  lastOutputAt: null,
-  alertedNextCallKeys: [],
-}));
-
-export function setDetectionEnabled(enabled: boolean) {
-  // ADR 0023: without detection there is nothing to record automatically.
-  if (!enabled && useAutoRecord.getState().status?.settings.enabled)
-    void updateAutoRecord({ enabled: false }).catch(() => {});
-  try {
-    localStorage.setItem(preference, String(enabled));
-  } catch {
-    /* Session preference still applies. */
-  }
-  useMeetingDetection.setState({
-    enabled,
-    status: null,
-    dismissed: [],
-    trackedCall: null,
-    recordedCallKey: null,
-    callEndedPrompt: null,
-    alertedNextCallKeys: [],
-  });
-}
-
 export function dismissCall(key: string) {
   useMeetingDetection.setState((s) => ({
     dismissed: [...s.dismissed.filter((k) => k !== key), key].slice(-64),
   }));
 }
-
-export function trackRecordedCall(call: ActiveCall) {
+export async function trackRecordedCall(call: ActiveCall) {
   const key = callKey(call);
   useMeetingDetection.setState((s) => ({
     recording: true,
-    trackedCall: call,
     recordedCallKey: key,
-    callEndedPrompt: null,
-    endedBy: null,
-    lastOutputAt: null,
     dismissed: [...s.dismissed.filter((k) => k !== key), key].slice(-64),
   }));
-}
-
-export function acknowledgeCallEnded() {
-  // "Continuar gravando" restarts the silence clock instead of asking again at once.
-  useMeetingDetection.setState({ callEndedPrompt: null, endedBy: null, lastOutputAt: Date.now() });
-}
-
-/** Two minutes without the other side's audio is a second sign the call is over. */
-export const SILENCE_MS = 120_000;
-const OUTPUT_FLOOR = 0.01;
-
-/**
- * Spec 0114: a browser can keep its microphone stream after the owner leaves
- * a meeting, so stream presence alone may never end the call. While a
- * detected call is recorded, a long silence on the output track asks too.
- */
-export function observeCallAudio(
-  active: { paused: boolean; output: { peak: number } } | null | undefined,
-  now = Date.now()
-) {
-  let shouldFocus = false;
-  useMeetingDetection.setState((s) => {
-    if (!active || active.paused || !s.recordedCallKey || !s.enabled)
-      return s.lastOutputAt === null ? s : { lastOutputAt: null };
-    if (s.lastOutputAt === null || active.output.peak >= OUTPUT_FLOOR) return { lastOutputAt: now };
-    // The backend only stops on the call's end, so silence still asks (spec 0118).
-    if (s.callEndedPrompt || !s.trackedCall || now - s.lastOutputAt < SILENCE_MS) return s;
-    shouldFocus = true;
-    return { callEndedPrompt: s.trackedCall, endedBy: 'silence' as const };
-  });
-  if (shouldFocus) void focusMainWindow();
+  // Capture is already acknowledged; a failed association cannot undo ownership.
+  if (isTauri()) acceptAutoRecord(await invoke<AutoRecordStatus>('auto_record_follow', { call }));
 }
 
 export function acceptDetectionStatus(status: DetectionStatus, recording: boolean) {
@@ -135,66 +72,32 @@ export function acceptDetectionStatus(status: DetectionStatus, recording: boolea
   let shouldFocus = false;
   useMeetingDetection.setState((s) => {
     const dismissed = s.dismissed.filter((k) => keys.has(k));
-    const alertedNextCallKeys = s.alertedNextCallKeys.filter((k) => keys.has(k));
-    if (!recording || status.unavailable || !s.enabled) {
-      return {
-        status,
-        recording,
-        failed: false,
-        dismissed,
-        trackedCall: null,
-        recordedCallKey: null,
-        callEndedPrompt: null,
-        endedBy: null,
-        alertedNextCallKeys: [],
-      };
-    }
-    let trackedCall = s.trackedCall;
-    let recordedCallKey = s.recordedCallKey;
-    let callEndedPrompt = s.callEndedPrompt;
-    let endedBy = s.endedBy;
-    if (!recordedCallKey && status.calls.length > 0) {
-      trackedCall = status.calls[0];
-      recordedCallKey = callKey(status.calls[0]);
-      callEndedPrompt = null;
-    } else if (trackedCall && !keys.has(callKey(trackedCall))) {
-      // With automatic stop on, the strip shows the backend countdown instead.
-      if (!autoStopsCall(trackedCall)) {
-        callEndedPrompt = trackedCall;
-        endedBy = 'call';
-        shouldFocus = true;
-      }
-      trackedCall = null;
-    }
-    const nextCalls = recordedCallKey
+    const recordedCallKey =
+      recording && status.enabled && !status.unavailable
+        ? (s.recordedCallKey ?? (status.calls[0] ? callKey(status.calls[0]) : null))
+        : null;
+    const next = recordedCallKey
       ? status.calls.filter(
           (c) => callKey(c) !== recordedCallKey && !dismissed.includes(callKey(c))
         )
       : [];
-    const nextAlerted = [...alertedNextCallKeys];
-    for (const nextCall of nextCalls) {
-      const k = callKey(nextCall);
-      if (!nextAlerted.includes(k)) {
-        nextAlerted.push(k);
+    const alertedNextCallKeys = s.alertedNextCallKeys.filter((k) => keys.has(k));
+    for (const call of next) {
+      const key = callKey(call);
+      if (!alertedNextCallKeys.includes(key)) {
+        alertedNextCallKeys.push(key);
         shouldFocus = true;
       }
     }
-    if (nextCalls.length > 0) {
-      callEndedPrompt = null;
-    }
     return {
       status,
+      enabled: status.enabled,
       recording,
       failed: false,
       dismissed,
-      trackedCall,
       recordedCallKey,
-      callEndedPrompt,
-      endedBy: callEndedPrompt ? endedBy : null,
-      alertedNextCallKeys: nextAlerted,
+      alertedNextCallKeys,
     };
   });
-  if (shouldFocus) {
-    void focusMainWindow();
-  }
+  if (shouldFocus) void focusMainWindow();
 }

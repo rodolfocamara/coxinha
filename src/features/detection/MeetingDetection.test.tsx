@@ -61,9 +61,7 @@ beforeEach(async () => {
     failed: false,
     recording: false,
     dismissed: [],
-    trackedCall: null,
     recordedCallKey: null,
-    callEndedPrompt: null,
     alertedNextCallKeys: [],
   });
   useDirectCapture.setState({ busy: false, attempt: null, error: null, receipt: null });
@@ -77,37 +75,46 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
 });
-it('exposes a persisted settings switch and the unavailable state', () => {
+it('changes the switch only after backend persistence and reports failed writes', async () => {
   acceptDetectionStatus({ ...status, unavailable: true }, false);
   render(<DetectionSettings />);
   expect(screen.getByRole('status')).toHaveTextContent('unavailable');
+  vi.mocked(invoke).mockRejectedValueOnce(new Error('disk full'));
   fireEvent.click(screen.getByRole('checkbox'));
-  expect(localStorage.getItem('coxinha:meeting-detection')).toBe('false');
+  await waitFor(() => expect(useMeetingDetection.getState().failed).toBe(true));
+  expect(useMeetingDetection.getState().enabled).toBe(true);
+  expect(localStorage.getItem('coxinha:meeting-detection')).toBeNull();
+  vi.mocked(invoke).mockResolvedValue({ ...status, enabled: false, calls: [] });
+  await act(() => setDetectionEnabled(false));
   expect(useMeetingDetection.getState().enabled).toBe(false);
 });
-it('serializes delayed enable then disable and does not publish an old response', async () => {
+it('serializes legacy initialization then disable without publishing the old read', async () => {
+  localStorage.setItem('coxinha:meeting-detection', 'true');
   let resolve!: (value: unknown) => void;
   vi.mocked(invoke)
     .mockImplementationOnce(
       () =>
-        new Promise((r) => {
-          resolve = r;
+        new Promise((done) => {
+          resolve = done;
         })
     )
     .mockResolvedValue({ ...status, enabled: false, calls: [] });
   render(<CallDetectionController />);
   await waitFor(() =>
-    expect(invoke).toHaveBeenCalledWith('set_call_detection_enabled', { enabled: true })
+    expect(invoke).toHaveBeenCalledWith('call_detection_status', { legacyEnabled: true })
   );
-  act(() => setDetectionEnabled(false));
+  let pending!: Promise<void>;
+  act(() => {
+    pending = setDetectionEnabled(false);
+  });
   await act(async () => {
     resolve(status);
+    await pending;
   });
-  await waitFor(() =>
-    expect(invoke).toHaveBeenCalledWith('set_call_detection_enabled', { enabled: false })
-  );
+  expect(invoke).toHaveBeenCalledWith('set_call_detection_enabled', { enabled: false });
   expect(useMeetingDetection.getState().status?.calls).toEqual([]);
-  expect(invoke).not.toHaveBeenCalledWith('call_detection_status');
+  expect(useMeetingDetection.getState().enabled).toBe(false);
+  expect(localStorage.getItem('coxinha:meeting-detection')).toBeNull();
 });
 it('controller reports service failure without starting capture', async () => {
   vi.mocked(invoke).mockImplementation(async (command) => {

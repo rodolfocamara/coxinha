@@ -77,7 +77,7 @@ fn app(binary: &str) -> Option<(&'static str, bool)> {
 struct Evidence {
     input: bool,
     output: bool,
-    communication: bool,
+    output_communication: bool,
 }
 
 pub(super) fn classify(inputs: &[Value], outputs: &[Value]) -> Vec<Candidate> {
@@ -112,18 +112,20 @@ pub(super) fn classify(inputs: &[Value], outputs: &[Value]) -> Vec<Candidate> {
             let evidence = groups.entry((pid, binary)).or_default();
             evidence.input |= input;
             evidence.output |= !input;
-            evidence.communication |= props["media.role"].as_str() == Some("phone")
-                || props["media.name"]
-                    .as_str()
-                    .is_some_and(|s| s.len() <= 256 && s.to_ascii_lowercase().contains("webrtc"));
+            evidence.output_communication |= !input
+                && (props["media.role"].as_str() == Some("phone")
+                    || props["media.name"].as_str().is_some_and(|s| {
+                        s.len() <= 256 && s.to_ascii_lowercase().contains("webrtc")
+                    }));
         }
     }
     groups
         .into_iter()
         .filter_map(|((pid, binary), evidence)| {
             let (name, browser) = app(&binary)?;
-            let matches =
-                evidence.communication || (evidence.input && (!browser || evidence.output));
+            // Dictation can carry phone/WebRTC metadata too. Require a return
+            // stream; output communication metadata still covers a muted mic.
+            let matches = evidence.output && (evidence.input || evidence.output_communication);
             matches.then(|| Candidate {
                 pid,
                 process_name: binary,
@@ -142,9 +144,23 @@ mod tests {
         json!({"corked":false,"properties":{"application.process.binary":binary,"application.process.id":pid.to_string(),"media.role":role}})
     }
     #[test]
-    fn dedicated_input_and_muted_communications_output_detect_without_samples() {
+    fn input_only_never_detects_even_with_communication_metadata() {
+        for binary in ["teams-for-linux", "zoom", "chrome", "firefox"] {
+            for (role, media_name) in [("", ""), ("phone", ""), ("", "WebRTC VoiceEngine")] {
+                let mut input = stream(binary, 1, role);
+                input["properties"]["media.name"] = json!(media_name);
+                assert!(
+                    classify(&[input], &[]).is_empty(),
+                    "{binary}: {role}, {media_name}"
+                );
+            }
+        }
+    }
+    #[test]
+    fn dedicated_duplex_and_muted_communications_output_detect_without_samples() {
+        let teams = stream("teams-for-linux", 1, "");
         assert_eq!(
-            classify(&[stream("teams-for-linux", 1, "")], &[])[0].app_name,
+            classify(std::slice::from_ref(&teams), std::slice::from_ref(&teams))[0].app_name,
             "Microsoft Teams"
         );
         assert_eq!(
@@ -154,7 +170,21 @@ mod tests {
         assert!(classify(&[], &[stream("teams", 1, "music")]).is_empty());
     }
     #[test]
-    fn browser_needs_rtc_or_duplex_and_does_not_claim_provider() {
+    fn input_cannot_borrow_another_process_or_paused_return_stream() {
+        let input = stream("chrome", 1, "phone");
+        assert!(classify(
+            std::slice::from_ref(&input),
+            &[stream("chrome", 2, "phone")]
+        )
+        .iter()
+        .all(|c| c.pid != 1));
+        assert!(classify(std::slice::from_ref(&input), &[stream("vlc", 1, "music")]).is_empty());
+        let mut paused = stream("chrome", 1, "phone");
+        paused["corked"] = json!(true);
+        assert!(classify(&[input], &[paused]).is_empty());
+    }
+    #[test]
+    fn browser_needs_rtc_output_or_duplex_and_does_not_claim_provider() {
         let chrome = stream("chrome", 1, "");
         assert!(classify(std::slice::from_ref(&chrome), &[]).is_empty());
         assert!(classify(&[], std::slice::from_ref(&chrome)).is_empty());
@@ -175,6 +205,8 @@ mod tests {
                 paused,
                 stream("parec", 2, "phone"),
                 stream("Coxinha", 3, "phone"),
+                // Actual Handy metadata lacks process identity and is already ignored.
+                json!({"corked": false, "properties": {"application.name": "cpal-pulseaudio-test"}}),
                 json!({})
             ],
             &[stream("vlc", 4, "music")]

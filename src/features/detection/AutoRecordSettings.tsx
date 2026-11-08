@@ -3,7 +3,7 @@ import { CircleDot, PhoneOff } from 'lucide-react';
 import { Alert } from '../../components/ui';
 import { updateAutoRecord, useAutoRecord } from '../capture/autoRecord';
 import { SettingsRow, Switch } from '../settings/controls';
-import { setDetectionEnabled, useMeetingDetection } from './meetingDetection';
+import { useMeetingDetection } from './meetingDetection';
 
 /** Ajustes > Gravação rows for spec 0097. Hidden until the backend answers. */
 export function AutoRecordSettings() {
@@ -11,13 +11,9 @@ export function AutoRecordSettings() {
   const k = (key: string) => t(`people.settings.autoRecord.${key}`);
   const settings = useAutoRecord((s) => s.status?.settings);
   const detecting = useMeetingDetection((s) => s.enabled);
+  const initialized = useMeetingDetection((s) => !!s.status);
   const unsupported = useMeetingDetection((s) => !!s.status && !s.status.supported);
   if (!settings) return null;
-  const toggle = (enabled: boolean) => {
-    // ADR 0023: auto-record needs detection; the backend enables it too.
-    if (enabled && !detecting) setDetectionEnabled(true);
-    void updateAutoRecord({ enabled });
-  };
   return (
     <>
       <SettingsRow
@@ -29,8 +25,8 @@ export function AutoRecordSettings() {
           <Switch
             name="auto-record"
             checked={settings.enabled}
-            disabled={unsupported}
-            onChange={toggle}
+            disabled={unsupported || !initialized}
+            onChange={(enabled) => void updateAutoRecord({ enabled })}
           />
         }
         below={!detecting && !settings.enabled && <Alert tone="info">{k('needsDetection')}</Alert>}

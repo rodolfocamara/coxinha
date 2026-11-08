@@ -98,12 +98,16 @@ export async function recordDetectedCall(call: ActiveCall, title: string, event?
     if (!next?.active) throw new Error('Capture was not acknowledged');
     // Only the explicit start acknowledgement grants ownership. Metadata errors
     // below cannot retry or invalidate a successfully started capture.
-    trackRecordedCall(call);
     const receipt = {
       sessionId: attempt.sessionId,
       title: attempt.input.title,
       metadataFailed: false,
     };
+    try {
+      await trackRecordedCall(call);
+    } catch {
+      receipt.metadataFailed = true;
+    }
     if (attempt.event) {
       try {
         await library.setParticipantContext(next.active.meetingId, invitedPeople(attempt.event));
@@ -129,9 +133,7 @@ export async function stopDetectedCallRecording() {
     useDirectCapture.setState({ receipt: null, attempt: null });
     useMeetingDetection.setState({
       recording: false,
-      trackedCall: null,
       recordedCallKey: null,
-      callEndedPrompt: null,
       alertedNextCallKeys: [],
     });
     window.dispatchEvent(new Event('coxinha:sessions-changed'));
@@ -150,9 +152,7 @@ export async function switchToDetectedCall(call: ActiveCall, title: string, even
     useDirectCapture.setState({ receipt: null, attempt: null, busy: false });
     useMeetingDetection.setState({
       recording: false,
-      trackedCall: null,
       recordedCallKey: null,
-      callEndedPrompt: null,
       alertedNextCallKeys: [],
     });
   } catch {

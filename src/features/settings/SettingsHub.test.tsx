@@ -139,13 +139,22 @@ it('shows a retry when devices cannot be listed, and notes that a live capture k
   expect(screen.getByText(tr('people.settings.devices.liveNote'))).toBeVisible();
 });
 
-it('call detection is a switch row in Gravação that persists the preference', async () => {
+it('call detection waits for backend persistence instead of writing localStorage', async () => {
   const user = userEvent.setup();
+  vi.mocked(invoke).mockImplementation(async (command) => {
+    if (command === 'library_sources') return sources;
+    if (command === 'set_call_detection_enabled')
+      return { enabled: false, supported: true, unavailable: false, calls: [] };
+    throw new Error(`unexpected ${command}`);
+  });
   render(<RecordingSection />);
   const detection = screen.getByRole('checkbox', { name: tr('people.settings.detection.title') });
   expect(detection).toBeChecked();
   await user.click(detection);
-  expect(localStorage.getItem('coxinha:meeting-detection')).toBe('false');
+  await waitFor(() =>
+    expect(invoke).toHaveBeenCalledWith('set_call_detection_enabled', { enabled: false })
+  );
+  expect(localStorage.getItem('coxinha:meeting-detection')).toBeNull();
   expect(useMeetingDetection.getState().enabled).toBe(false);
 });
 

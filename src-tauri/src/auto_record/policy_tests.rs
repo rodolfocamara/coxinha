@@ -26,12 +26,14 @@ fn recording(meeting: &str) -> Capture {
     Capture {
         active: Some(meeting.into()),
         speech_ago: None,
+        ..Capture::default()
     }
 }
 fn spoke(meeting: &str, ago: u64) -> Capture {
     Capture {
         active: Some(meeting.into()),
         speech_ago: Some(Duration::from_secs(ago)),
+        ..Capture::default()
     }
 }
 fn secs(s: u64) -> Duration {
@@ -207,24 +209,6 @@ fn a_failed_poll_restarts_the_minute_and_a_manual_switch_follows_the_new_capture
     );
     assert!(p.follow.as_ref().unwrap().calls.is_empty());
     assert_eq!(p.stop_at, None);
-}
-
-#[test]
-fn the_ended_ask_stays_quiet_only_when_the_stop_is_automatic() {
-    let t = Instant::now();
-    let c = call(42, 1);
-    let mut p = Policy::default();
-    assert!(!p.stops_on_end(&off(), &[c.clone()]));
-    p.observe(t, &off(), &[c.clone()], &recording("m1"));
-    assert!(p.stops_on_end(&off(), &[c.clone()]));
-    assert!(!p.stops_on_end(&off(), &[call(77, 2)]));
-    let manual_stop = Settings {
-        stop_when_call_ends: false,
-        ..off()
-    };
-    assert!(!p.stops_on_end(&manual_stop, &[c.clone()]));
-    p.keep();
-    assert!(!p.stops_on_end(&off(), &[c.clone()]));
 }
 
 #[test]

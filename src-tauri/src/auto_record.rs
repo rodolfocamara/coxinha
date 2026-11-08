@@ -6,7 +6,7 @@ use serde::Serialize;
 use shared::ActiveCall;
 use specta::Type;
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::sync::{atomic::AtomicBool, Mutex};
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_notification::NotificationExt;
@@ -14,6 +14,8 @@ use tauri_plugin_notification::NotificationExt;
 mod execute;
 pub(crate) mod plan;
 mod policy;
+mod preferences;
+mod prompts;
 pub use policy::Settings;
 use policy::{Capture, Policy};
 
@@ -23,6 +25,7 @@ pub struct AutoRecord {
     /// The last capture stopped with its call, for the strip line.
     ended: Mutex<Option<EndedWithCall>>,
     path: PathBuf,
+    migration: AtomicBool,
 }
 
 /// The live capture and the calls it follows.
@@ -49,6 +52,7 @@ pub struct AutoRecordStatus {
     /// Milliseconds until the pending automatic stop, if one is counting down.
     stop_in_ms: Option<u32>,
     ended: Option<EndedWithCall>,
+    prompt: Option<prompts::Prompt>,
 }
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -57,19 +61,23 @@ fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 
 impl AutoRecord {
     pub fn load(path: PathBuf) -> Self {
-        let settings = std::fs::read(&path)
+        let saved = std::fs::read(&path)
             .ok()
-            .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+            .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok());
+        let migration = saved
+            .as_ref()
+            .is_none_or(|v| v.get("detectionEnabled").is_none());
+        let mut settings: Settings = saved
+            .and_then(|v| serde_json::from_value(v).ok())
             .unwrap_or_default();
+        settings.enabled &= settings.detection_enabled;
         Self {
             settings: Mutex::new(settings),
             policy: Mutex::default(),
             ended: Mutex::default(),
             path,
+            migration: AtomicBool::new(migration),
         }
-    }
-    pub fn enabled(&self) -> bool {
-        lock(&self.settings).enabled
     }
     fn save(&self, settings: &Settings) -> Result<(), String> {
         let parent = self.path.parent().ok_or("auto-record path")?;
@@ -96,11 +104,12 @@ impl AutoRecord {
                     .min(u32::MAX as u128) as u32
             }),
             ended: lock(&self.ended).clone(),
+            prompt: policy.prompts.current.clone(),
         }
     }
 }
 
-fn changed(app: &AppHandle) {
+pub(crate) fn changed(app: &AppHandle) {
     let _ = tauri_specta::Event::emit(&crate::events::CaptureChanged::now(), app);
 }
 fn notify(app: &AppHandle, title: String, body: String) {
@@ -128,12 +137,7 @@ pub fn set_auto_record(
     state: State<'_, AutoRecord>,
     settings: Settings,
 ) -> Result<AutoRecordStatus, String> {
-    state.save(&settings)?;
-    if settings.enabled {
-        app.state::<crate::call_detector::Detector>()
-            .enable_for_auto_record();
-    }
-    *lock(&state.settings) = settings;
+    state.set_recording(settings, &app.state::<crate::call_detector::Detector>())?;
     changed(&app);
     Ok(state.status())
 }
@@ -146,14 +150,43 @@ pub fn auto_record_keep(app: AppHandle, state: State<'_, AutoRecord>) -> AutoRec
     state.status()
 }
 
-/// Whether the capture stops by itself (spec 0118) when one of these calls ends.
-pub fn stops_on_end(app: &AppHandle, calls: &[ActiveCall]) -> bool {
-    let Some(state) = app.try_state::<AutoRecord>() else {
-        return false;
-    };
-    let settings = lock(&state.settings).clone();
-    let stops = lock(&state.policy).stops_on_end(&settings, calls);
-    stops
+#[tauri::command]
+#[specta::specta]
+pub fn auto_record_acknowledge(app: AppHandle, state: State<'_, AutoRecord>) -> AutoRecordStatus {
+    lock(&state.policy).prompts.acknowledge(Instant::now());
+    changed(&app);
+    state.status()
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn auto_record_follow(
+    app: AppHandle,
+    state: State<'_, AutoRecord>,
+    call: ActiveCall,
+) -> Result<AutoRecordStatus, String> {
+    let detected = app.state::<crate::call_detector::Detector>().active_calls();
+    let call = detected
+        .into_iter()
+        .find(|c| policy::call_key(c) == policy::call_key(&call))
+        .ok_or("call no longer detected")?;
+    let snapshot = app.state::<Library>().status_value().await?;
+    let capture = capture(&snapshot);
+    let meeting = capture.active.ok_or("no live recording")?;
+    {
+        let mut policy = lock(&state.policy);
+        if !policy.follow.as_ref().is_some_and(|f| f.meeting == meeting) {
+            policy.follow = Some(policy::Follow::new(meeting, None, &[]));
+        }
+        policy
+            .follow
+            .as_mut()
+            .unwrap()
+            .adopt(std::slice::from_ref(&call));
+        policy.prompts.acknowledge(Instant::now());
+    }
+    changed(&app);
+    Ok(state.status())
 }
 
 /// A failed detector poll: evidence is unreliable, cancel any countdown.
@@ -162,9 +195,10 @@ pub fn unreliable(app: &AppHandle) {
         return;
     };
     let mut policy = lock(&state.policy);
-    if policy.stop_at.is_some() {
-        policy.unreliable();
-        drop(policy);
+    let moved = policy.stop_at.is_some() || policy.prompts.current.is_some();
+    policy.unreliable();
+    drop(policy);
+    if moved {
         changed(app);
     }
 }
@@ -182,18 +216,34 @@ pub async fn observe(app: &AppHandle, calls: &[ActiveCall]) {
     if capture.active.is_some() {
         lock(&state.ended).take();
     }
-    let (command, moved) = {
+    let (command, moved, prompt) = {
         let mut policy = lock(&state.policy);
         let shape = |p: &Policy| {
             (
                 p.stop_at,
+                p.prompts.current.clone(),
                 p.follow.as_ref().map(|f| (f.calls.len(), f.keep)),
             )
         };
         let before = shape(&policy);
         let command = policy.observe(Instant::now(), &settings, calls, &capture);
-        (command, before != shape(&policy))
+        let prompt = (before.1 != policy.prompts.current)
+            .then(|| policy.prompts.current.clone())
+            .flatten();
+        (command, before != shape(&policy), prompt)
     };
+    if let Some(prompt) = prompt {
+        if prompt.reason == prompts::Reason::Call {
+            let title = rust_i18n::t!("callDetection.endedTitle").to_string();
+            let body =
+                rust_i18n::t!("callDetection.endedBody", app = prompt.call.app_name).to_string();
+            if let Err(e) = crate::call_detector::notify_ended(app, title, body).await {
+                tracing::warn!(error = %e, "call ended notification unavailable");
+            }
+        }
+        crate::window::show_main(app);
+        crate::window::request_attention(app);
+    }
     if moved {
         changed(app);
     }
@@ -206,6 +256,10 @@ pub async fn observe(app: &AppHandle, calls: &[ActiveCall]) {
 fn capture(status: &serde_json::Value) -> Capture {
     Capture {
         active: status["active"]["meetingId"].as_str().map(str::to_owned),
+        paused: status["active"]["paused"].as_bool().unwrap_or(false),
+        output_sound_ago: status["active"]["output"]["soundAgoMs"]
+            .as_u64()
+            .map(Duration::from_millis),
         speech_ago: status["active"]["mic"]["speechAgoMs"]
             .as_u64()
             .map(Duration::from_millis),
