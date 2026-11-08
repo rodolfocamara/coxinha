@@ -44,7 +44,7 @@ nothing, so the evening could not be reconstructed.
 - [x] Two minutes of output silence while the call is still detected asks;
       sound restarts the clock; "Continuar gravando" waits again; a paused
       capture or a recording not started from a call never asks; closed
-      streams still say the call ended (`callSilence` tests).
+      streams still say the call ended (`auto_record::prompts` policy tests).
 - [x] The strip shows the silence wording (`RecorderStrip` tests).
 - [ ] Owner: leaving a Meet call is noticed within about two minutes, and
       the log shows the call's start and end.

@@ -176,13 +176,12 @@ pub async fn auto_record_follow(
     let meeting = capture.active.ok_or("no live recording")?;
     {
         let mut policy = lock(&state.policy);
-        if !policy.follow.as_ref().is_some_and(|f| f.meeting == meeting) {
-            policy.follow = Some(policy::Follow::new(meeting, None, &[]));
+        if policy.follow.as_ref().is_some_and(|f| f.meeting != meeting) {
+            policy.follow = None;
         }
         policy
             .follow
-            .as_mut()
-            .unwrap()
+            .get_or_insert_with(|| policy::Follow::new(meeting, None, &[]))
             .adopt(std::slice::from_ref(&call));
         policy.prompts.acknowledge(Instant::now());
     }
@@ -196,7 +195,12 @@ pub fn unreliable(app: &AppHandle) {
         return;
     };
     let mut policy = lock(&state.policy);
-    let moved = policy.stop_at.is_some() || policy.prompts.current.is_some();
+    let moved = policy.stop_at.is_some()
+        || policy
+            .prompts
+            .current
+            .as_ref()
+            .is_some_and(|p| p.reason == prompts::Reason::Silence);
     policy.unreliable();
     drop(policy);
     if moved {

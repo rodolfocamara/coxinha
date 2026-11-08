@@ -1,6 +1,6 @@
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import type { ActiveCall, DetectionStatus } from '../../lib/bindings';
-import { callKey, focusMainWindow, useMeetingDetection } from './detectionState';
+import { callKey, sameCallProcess, focusMainWindow, useMeetingDetection } from './detectionState';
 export { callKey, focusMainWindow, useMeetingDetection } from './detectionState';
 export type { DetectionStatus } from '../../lib/bindings';
 import {
@@ -33,11 +33,6 @@ export async function refreshDetection(recording: boolean) {
     const status = await request(() =>
       invoke<DetectionStatus>('call_detection_status', { legacyEnabled })
     );
-    try {
-      localStorage.removeItem(legacyPreference);
-    } catch {
-      /* Migration is already durable. */
-    }
     if (revision === observed) acceptDetectionStatus(status, recording);
   } catch {
     if (revision === observed) useMeetingDetection.setState({ failed: true });
@@ -72,6 +67,14 @@ export async function trackRecordedCall(call: ActiveCall) {
 }
 
 export function acceptDetectionStatus(status: DetectionStatus, recording: boolean) {
+  // Compatibility mirror for older binaries. This backend ignores it after migration.
+  try {
+    const value = String(status.enabled);
+    if (localStorage.getItem(legacyPreference) !== value)
+      localStorage.setItem(legacyPreference, value);
+  } catch {
+    /* Backend persistence remains authoritative. */
+  }
   const keys = new Set(status.calls.map(callKey));
   let shouldFocus = false;
   useMeetingDetection.setState((s) => {
@@ -80,8 +83,7 @@ export function acceptDetectionStatus(status: DetectionStatus, recording: boolea
     const next =
       recording && status.enabled && !status.unavailable && followed?.length
         ? status.calls.filter(
-            (c) =>
-              !followed.some((f) => callKey(f) === callKey(c)) && !dismissed.includes(callKey(c))
+            (c) => !followed.some((f) => sameCallProcess(f, c)) && !dismissed.includes(callKey(c))
           )
         : [];
     const alertedNextCallKeys = s.alertedNextCallKeys.filter((k) => keys.has(k));

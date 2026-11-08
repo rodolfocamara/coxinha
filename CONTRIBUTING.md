@@ -105,3 +105,18 @@ the what).
 
 - Squash merge into `main` for a clean history
 - Branch is deleted after merge
+
+## Native release validation
+
+For a directly built desktop binary, embed the frontend explicitly:
+
+```sh
+pnpm build
+cargo build -p coxinha --bin coxinha --release --features 'local-processing stt-tagarela-shared tauri/custom-protocol'
+```
+
+Launch the candidate in an isolated profile and inspect a screenshot of its
+loaded interface before changing the local launcher. Verify normal save-and-Quit
+acknowledgement. A process reporting ready can still be waiting on the Vite dev
+server when `tauri/custom-protocol` is missing. `scripts/build_release.py` enables
+this feature in both its cargo and Tauri steps.

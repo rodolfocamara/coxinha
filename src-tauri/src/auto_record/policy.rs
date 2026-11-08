@@ -124,7 +124,7 @@ pub struct Policy {
 impl Policy {
     /// A failed poll is unreliable evidence: never count it toward an ending.
     pub fn unreliable(&mut self) {
-        self.prompts = Default::default();
+        self.prompts.unreliable();
         self.stop_at = None;
         if let Some(f) = &mut self.follow {
             f.gone = None;

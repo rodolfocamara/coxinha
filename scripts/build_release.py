@@ -92,12 +92,14 @@ def main() -> None:
     parser.add_argument("tauri_args", nargs="*")
     args = parser.parse_args()
     run(sys.executable, "scripts/fetch_speech_models.py", "--platform", args.platform)
-    run("pnpm", "build")  # the binary embeds dist/
-    run("cargo", "build", "--release", "-p", "coxinha", "--features", args.features)
+    run("pnpm", "build")
+    # Match Tauri's release features so this binary embeds dist/ too.
+    features = f"{args.features} tauri/custom-protocol".strip()
+    run("cargo", "build", "--release", "-p", "coxinha", "--features", features)
     collect(args.platform)
     run(
         "pnpm", "tauri", "build",
-        "--features", args.features,
+        "--features", features,
         "--config", "src-tauri/tauri.release.conf.json",
         *args.tauri_args,
     )

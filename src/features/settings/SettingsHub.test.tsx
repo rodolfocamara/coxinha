@@ -139,7 +139,7 @@ it('shows a retry when devices cannot be listed, and notes that a live capture k
   expect(screen.getByText(tr('people.settings.devices.liveNote'))).toBeVisible();
 });
 
-it('call detection waits for backend persistence instead of writing localStorage', async () => {
+it('call detection mirrors the legacy preference only after backend persistence', async () => {
   const user = userEvent.setup();
   vi.mocked(invoke).mockImplementation(async (command) => {
     if (command === 'library_sources') return sources;
@@ -154,7 +154,7 @@ it('call detection waits for backend persistence instead of writing localStorage
   await waitFor(() =>
     expect(invoke).toHaveBeenCalledWith('set_call_detection_enabled', { enabled: false })
   );
-  expect(localStorage.getItem('coxinha:meeting-detection')).toBeNull();
+  expect(localStorage.getItem('coxinha:meeting-detection')).toBe('false');
   expect(useMeetingDetection.getState().enabled).toBe(false);
 });
 

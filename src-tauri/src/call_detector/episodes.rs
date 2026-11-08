@@ -4,12 +4,21 @@ use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Default)]
 pub(super) struct Episodes {
+    warmed: bool,
     pending: BTreeSet<(u32, String)>,
     active: BTreeMap<(u32, String), (ActiveCall, u8)>,
 }
 impl Episodes {
+    pub fn observe_confirmed(
+        &mut self,
+        candidates: Vec<Candidate>,
+    ) -> Option<(Vec<ActiveCall>, Vec<ActiveCall>)> {
+        let observed = self.observe(candidates);
+        std::mem::replace(&mut self.warmed, true).then_some(observed)
+    }
     pub fn failed(&mut self) {
         self.pending.clear();
+        self.warmed = false;
     }
     pub fn observe(&mut self, candidates: Vec<Candidate>) -> (Vec<ActiveCall>, Vec<ActiveCall>) {
         let keys: BTreeSet<_> = candidates
@@ -56,6 +65,17 @@ mod tests {
             app_name: "Microsoft Teams".into(),
             is_browser: false,
         }
+    }
+    #[test]
+    fn generation_warmup_is_not_evidence_that_a_followed_call_ended() {
+        let mut restarted = Episodes::default();
+        assert!(restarted.observe_confirmed(vec![call()]).is_none());
+        restarted.failed();
+        assert!(restarted.observe_confirmed(vec![call()]).is_none());
+        let (active, new) = restarted.observe_confirmed(vec![call()]).unwrap();
+        assert_eq!(active.len(), 1);
+        assert_eq!(new.len(), 1);
+        assert!(restarted.observe_confirmed(vec![]).is_some());
     }
     #[test]
     fn debounce_dedup_grace_and_same_process_reentry() {
