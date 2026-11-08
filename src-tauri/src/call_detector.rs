@@ -126,7 +126,10 @@ pub async fn run_loop(app: AppHandle) -> anyhow::Result<()> {
             match result {
                 Ok(candidates) => {
                     status.unavailable = false;
-                    let (active, new) = episodes.observe(candidates);
+                    // Resetting debounce is not evidence that the followed call ended.
+                    let Some((active, new)) = episodes.observe_confirmed(candidates) else {
+                        continue;
+                    };
                     status.calls = active.clone();
                     (active, new)
                 }

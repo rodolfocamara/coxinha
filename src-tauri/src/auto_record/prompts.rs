@@ -28,6 +28,16 @@ pub struct Prompts {
     end_announced: bool,
 }
 impl Prompts {
+    pub fn unreliable(&mut self) {
+        self.quiet_since = None;
+        if self
+            .current
+            .as_ref()
+            .is_some_and(|p| p.reason == Reason::Silence)
+        {
+            self.current = None;
+        }
+    }
     pub fn acknowledge(&mut self, now: Instant) {
         self.current = None;
         self.quiet_since = Some(now);
@@ -141,6 +151,34 @@ mod tests {
         assert!(policy.prompts.current.is_none());
     }
     #[test]
+    fn unreliable_evidence_preserves_pending_and_acknowledged_call_end() {
+        for acknowledged in [false, true] {
+            let now = Instant::now();
+            let calls = [call(1)];
+            let settings = Settings {
+                stop_when_call_ends: false,
+                ..Settings::default()
+            };
+            let mut policy = Policy::default();
+            policy.observe(now, &settings, &calls, &capture());
+            policy.observe(now, &settings, &[], &capture());
+            let pending = policy.prompts.current.clone();
+            if acknowledged {
+                policy.prompts.acknowledge(now);
+            }
+            policy.unreliable();
+            if !acknowledged {
+                assert_eq!(policy.prompts.current, pending);
+            }
+            policy.observe(now + Duration::from_secs(3), &settings, &[], &capture());
+            if acknowledged {
+                assert!(policy.prompts.current.is_none());
+            } else {
+                assert_eq!(policy.prompts.current, pending);
+            }
+        }
+    }
+    #[test]
     fn automatic_stop_owns_the_end_and_never_duplicates_a_prompt() {
         let now = Instant::now();
         let calls = [call(1)];
@@ -179,6 +217,10 @@ mod tests {
         assert!(policy.prompts.current.is_none());
         policy.observe(now + SILENCE * 3, &settings, &calls, &capture());
         assert!(policy.prompts.current.is_some());
+        policy.unreliable();
+        assert!(policy.prompts.current.is_none());
+        policy.observe(now + SILENCE * 4, &settings, &calls, &capture());
+        assert!(policy.prompts.current.is_none());
     }
     #[test]
     fn pause_and_unreliable_evidence_reset_the_clock_and_in_person_never_asks() {

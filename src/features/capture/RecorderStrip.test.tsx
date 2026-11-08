@@ -158,15 +158,25 @@ it('recording exposes pause and stop, and paused offers resume', async () => {
   expect(await screen.findByRole('button', { name: 'Record' })).toBeEnabled();
 });
 
-it('prompts to stop when the recorded call ends, and focuses the window', async () => {
+it('renders a backend call-end prompt without focusing the window again', async () => {
   useCaptureStore.setState({ status: live() });
   acceptDetectionStatus(detection, true);
   render(<RecorderStrip />);
   act(() => acceptAutoRecord(backendStatus('call')));
-  await waitFor(() => expect(windowBridge.setFocus).toHaveBeenCalledOnce());
+  expect(windowBridge.setFocus).not.toHaveBeenCalled();
   expect(screen.getByRole('alert')).toHaveTextContent('The Microsoft Teams call ended');
   fireEvent.click(screen.getByRole('button', { name: 'Stop and save' }));
   await waitFor(() => expect(library.stop).toHaveBeenCalledOnce());
+});
+
+it('a new episode from the followed process is a reconnect, not a next-call prompt', () => {
+  useCaptureStore.setState({ status: live() });
+  useAutoRecord.setState({ status: backendStatus(null) });
+  const reconnect = { ...call, detected_at: '2026-10-25T23:00:00Z' };
+  acceptDetectionStatus({ ...detection, calls: [reconnect] }, true);
+  render(<RecorderStrip />);
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(windowBridge.setFocus).not.toHaveBeenCalled();
 });
 
 it('offers to record a back-to-back call as a new meeting', async () => {
@@ -174,7 +184,7 @@ it('offers to record a back-to-back call as a new meeting', async () => {
   useCaptureStore.setState({ status: live() });
   acceptDetectionStatus(detection, true);
   render(<RecorderStrip />);
-  const second = { ...call, detected_at: '2026-10-25T23:00:00Z' };
+  const second = { ...call, pid: 99, detected_at: '2026-10-25T23:00:00Z' };
   act(() => acceptDetectionStatus({ ...detection, calls: [second] }, true));
   expect(await screen.findByRole('alert')).toHaveTextContent('New call in Microsoft Teams');
   library.stop.mockImplementation(async () => {

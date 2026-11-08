@@ -366,6 +366,24 @@ pub fn build_specta() -> tauri_specta::Builder<tauri::Wry> {
         ])
 }
 
+pub fn typescript_bindings(builder: &tauri_specta::Builder<tauri::Wry>) -> Result<String, String> {
+    use specta_typescript::{BigIntExportBehavior, Typescript};
+    let language = Typescript::default()
+        .bigint(BigIntExportBehavior::Number)
+        .header("// @ts-nocheck\n/* eslint-disable */\n");
+    builder
+        .export_str(language)
+        .map(|source| {
+            source
+                .lines()
+                .map(str::trim_end)
+                .collect::<Vec<_>>()
+                .join("\n")
+                + "\n"
+        })
+        .map_err(|e| e.to_string())
+}
+
 /// Write `src/lib/bindings.ts` from the specta Builder, but **only
 /// if the generated content differs from what's on disk**. A naive
 /// unconditional write fires Vite's HMR on every `cargo run` even
@@ -373,14 +391,10 @@ pub fn build_specta() -> tauri_specta::Builder<tauri::Wry> {
 /// in-flight IPC calls by reloading types mid-flight.
 #[cfg(all(debug_assertions, dev))]
 fn export_bindings_if_changed(builder: &tauri_specta::Builder<tauri::Wry>) {
-    use specta_typescript::{BigIntExportBehavior, Typescript};
     use std::fs;
     use std::path::Path;
 
-    let lang = Typescript::default()
-        .bigint(BigIntExportBehavior::Number)
-        .header("// @ts-nocheck\n/* eslint-disable */\n");
-    let new_content = match builder.export_str(lang) {
+    let new_content = match typescript_bindings(builder) {
         Ok(s) => s,
         Err(e) => {
             tracing::warn!("specta export failed: {e}");
@@ -388,12 +402,6 @@ fn export_bindings_if_changed(builder: &tauri_specta::Builder<tauri::Wry>) {
         }
     };
 
-    let new_content = new_content
-        .lines()
-        .map(str::trim_end)
-        .collect::<Vec<_>>()
-        .join("\n")
-        + "\n";
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/lib/bindings.ts");
     if let Ok(existing) = fs::read_to_string(&path) {
         if existing == new_content {

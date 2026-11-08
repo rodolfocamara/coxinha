@@ -5,6 +5,7 @@ import brandMark from '../../assets/coxinha-mark.svg';
 import { Button } from '../../components/ui';
 import { WindowChrome } from '../../components/AppShell/WindowChrome';
 import type { ActiveCall } from '../../lib/bindings';
+import { sameCallProcess } from '../detection/detectionState';
 import { sessionListCache } from '../sessions/sessions';
 import { callKey, trackRecordedCall, useMeetingDetection } from '../detection/meetingDetection';
 import {
@@ -100,7 +101,7 @@ export function RecorderStrip() {
     detecting && active && binding?.meetingId === active.meetingId && binding.calls.length > 0
       ? detection.status?.calls.find(
           (c) =>
-            !binding.calls.some((f) => callKey(f) === callKey(c)) &&
+            !binding.calls.some((f) => sameCallProcess(f, c)) &&
             !detection.dismissed.includes(callKey(c))
         )
       : undefined;

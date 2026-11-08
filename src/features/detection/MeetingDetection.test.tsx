@@ -7,6 +7,7 @@ import { DetectionSettings } from './DetectionSettings';
 import { CallDetectionController } from './CallDetectionController';
 import {
   acceptDetectionStatus,
+  refreshDetection,
   setDetectionEnabled,
   useMeetingDetection,
 } from './meetingDetection';
@@ -82,7 +83,7 @@ it('changes the switch only after backend persistence and reports failed writes'
   fireEvent.click(screen.getByRole('checkbox'));
   await waitFor(() => expect(useMeetingDetection.getState().failed).toBe(true));
   expect(useMeetingDetection.getState().enabled).toBe(true);
-  expect(localStorage.getItem('coxinha:meeting-detection')).toBeNull();
+  expect(localStorage.getItem('coxinha:meeting-detection')).toBe('true');
   vi.mocked(invoke).mockResolvedValue({ ...status, enabled: false, calls: [] });
   await act(() => setDetectionEnabled(false));
   expect(useMeetingDetection.getState().enabled).toBe(false);
@@ -113,7 +114,13 @@ it('serializes legacy initialization then disable without publishing the old rea
   expect(invoke).toHaveBeenCalledWith('set_call_detection_enabled', { enabled: false });
   expect(useMeetingDetection.getState().status?.calls).toEqual([]);
   expect(useMeetingDetection.getState().enabled).toBe(false);
-  expect(localStorage.getItem('coxinha:meeting-detection')).toBeNull();
+  expect(localStorage.getItem('coxinha:meeting-detection')).toBe('false');
+});
+it('keeps a compatibility preference for returning to an older installed binary', async () => {
+  localStorage.setItem('coxinha:meeting-detection', 'false');
+  vi.mocked(invoke).mockResolvedValue({ ...status, enabled: false, calls: [] });
+  await refreshDetection(false);
+  expect(localStorage.getItem('coxinha:meeting-detection')).toBe('false');
 });
 it('controller reports service failure without starting capture', async () => {
   vi.mocked(invoke).mockImplementation(async (command) => {

@@ -74,13 +74,15 @@ speaker: playback plus dictation in the same browser can still look like a call.
   Recording preferences use partial updates; omitted fields are preserved and
   an explicit null device clears its selection, preventing stale device updates
   from changing the automatic-recording switch.
-- An existing localStorage preference migrates once. Detection waits for this
+- An existing localStorage preference migrates once. The UI keeps a compatibility
+  mirror for older binaries; it is ignored by the new backend after migration. Detection waits for this
   initialization on legacy profiles; later starts use only the backend setting.
 - Detector status is the only active-call list. The unused AppState copy and
   `get_active_calls` IPC are removed; shipped UI uses `call_detection_status`.
 - Follow policy owns ended/silent-call prompts for all followed calls. The UI
   renders backend status and sends acknowledge/follow actions without a second
-  call-lifecycle state machine. Silence still asks after two minutes, pause and
+  call-lifecycle state machine. Reconnects compare process identity; debounce
+  warmup is not end evidence, and poll errors preserve acknowledged endings. Silence still asks after two minutes, pause and
   acknowledgement reset its clock, and detection failures invalidate evidence.
 
 ## References

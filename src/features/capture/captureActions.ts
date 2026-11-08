@@ -91,7 +91,7 @@ export function chooseDevices(next: { mic?: string; output?: string }) {
     ...(next.mic !== undefined && { micSource: next.mic || null }),
     ...(next.output !== undefined && { outputSource: next.output || null }),
   };
-  void updateAutoRecord(devices).catch(() => {});
+  void updateAutoRecord(devices);
 }
 
 async function run(

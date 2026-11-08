@@ -3,6 +3,8 @@ import { isTauri } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import type { ActiveCall, DetectionStatus } from '../../lib/bindings';
 
+export const sameCallProcess = (a: ActiveCall, b: ActiveCall) =>
+  a.pid === b.pid && a.process_name === b.process_name;
 export const callKey = (call: ActiveCall) => `${call.pid}:${call.process_name}:${call.detected_at}`;
 
 export async function focusMainWindow() {

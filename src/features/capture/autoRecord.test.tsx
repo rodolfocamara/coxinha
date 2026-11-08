@@ -4,6 +4,7 @@ import { invoke } from '@tauri-apps/api/core';
 import i18n from '../../lib/i18n';
 import type { ActiveCall } from '../../lib/bindings';
 import { acceptDetectionStatus, useMeetingDetection } from '../detection/meetingDetection';
+import { CallDetectionController } from '../detection/CallDetectionController';
 import { AutoRecordSettings } from '../detection/AutoRecordSettings';
 import { useAutoRecord, type AutoRecordStatus } from './autoRecord';
 import { chooseDevices } from './captureActions';
@@ -97,42 +98,48 @@ it('renders only the backend prompt, independently of detection polls', () => {
   expect(screen.getByRole('alert')).toHaveTextContent('A chamada no Microsoft Teams terminou');
 });
 
-it('turning auto-record on also turns detection on, and detection off turns it off', async () => {
+it('turning auto-record on updates detection through its canonical backend status', async () => {
+  let saved: AutoRecordStatus['settings'] = {
+    ...settings,
+    enabled: false,
+    detectionEnabled: false,
+  };
   useMeetingDetection.setState({ enabled: false });
-  useAutoRecord.setState({ status: status({ settings: { ...settings, enabled: false } }) });
+  useAutoRecord.setState({ status: status({ settings: saved }) });
   vi.mocked(invoke).mockImplementation(async (cmd, args) => {
-    if (cmd === 'set_call_detection_enabled')
+    if (cmd === 'set_call_detection_enabled') {
+      saved = { ...saved, enabled: false, detectionEnabled: false };
       return { enabled: false, supported: true, unavailable: false, calls: [] };
-    if (cmd === 'auto_record_status')
-      return status({ settings: { ...settings, enabled: false, detectionEnabled: false } });
-    return {
-      ...status(),
-      settings: {
-        ...settings,
+    }
+    if (cmd === 'call_detection_status')
+      return { enabled: saved.detectionEnabled, supported: true, unavailable: false, calls: [] };
+    if (cmd === 'set_auto_record')
+      saved = {
+        ...saved,
         ...(args as { settings: Partial<AutoRecordStatus['settings']> }).settings,
         detectionEnabled: true,
-      },
-    };
+      };
+    return status({ settings: saved });
   });
-  render(<AutoRecordSettings />);
+  render(
+    <>
+      <CallDetectionController />
+      <AutoRecordSettings />
+    </>
+  );
   expect(
     screen.getByText('Ligar a gravação automática também liga o aviso de chamadas.')
   ).toBeVisible();
   fireEvent.click(screen.getByRole('checkbox', { name: 'Gravar chamadas automaticamente' }));
   await waitFor(() =>
-    expect(invoke).toHaveBeenCalledWith('set_auto_record', {
-      settings: { enabled: true },
-    })
+    expect(invoke).toHaveBeenCalledWith('set_auto_record', { settings: { enabled: true } })
   );
-  expect(useMeetingDetection.getState().enabled).toBe(true);
-  expect(
-    await screen.findByRole('checkbox', { name: 'Parar quando a chamada terminar' })
-  ).toBeChecked();
+  await waitFor(() => expect(useMeetingDetection.getState().enabled).toBe(true));
   const { setDetectionEnabled } = await import('../detection/meetingDetection');
   await setDetectionEnabled(false);
-  await waitFor(() =>
-    expect(invoke).toHaveBeenCalledWith('set_call_detection_enabled', { enabled: false })
-  );
+  expect(saved.detectionEnabled).toBe(false);
+  expect(saved.enabled).toBe(false);
+  expect(useMeetingDetection.getState().enabled).toBe(false);
 });
 
 it('device choices reach the backend so automatic captures use them', async () => {

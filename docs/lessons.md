@@ -558,6 +558,21 @@ similar. Access those files from Windows via
 
 ---
 
+## 2026-11-08 — Direct Cargo releases need the embedded frontend
+
+A direct release build without `tauri/custom-protocol` attempted to load
+`http://localhost:1420`. The process reported ready while its window was blank;
+the frontend could not acknowledge save-and-Quit. This invalidated the claimed
+native UI acceptance of the Handy smoke test. Pulse metadata observations and
+classifier unit tests remain valid independently.
+
+Build `dist/` first, explicitly enable `tauri/custom-protocol`, and verify a
+screenshot of the native window plus its normal Quit acknowledgement before
+updating the launcher. The release script enables the feature in both stages,
+also avoiding a second build with a different feature set.
+
+---
+
 ## Template
 
 ```md
