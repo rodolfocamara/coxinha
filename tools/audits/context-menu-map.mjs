@@ -20,7 +20,8 @@ const catalog = new Set([...report.matchAll(/\| ([A-Z]\d\d) ·/g)].map((match) =
 const all = ts.sys
   .readDirectory(path.join(root, 'src'), ['.tsx'])
   .map((file) => path.relative(root, file));
-const excluded = (file) => /(\.test\.|\/test\/|\.harness\.|TestHarness|\/testing\.tsx$)/.test(file);
+const excludedFiles = new Set(inventory.excludedTestAndHarnessFiles);
+const excluded = (file) => excludedFiles.has(file);
 const production = all.filter((file) => !excluded(file)).sort();
 assert.deepEqual(
   inventory.files.map((entry) => entry.file).sort(),
@@ -84,7 +85,7 @@ for (const entry of inventory.files) {
   assert.ok(entry.moduleRecommendation.trim());
   for (const menu of entry.moduleMenus) assert.ok(catalog.has(menu));
 }
-for (const entry of inventory.additionalEvidence)
+for (const entry of [...inventory.additionalEvidence, ...inventory.dependencyEvidence])
   assert.equal(digest(entry.file), entry.sha256, `Evidence changed: ${entry.file}`);
 const settings = ts.createSourceFile(
   'settingsIndex.ts',
@@ -107,15 +108,92 @@ assert.deepEqual(
   inventory.settings.map(({ section, id }) => ({ section, id })),
   actualSettings
 );
-assert.equal(new Set(inventory.settings.map((entry) => entry.section)).size, 9);
+assert.equal(
+  new Set(actualSettings.map((entry) => entry.section)).size,
+  inventory.summary.settingsPages
+);
 assert.equal(inventory.settings.length, inventory.summary.settingsRows);
-for (const entry of inventory.settings) assert.ok(entry.recommendation.trim());
-assert.equal(inventory.editorBlocks.length, 15);
-assert.equal(inventory.nativeSurfaces.length, 4);
-for (const entry of [...inventory.nativeSurfaces, ...inventory.editorBlocks, ...inventory.routes]) {
+function checkPolicy(entry) {
   assert.ok(entry.recommendation.trim());
-  for (const menu of entry.menus) assert.ok(catalog.has(menu));
+  assert.ok(entry.menus?.length, `Missing policy for ${entry.id ?? entry.target ?? entry.type}`);
+  for (const menu of entry.menus) assert.ok(catalog.has(menu), `Unknown policy: ${menu}`);
 }
+for (const entry of inventory.settings) checkPolicy(entry);
+const parse = (file) => ts.createSourceFile(file, read(file), ts.ScriptTarget.Latest, true);
+const unwrap = (node) =>
+  ts.isAsExpression(node) || ts.isSatisfiesExpression(node) ? unwrap(node.expression) : node;
+let defaultBlocks = [];
+function findDefaultBlocks(node) {
+  if (ts.isVariableDeclaration(node) && node.name.getText() === 'defaultBlockSpecs')
+    defaultBlocks = unwrap(node.initializer).properties.map((property) => property.name.getText());
+  ts.forEachChild(node, findDefaultBlocks);
+}
+findDefaultBlocks(parse('node_modules/@blocknote/core/src/blocks/defaultBlocks.ts'));
+let customBlocks = [];
+function findCustomBlocks(node) {
+  if (ts.isPropertyAssignment(node) && node.name.getText() === 'blockSpecs')
+    customBlocks = node.initializer.properties
+      .filter(ts.isPropertyAssignment)
+      .map((property) => property.name.getText());
+  ts.forEachChild(node, findCustomBlocks);
+}
+findCustomBlocks(parse('src/features/notes/NoteEditor.tsx'));
+assert.deepEqual(
+  inventory.editorBlocks.map((entry) => entry.type).sort(),
+  [...defaultBlocks, ...customBlocks].sort()
+);
+assert.equal(defaultBlocks.length, inventory.summary.blockNoteDefaultBlockTypes);
+assert.equal(customBlocks.length, inventory.summary.customBlockRenderers);
+for (const entry of [
+  ...inventory.nativeSurfaces,
+  ...inventory.editorBlocks,
+  ...inventory.librarySurfaces,
+])
+  checkPolicy(entry);
+assert.deepEqual(
+  inventory.nativeSurfaces.flatMap((entry) => entry.menus).sort(),
+  ['G01', ...[...catalog].filter((id) => /^N/.test(id))].sort()
+);
+assert.deepEqual(
+  inventory.librarySurfaces.map((entry) => entry.id).sort(),
+  [...catalog].filter((id) => /^L/.test(id)).sort()
+);
+for (const entry of inventory.librarySurfaces)
+  assert.equal(digest(entry.source), entry.sha256, `Library source changed: ${entry.source}`);
+assert.equal(inventory.nativeSurfaces.length, inventory.summary.nativeSurfaces);
+assert.equal(inventory.librarySurfaces.length, inventory.summary.librarySurfaces);
+// Route layout and index declarations may describe the same normalized path.
+const declarations = new Map();
+function findRoutes(node) {
+  if (
+    ts.isVariableDeclaration(node) &&
+    ts.isCallExpression(node.initializer) &&
+    node.initializer.expression.getText() === 'createRoute'
+  ) {
+    const properties = node.initializer.arguments[0].properties;
+    const prop = (name) => properties.find((entry) => entry.name?.getText() === name)?.initializer;
+    declarations.set(node.name.getText(), {
+      path: prop('path').text,
+      parent: prop('getParentRoute').body.getText(),
+    });
+  }
+  ts.forEachChild(node, findRoutes);
+}
+findRoutes(parse('src/router.tsx'));
+function routePath(name) {
+  if (name === 'rootRoute') return '';
+  const entry = declarations.get(name);
+  assert.ok(entry, `Unknown route parent: ${name}`);
+  return `${routePath(entry.parent)}/${entry.path}`.replace(/\/+/g, '/').replace(/\/$/, '') || '/';
+}
+const actualRoutes = [...new Set([...declarations.keys()].map(routePath))].sort();
+assert.deepEqual(inventory.routes.map((entry) => entry.path).sort(), actualRoutes);
+for (const entry of inventory.routes) assert.ok(entry.recommendation.trim());
+assert.equal(actualRoutes.length, inventory.summary.routes);
+assert.ok(
+  !/\*\*(E\/A|A\/N|N\/A)\*\*/.test(report),
+  'Each action needs a single E/A/N classification'
+);
 for (const match of report.matchAll(/\]\(\.\.\/\.\.\/([^#)]+)(?:#L(\d+))?\)/g)) {
   assert.ok(fs.existsSync(path.join(root, match[1])), `Broken source link: ${match[1]}`);
   if (match[2])
@@ -136,8 +214,17 @@ console.log(
       settings: actualSettings.length,
       editorBlocks: inventory.editorBlocks.length,
       nativeSurfaces: inventory.nativeSurfaces.length,
-      unmapped: 0,
-      status: 'passed',
+      librarySurfaces: inventory.librarySurfaces.length,
+      routes: actualRoutes.length,
+      missingFiles: production.filter(
+        (file) => !inventory.files.some((entry) => entry.file === file)
+      ).length,
+      componentsWithoutPolicy: inventory.files
+        .flatMap((entry) => entry.components)
+        .filter((entry) => !entry.menus.length || !entry.recommendation.trim()).length,
+      structuralStatus: 'passed',
+      semanticCoverage:
+        'Not proven by this auditor; manual review and runtime acceptance are separate',
     },
     null,
     2

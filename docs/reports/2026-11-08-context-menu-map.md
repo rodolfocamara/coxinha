@@ -4,7 +4,7 @@ Data: 2026-11-08. Base auditada: `b17592ff8364a1d5a1c8076bb1231deead99b746`.
 
 Recomendação: menus por objeto, com ações compartilhadas com os botões e atalhos existentes. O botão direito deve abrir possibilidades sem executar nada. Campos de texto conservam edição nativa; elementos decorativos não ganham menus artificiais.
 
-Este documento é um levantamento e uma proposta, não uma implementação. A cobertura de 100% refere-se ao inventário do código de interface desta base: todos os arquivos TSX de produção, componentes nomeados, renderizador de bloco de reunião, controladores sem DOM, nove páginas de configurações e os blocos incorporados do editor. Não significa que todos os gestos tenham sido executados em todas as versões de Linux, Windows e macOS. Os testes nativos de menus ainda serão necessários quando houver implementação.
+Este documento é um levantamento e uma proposta, não uma implementação. Revisão independente de Opus 5.5 Personal em `52e8f61` encontrou 14 achados, tratados nesta revisão documental; as correções não receberam uma segunda revisão do Opus. O “100%” anterior se referia à contagem TSX e não provava cobertura funcional. As superfícies de bibliotecas e do WebView agora são inventariadas separadamente. A cobertura de 100% refere-se ao inventário do código de interface desta base: todos os arquivos TSX de produção, componentes nomeados, renderizador de bloco de reunião, controladores sem DOM, nove páginas de configurações e os blocos incorporados do editor. Não significa que todos os gestos tenham sido executados em todas as versões de Linux, Windows e macOS. Os testes nativos de menus ainda serão necessários quando houver implementação.
 
 ## 1. O que existe hoje
 
@@ -24,14 +24,18 @@ Este documento é um levantamento e uma proposta, não uma implementação. A co
 
 Fontes principais: [rotas](../../src/router.tsx), [quadro](../../src/features/board/BoardCanvas.tsx), [ações do Workspace](../../src/features/workspace/useWorkspace.ts), [menu de notas](../../src/features/notes/NoteActionsMenu.tsx), [editor](../../src/features/notes/NoteEditor.tsx), [ações de reunião](../../src/features/meetingsHub/useMeetingActions.ts), [serviços de reunião](../../src/features/meetings/library.ts), [anexos](../../src/features/items/items.ts), [configurações](../../src/features/settings/settingsIndex.ts), [atalhos e camadas](../../src/lib/shortcuts/registry.ts), [bandeja](../../src-tauri/src/tray.rs).
 
+### Correções da revisão independente
+
+Os 14 achados foram aceitos após leitura das fontes. Principais evidências adicionais: `library/commands.rs` confirma que identificar sempre lembra a voz; `SpeakerCard.confirm` pode criar pessoa; `Sheet` usa Dialog modal; `MeetingCard` lê fixtures; `removeItem` apaga arestas incidentes; `ColoredNoteEditor` é retornado antes do frame/overlay; wry 0.54.4 inicializa WebView2 com menu contextual habilitado. Não houve execução de gesto real no WebView nesta revisão: presença/configuração foi inferida desses fontes.
+
 ## 2. Regra única de interação
 
 1. O alvo é o objeto sob o ponteiro, não a seleção anterior. Um clique secundário no item B nunca deve executar uma ação sobre A. Abrir o menu não abre editor, reproduz áudio, inicia captura, arrasta, altera campos ou envia resposta.
 2. Precedência: campo editável → texto selecionado → link/anexo/mídia → objeto específico → superfície vazia. O alvo mais específico vence. Não abrir menu da reunião ao clicar no anexo; não abrir menu do quadro ao clicar na dependência.
 3. Em texto selecionado, manter Copiar e ações da seleção. Não mover o cursor ou perder a seleção. Dentro de input, textarea e contenteditable, manter Recortar, Copiar, Colar, Selecionar tudo, Desfazer/Refazer e correção ortográfica conforme o sistema e o editor permitem. Formatação rica usa comandos do editor.
-4. Menu abre no ponto do clique, reposicionado para caber na janela. Pelo teclado, abre junto ao elemento focado com `Shift+F10` ou tecla Menu. Não é uma janela nem cria uma entrada no histórico.
-5. Setas, Home/End, busca por letra, Enter, submenus e Escape funcionam; Escape fecha só a camada superior. Fechamento devolve foco ao alvo que ainda existe. Selecionar uma ação fecha o menu antes de abrir um sheet. Menu dentro de sheet permanece na camada modal ativa.
-6. Botão direito não deve disparar o `onClick` primário. Fechar por clique externo não deve acionar o objeto debaixo inadvertidamente. Não criar dois menus sobrepostos; não chamar `preventDefault` globalmente.
+4. Menu abre no ponto do clique, reposicionado para caber na janela. Pelo teclado, abre junto ao elemento focado com `Shift+F10` ou tecla Menu. Não é uma janela nem cria uma entrada no histórico. Fundo do canvas e horário vazio precisam de um equivalente focável/visível de teclado. No macOS, Ctrl+clique também é botão secundário mesmo com `button === 0`; guardas de drag/criação/resize devem rejeitar esse gesto.
+5. Setas, Home/End, busca por letra, Enter, submenus e Escape funcionam; Escape fecha só a camada superior. Fechamento devolve foco ao alvo que ainda existe. Selecionar uma ação fecha o menu antes de abrir um sheet. Menu dentro de sheet permanece na camada modal ativa. `Sheet` usa Radix Dialog modal: menu portado isoladamente para `body` pode ficar fora da camada de ponteiro/foco; usar integração de DismissableLayer ou portal dentro do `Dialog.Content`.
+6. Um único resolvedor do evento `contextmenu` na raiz decide entre menu de domínio, menu nativo preservado ou nenhum menu (N04). A supressão é seletiva, não um bloqueio cego do menu em inputs. Botão direito não deve disparar o `onClick` primário. Fechar por clique externo não deve acionar o objeto debaixo inadvertidamente. Não criar dois menus sobrepostos. Se não há alvo, texto selecionado ou edição/mídia nativa aplicável, suprimir o menu genérico do WebView, incluindo Recarregar.
 7. Ação sem recurso aplicável some; ação temporariamente indisponível fica desabilitada com motivo. Revalidar ID, estado, permissões e existência do arquivo ao executar. Não usar objeto fechado sobre dados antigos.
 8. Destrutivas ficam no fim, separadas, com nome concreto: “Remover do quadro”, “Mover nota para a lixeira”, “Mover cópia do anexo para a lixeira”, “Revogar amostra”. Não usar “Excluir” para quatro efeitos diferentes.
 9. Manter as proteções existentes: desfazer da nota e remoção do quadro, confirmação de anexo e revogação, motivo da memória de voz, composição e revisão antes de enviar resposta do Outlook, protocolo de Quit. Botão direito não contorna essas etapas.
@@ -50,7 +54,7 @@ Legenda: **E** = a função já existe e pode ser reutilizada; **A** = montagem/
 | G01 · área vazia da barra da janela / marca | Minimizar **E**; Maximizar/Restaurar **E**; Ocultar na bandeja **E**; Sair **E** | Só na barra, não no botão Gravar ou na pesquisa. “Ocultar” usa close; “Sair” usa protocolo de exit, não `process.exit` direto. Menu de sistema nativo só se houver integração suportada. |
 | G02 · item da navegação | Abrir seção **E**; Mostrar atalhos **E** | Menu opcional e curto. Não prometer abrir em aba/janela. Pesquisa abre a paleta; gravação não herda navegação. |
 | G03 · campo de busca global / filtro local | Menu de edição de texto nativo; Limpar pesquisa **A** quando houver texto | Na barra global que é botão, apenas Abrir pesquisa **E**, sem fingir input. No popover, preservar cursor, composição e foco. |
-| G04 · resultado da busca | Reutilizar menu do tipo: nota W03, reunião M01, trecho T01, pessoa P01; Copiar título **A** | Ação/comando da paleta: Executar **E**, sem menu de exclusão. Destino/configuração: Abrir **E**. Abrir menu não escolhe nem remove o resultado. |
+| G04 · resultado da busca | Nota → W03; sessão/gravação → M01; evento Outlook → M02; trecho → T01; pessoa → P01; Copiar título **A** | Ação/comando: Executar **E**, sem exclusão. Destino/configuração: Abrir **E**. Menu usa `view` e ID do resultado; abrir não o escolhe nem remove. |
 | H01 · reunião na Hoje, Agenda, Agora/Próximas e A revisar | Abrir reunião **E**; Preparar notas **E**; Gravar **E**; Recuperar/Transcrever **E**; demais de M01 | Cada ação só no estado apropriado. Um grupo de cinco falhas não tem um ID único de reunião: menu do grupo abre revisão; menu de cada item usa seu ID. |
 | H02 · nota recente / cartão ou área na prévia do Workspace | Abrir nota/quadro **E**; Mostrar no quadro **A**; ações W02–W05 | Não editar progresso a partir de um thumbnail sem objeto resolvido. Prévia inteira: Abrir Workspace e Ajustar visão **A**, sem modificar dados. |
 | H03 · gráfico da semana / dia / total | Ver reuniões do dia/período **A**; Copiar resumo do período **A** | Abrir filtro real do calendário; copiar números da mesma fonte dos totais. Sem “Exportar relatório” até existir formato/fluxo. Saudação e moldura dos painéis: sem menu. |
@@ -59,17 +63,17 @@ Legenda: **E** = a função já existe e pode ser reutilizada; **A** = montagem/
 
 | ID / alvo | Ações sugeridas | Condições e limites |
 | --- | --- | --- |
-| W01 · fundo vazio do quadro | Nova nota aqui **E/A**; Nova atividade aqui **A**; Nova área aqui **A**; Ajustar todos à tela **E**; Zoom 100% **E**; Mostrar painel de notas **E** | Nota já aceita coordenada; atividade e área precisam recebê-la. Converter posição da janela em coordenada do canvas. “Colar item” e “Selecionar tudo” são **N**, não existem como domínio hoje. |
-| W02 · atividade no quadro | Abrir **E**; Progresso → 0/25/50/75/100% **A**; Mover para área/Retirar da área **E**; Dependências **E**; Organizar → Frente/Trás **E**; Transformar em nota **E**; Remover do quadro **E/A** | A operação pura existe, mas expor essa remoção com undo exige adaptação; Delete hoje pode mandar a nota para lixeira. Progresso usa `ws.patch`, sem mudar checklist automaticamente. Cor só tem efeito visual explícito hoje nas áreas: não oferecer cor de cartão sem implementá-la. Duplicar atividade **N** deve duplicar nota + item com regras de vínculo. |
-| W03 · nota no quadro / nota fora do quadro | Abrir **E**; Colocar no quadro/Mostrar no quadro **E/A**; Transformar em atividade **E** quando no quadro; Copiar link **E**; Copiar conteúdo **E/A**; Duplicar nota **E**; Mover nota para lixeira **E** | Nota fora do quadro não oferece remoção de item ou geometria. Duplicar nota não significa duplicar cartão/área/dependências. Ações de leitura precisam de conteúdo carregado. |
-| W04 · área no quadro | Renomear **E**; Cor **E**; Ajustar área à tela **A**; Frente/Trás **E**; Propriedades **E**; Remover área, mantendo itens **E/A** | Unificar o undo hoje diferente entre painel e atalho. Remover área solta os filhos; não apagar notas/atividades. Selecionar todos os filhos, recolher e duplicar grupo são **N**. Progresso da área é calculado, não editável manualmente. |
-| W05 · dependência / conexão | Abrir origem **E/A**; Abrir destino **E/A**; Remover dependência **E** | Só conecta itens com nota e pelo menos uma atividade; áreas não conectam. “Inverter direção” **N** requer validação; não prometer detecção de ciclos inexistente. Alça de conexão e resize não ganham menu próprio. |
+| W01 · fundo vazio do quadro | Nova nota aqui **A**; Nova atividade aqui **A**; Nova área aqui **A**; Ajustar todos à tela **E**; Zoom 100% **E**; Mostrar painel de notas **E** | Nota já aceita coordenada; atividade e área precisam recebê-la. Converter posição da janela em coordenada do canvas. “Colar item” e “Selecionar tudo” são **N**, não existem como domínio hoje. |
+| W02 · atividade no quadro | Abrir **E**; Progresso → 0/25/50/75/100% **A**; Mover para área/Retirar **E**; Dependências **E**; Frente/Trás **E**; Transformar em nota **E**; Remover este cartão do quadro **A** | Alvo é `itemId`, não `noteId`: uma nota pode ter vários cartões. `removeItem` remove também arestas incidentes; adaptação de undo deve restaurar cartão e essas arestas, mantendo outras edições. Não chamar Delete/useRemoveShortcut (seleção + lixeira). Progresso usa `patch`; duplicar atividade com nota/vínculos é **N**. |
+| W03 · nota no quadro / nota fora do quadro | Abrir **E**; Colocar no quadro/Mostrar no quadro **A**; Transformar em atividade **E** quando no quadro; Copiar link **E**; Copiar conteúdo **A**; Duplicar nota **E**; Mover nota para lixeira **E** | Nota fora do quadro não oferece remoção de item ou geometria. Duplicar nota não significa duplicar cartão/área/dependências. Ações de leitura precisam de conteúdo carregado. |
+| W04 · área no quadro | Renomear **E**; Cor **E**; Ajustar área à tela **A**; Frente/Trás **E**; Propriedades **E**; Remover área, mantendo itens **A** | Unificar o undo hoje diferente entre painel e atalho. Remover área solta os filhos; não apagar notas/atividades. Selecionar todos os filhos, recolher e duplicar grupo são **N**. Progresso da área é calculado, não editável manualmente. |
+| W05 · dependência / conexão | Abrir origem **A**; Abrir destino **A**; Remover dependência **E** | Só conecta itens com nota e pelo menos uma atividade; áreas não conectam. “Inverter direção” **N** requer validação; não prometer detecção de ciclos inexistente. Alça de conexão e resize não ganham menu próprio. |
 | W06 · linha na gaveta de notas / lista de itens do quadro | Usar W03 para nota solta e W02/W03/W04 para item no quadro; Mostrar/centralizar no quadro **E** | Alvo é a linha clicada, não a nota aberta. Título é texto copiável. Campo de busca usa G03; recolher gaveta é comando normal. |
-| W07 · checklist no editor / atividade vinculada | Concluir/Reabrir item **E/A**; Criar atividade deste item **E**; Abrir atividade já criada **E**; Copiar texto do item **A** | Criar atividade não deve repetir vínculo já existente. Com seleção parcial, prevalece edição/seleção. No cartão, checklist é prévia, não controle de conclusão atual. |
+| W07 · checklist no editor / atividade vinculada | Concluir/Reabrir item **E**; Criar atividade deste item **A**; Abrir atividade vinculada **A**; Copiar texto **A** | O overlay BlockNote existe no editor normal. `taskToActivity`/`linkedTask` dependem do item selecionado: antes do menu, adaptar para receber `sourceItemId` e identidade da tarefa. Não confiar em seleção React imediatamente após setState. Editor colorido não tem esse overlay: W13. No cartão, checklist é prévia. |
 | W08 · propriedades da atividade/nota/área | Usar menu do objeto no cabeçalho; Copiar caminho relativo da nota **A**; Abrir reunião de origem **E**; Expandir/Recolher editor **E** | Título/cor/área/números usam controle normal; progresso tem também valor preciso via ação **A**. Não inserir menu cheio em cada label, slider ou botão de tipo. |
 | W09 · minimapa e controles de zoom | Ajustar todos à tela **E**; Zoom 100% **E**; Focar seleção atual **A** quando existir | Mesmo menu de visão, sem criação de nota no espaço do minimapa. Não mudar escala ao só abrir menu. |
-| W10 · cabeçalho / espaço não editável da nota | Copiar link **E**; Copiar conteúdo Markdown **E**; Duplicar **E**; Fonte/tamanho/largura **E**; Mover para lixeira **E**; Desfazer **E** no contexto de editor | Reutilizar ações do menu de reticências. Em notas de reunião embutidas, preservar a restrição atual: sem duplicar/excluir pelo editor embutido. Nota com erro de save não perde o buffer. |
-| W11 · backlink, tag, link interno ou externo | Backlink → Abrir nota **E**, Copiar título **A**, Copiar link **A**; tag → Copiar tag **A**, Buscar tag **A**; link → Abrir **E/A**, Copiar endereço **A** | Buscar tag usa busca textual existente, não um sistema novo de filtros. Links de terceiros usam abertura validada; esquemas `asset`, loopback e caminho interno não viram links compartilháveis. |
+| W10 · cabeçalho / espaço não editável da nota BlockNote | Copiar link **E**; Copiar conteúdo Markdown **E**; Duplicar **E**; Fonte/tamanho/largura **E**; Mover para lixeira **E**; Desfazer **E** | Ações do menu de reticências só no ramo EditorInner/BlockNote. Nota de reunião embedded conserva restrição de duplicar/excluir. Ramo de nota colorida retorna antes de montar esse frame: W13, não reutilização pronta. Erro de save não perde buffer. |
+| W11 · backlink, tag, link interno ou externo renderizado | Backlink → Abrir **E**, Copiar título/link **A**; tag → Copiar/Buscar texto da tag **A**; link renderizado → Abrir **E**, Copiar endereço **A** | Só se o link existir como alvo real. Tiptap colorido desativa link; rawInline com Markdown de link é texto preservado e usa W13. Busca de tag é textual. URLs asset/loopback/caminhos internos não são links compartilháveis. |
 | W12 · erro de nota / recuperação / estado de save | Tentar novamente **E**; Copiar texto retido **E**; Copiar detalhes/caminho do diagnóstico **A**; Abrir configuração de arquivos **E**; Exportar recuperação do quadro **E** quando aplicável | Não oferecer Recarregar salvo/Descartar buffer como ação rápida sem o fluxo já existente. Sem objeto válido, não mostrar Duplicar ou Lixeira. Skeleton: nenhum menu. |
 
 ### Edição rica, todos os contextos
@@ -79,27 +83,45 @@ Estes alvos incluem editor normal BlockNote e editor colorido Tiptap. Não se de
 | ID / alvo | Ações sugeridas | Estado atual / trabalho necessário |
 | --- | --- | --- |
 | E01 · texto selecionado / posição de edição | Edição nativa; negrito/itálico/código/link; copiar como texto/Markdown **A** | Comandos de edição dependem do schema. Não exibir ação de seleção quando ela está vazia; restaurar seleção antes do comando. |
-| E02 · parágrafo, título, citação e separador | Duplicar bloco; Copiar bloco; Transformar em → tipos suportados; Inserir antes/depois; Remover bloco **A** | Reusar comandos reais do editor. Separador não oferece formatação de texto. “Copiar link deste bloco” é **N** até ter âncora e roteamento estáveis. |
-| E03 · lista simples, numerada, checklist ou recolhível | E02; Converter tipo **A**; Concluir/Reabrir checklist **E/A**; Expandir/Recolher lista **A**; ação W07 quando houver ligação ao quadro | Lista recolhível só no schema que suporta esse tipo. Recuar/Avançar usa estrutura válida do editor, não reescrita textual solta. |
-| E04 · bloco de código | Copiar código **A**; Idioma **A** se suportado pelo bloco; Duplicar/Remover bloco **A** | Sem “Executar código”. Preservar espaços e linguagem no armazenamento. |
-| E05 · tabela / linha / coluna / célula | Copiar célula/linha/tabela **A**; Inserir/remover linha/coluna **A**; Cabeçalho **A** se suportado | Seleção de células não vira ação da nota inteira. Suporte é do BlockNote; não presumir paridade no Tiptap colorido. Mesclar células só se schema e serialização suportarem, fora da primeira entrega. |
-| E06 · imagem | Abrir original validado **A**; Copiar endereço/caminho local **A** com rótulo correto; Editar legenda/alternativo **A**; Duplicar/Remover bloco **A** | Copiar bitmap e Salvar imagem como são **N** até verificar integração. Remover bloco não apaga arquivo compartilhado automaticamente. Logo e avatar não são imagem de conteúdo. |
-| E07 · arquivo incorporado | Abrir arquivo **A**; Mostrar na pasta **A**; Copiar nome **A**; Remover bloco **A** | Não é o mesmo proprietário de `ItemFiles`. Excluir arquivo físico exige inventário de referências; não confundir com remover bloco. |
-| E08 · áudio/vídeo incorporado | Controles nativos de mídia; Copiar nome/endereço local **A**; Abrir mídia **A**; Remover bloco **A** | Velocidade pode ser ação **A** sobre player; preservar posição. Não exportar `src` temporário como URL pública. |
-| E09 · bloco incorporado de reunião | Abrir reunião **A** com ID real; Copiar título/conteúdo visível **A**; Remover referência do documento **A** | Remover referência não exclui reunião nem gravação. O comentário no código diz que o round-trip desse bloco é limitado: validar persistência antes de expandir ações. |
+| E02 · parágrafo, título, citação e separador BlockNote | Transformar tipo **E**; Remover bloco **E**; Inserir antes/depois **A**; Duplicar/Copiar bloco **A** | Comandos já presentes no slash/BlockTypeSelect/SideMenu não precisam de outra implementação. Menu contextual só adapta acesso quando útil. Separador não tem formatação textual. Link estável para bloco é **N**. Não expor cor/alinhamento que o save atual perde. |
+| E03 · lista simples, numerada, checklist ou recolhível BlockNote | Converter tipo **E**; Concluir/Reabrir **E**; Expandir/Recolher **E**; Recuar/Avançar **E**; ações de cópia **A** | Reutilizar controles da biblioteca, sem menu concorrente sobre eles. W07 exige adaptação de identidade para criar/abrir atividade. No Tiptap colorido usar W13 e só tipos suportados. |
+| E04 · bloco de código BlockNote | Copiar código **A**; Idioma **A** quando disponível e persistido; Remover bloco **E**; Duplicar **A** | Sem Executar código. Copiar preserva espaços; idioma precisa sobreviver ao round-trip. Menu de biblioteca segue L01/L03, sem menu adicional por cima. |
+| E05 · tabela / linha / coluna / célula BlockNote | Inserir/remover linha/coluna **E**; Alternar cabeçalho **E** na UI; Copiar célula/linha/tabela **A** | As alças e menus de tabela já existem (L05). Não oferecer mesclar/dividir ou cores no menu de domínio enquanto não houver persistência fiel. Cabeçalho só entra no menu de domínio após teste do tipo exato no round-trip; UI existente não prova armazenamento. Tiptap colorido não tem tabela editável. |
+| E06 · imagem no BlockNote | Prévia **E**; Remover bloco **E**; Baixar pela UI da biblioteca **E**; Copiar endereço/caminho local **A**; Duplicar bloco **A** | Legenda/renomear/substituir já existem na barra da biblioteca, mas legenda perde vínculo com imagem no Markdown: não recomendar esse comando no menu do app até corrigir persistência. Download/abertura precisam smoke em Tauri; E significa UI presente, não aceitação nativa concluída. Bitmap no clipboard **N**. Logo/avatar não são conteúdo. |
+| E07 · arquivo incorporado no BlockNote | Prévia/Baixar/Remover bloco **E** pela biblioteca; Mostrar na pasta **A**; Copiar nome **A** | Renomear/substituir são UI existente da biblioteca, sujeitos a validação de round-trip/transporte. Não equivale a ItemFiles. Remover bloco não deve excluir arquivo compartilhado. Integração de abrir/baixar no WebView ainda exige teste real. |
+| E08 · áudio/vídeo incorporado no BlockNote | Controles nativos **E**; Prévia/Baixar/Remover bloco **E** pela biblioteca; Copiar nome/endereço local **A**; Abrir por comando do app **A** | Velocidade é adaptação sobre player; preservar posição. Ações da biblioteca são presença em código, não garantia de transporte em Tauri; validar com arquivo real controlado. Não exportar URL temporária como pública. |
+| E09 · bloco meeting de demonstração | Nenhum menu funcional de reunião nesta entrega; política Z00 | MeetingCard lê fixtures, inserção por slash não é usada na produção e save Markdown não preserva o bloco. Permanece no inventário por ser importado no schema, mas fora do escopo funcional até haver dados reais e persistência. Não oferecer abrir/copiar/remover reunião real sobre ele. |
 
 Os 14 tipos padrão do BlockNote instalado estão contemplados: `audio`, `bulletListItem`, `checkListItem`, `codeBlock`, `divider`, `file`, `heading`, `image`, `numberedListItem`, `paragraph`, `quote`, `table`, `toggleListItem`, `video`; mais `meeting`, extensão do app. Fonte: `@blocknote/core/src/blocks/defaultBlocks.ts` instalado e `NoteEditor.tsx`. O editor colorido registra um conjunto menor: só mostrar o que ele realmente consegue persistir.
+
+### Superfícies fornecidas pelas bibliotecas
+
+Essas superfícies já fazem parte da interface embora seus componentes não estejam em `src/**/*.tsx`. O menu do app não deve abrir por cima da UI ativa da biblioteca. E é presença do comando/UI, não garantia de persistência ou transporte do arquivo.
+
+| ID / alvo | Funções já existentes / proposta | Regra de convivência e persistência |
+| --- | --- | --- |
+| L01 · BlockNote SideMenu / alça / DragHandleMenu | Arrastar/adicionar bloco; Remover; Cores; Cabeçalhos de tabela **E** | Preservar alça e menu; remoção não vira lixeira da nota. Cores e propriedades não preservadas pelo Markdown não entram no menu do domínio. |
+| L02 · BlockNote slash / sugestão de blocos | Inserir/transformar tipos suportados **E** | Navegação/seleção pertencem à lista da biblioteca; sem novo menu em cada opção. meeting é fixture, não ação funcional. |
+| L03 · BlockNote FormattingToolbar | Tipo, estilos, alinhamento, cores, indentação, link; botões condicionais de tabela/arquivo **E** | Preservar seleção. Não duplicar barra no contexto; apenas expor comandos que sobrevivem ao formato salvo. Comentários só se extensão estiver realmente habilitada; não são recurso configurado pelo app atual. |
+| L04 · BlockNote LinkToolbar / EditLinkMenu | Abrir/editar/remover link **E** | Só links renderizados no BlockNote; Tiptap colorido não tem esse alvo. Clipboard do endereço é adaptação **A**. |
+| L05 · BlockNote TableHandles / TableCellMenu / ExtendButton | Adicionar/remover linha/coluna, cabeçalhos, expandir tabela; menus de célula/cor/mesclar/dividir condicionais **E** | Não recomendar mescla/cor no domínio sem persistência fiel; teste específico antes de expor cabeçalho do tipo escolhido. |
+| L06 · BlockNote FilePanel / barra contextual de mídia | Upload/URL, prévia, baixar, renomear, substituir, legenda e remover **E**, conforme tipo | Transporte Tauri e round-trip precisam validação. Legenda volta como parágrafo separado: não oferecer como propriedade persistente no menu do app. Remover bloco não apaga anexo físico compartilhado. |
+| L07 · BlockNote EmojiPicker | Selecionar/filtrar emoji **E** quando extensão padrão disponível | Menu de sugestão próprio, não um objeto de domínio; não abrir segundo menu nem capturar composição. |
+| L08 · React Flow MiniMap / Handle / NodeResizer / BaseEdge | Minimapa → W09; dependência → W05; alças de conexão/resize sem menu próprio | Nó/aresta ganha ação pelo ID lógico; alça não dispara comando do item nem gesto secundário. |
+| L09 · Radix Select.Content / opção / scroll e Dialog.Content | Opções e controles nativos da primitiva **E**; objetos dentro do Dialog herdam domínio | Não sobrepor menu no Select aberto. ContextMenu precisa participar da pilha de foco/ponteiro modal ou portar para dentro de Dialog.Content. |
+
+O save do editor BlockNote usa `blocksToMarkdownLossy`. Experimento isolado nesta revisão confirmou: cor/alinhamento de parágrafo somem ao reabrir; legenda de imagem vira parágrafo separado, sem propriedade `caption`. A mescla de células não tem representação fiel no GFM atual e não deve ser oferecida como recurso persistente sem teste. O Tiptap colorido usa outro caminho e preserva sua marcação de cor, mas não ganha automaticamente imagem/tabela/link. Essas são limitações existentes, não regressões causadas pelo futuro menu.
 
 ### Reuniões e calendário
 
 | ID / alvo | Ações sugeridas | Condições e limites |
 | --- | --- | --- |
-| M01 · reunião em qualquer lista, bloco, mês, peek ou página | Abrir **E**; Notas/Preparar notas **E**; Gravar **E**; Recuperar interrompida **E**; Transcrever/Reprocessar **E**; Renomear sessão local **E**; Marcar útil/não útil/Limpar marca **E/A**; Copiar título/horário **A** | Menu é composto por estado e tipo, detalhados na matriz abaixo. Não há exclusão de sessão/gravação na API atual. Arquivar, duplicar reunião e apagar áudio são **N**, não itens da primeira versão. |
-| M02 · convite/evento Outlook | Entrar na chamada **E**; Abrir no Outlook **E**; Preparar notas **E**; Gravar **E**; Responder… **E**; Categoria… **E**; Copiar título/local/participantes **A** | Responder abre composição/revisão, não envia direto. Alterar título local não renomeia o convite remoto. Evento cancelado ou finalizado respeita as restrições do detalhe atual. |
-| M03 · horário vazio / dia vazio no calendário | Nova reunião neste horário **E/A**; Nova reunião neste dia **A**; Ver dia **E/A**; Ir para hoje **E** | Dia/semana já criam pela grade com intervalo; mês precisa adaptar ação. Data/fuso vêm da célula clicada. Não gravar por abrir esse menu. |
+| M01 · reunião em qualquer lista, bloco, mês, peek ou página | Abrir **E**; Notas/Preparar notas **E**; Gravar **E**; Recuperar interrompida **E**; Transcrever/Reprocessar **E**; Renomear sessão local **E**; Marcar útil/não útil/Limpar marca **A**; Copiar título/horário **A** | Menu é composto por estado e tipo, detalhados na matriz abaixo. Não há exclusão de sessão/gravação na API atual. Arquivar, duplicar reunião e apagar áudio são **N**, não itens da primeira versão. |
+| M02 · convite/evento Outlook | Entrar **E**; Abrir Outlook **E**; Preparar notas **E**; Gravar **E**; Responder… **E**; Categoria… **E**; Copiar título/local/convidados **A** | Um item Responder… abre compor → revisar → enviar. Se houver pré-preenchimento futuro, começar na ocorrência, não na série, e preservar notify/proposta de horário. notify=false ainda grava no Graph. Renomear sessão local não renomeia convite remoto; respeitar cancelado/finalizado/read-only. |
+| M03 · horário vazio / dia vazio no calendário | Nova reunião neste horário **A**; Nova reunião neste dia **A**; Ver dia **A**; Ir para hoje **E** | Dia/semana já criam pela grade com intervalo; mês precisa adaptar ação. Data/fuso vêm da célula clicada. Não gravar por abrir esse menu. |
 | M04 · mini calendário / cabeçalho de data / fuso | Abrir dia **E**; Ir para hoje **E**; Copiar data/horário com fuso **A**; Configurar fusos **E** | Cabeçalho de fuso não altera horário da reunião. Se copiar, incluir offset ou nome do fuso para evitar ambiguidade. |
 | M05 · filtros de categoria / chip de categoria | Mostrar só esta categoria **A**; Limpar filtros **A**; Copiar nome **A**; no evento, Alterar categoria **E** | Filtro de visualização é local; alterar categoria do evento grava no Outlook. Nomear as duas ações distintamente. Não criar/remover categoria remota pela linha de filtro. |
-| M06 · faixa de sinais, resultado e marca da reunião | Abrir Transcrição/Pessoas/Arquivos/Atividades **E/A**; ações da marca de M01; Copiar resultado **A** | Respeitar o significado do ícone sob o ponteiro. Síntese gerada não decide marca de utilidade. Se o dado não existe, não inventar navegação vazia. |
+| M06 · faixa de sinais, resultado e marca da reunião | Abrir Transcrição/Pessoas/Arquivos/Atividades **A**; ações da marca de M01; Copiar resultado **A** | Respeitar o significado do ícone sob o ponteiro. Síntese gerada não decide marca de utilidade. Se o dado não existe, não inventar navegação vazia. |
 | M07 · vínculo entre gravação e evento | Revisar candidatos **E**; Associar selecionado **E**; Não é esta reunião **E**; Abrir candidato **A** | Reutilizar confirmação por IDs. Desvincular vínculo já aceito é **N** até existir comando suportado. Não associar automaticamente ao abrir menu. |
 | M08 · título e metadados / convite | Copiar título, local, organizador, mensagem do convite **A**; Renomear sessão local **E**; Abrir no Outlook **E** | Título editável e inputs conservam edição nativa. Copiar convite usa texto limpo já mostrado, não boilerplate/HTML executável. |
 | M09 · conexão/sincronização Outlook | Sincronizar agora **E**; Abrir configurações **E**; Reconectar **E**; Copiar estado **A** | Desconectar abre fluxo explícito de configurações. Não solicitar autenticação nem desconectar só por botão direito. |
@@ -123,12 +145,12 @@ Os 14 tipos padrão do BlockNote instalado estão contemplados: `audio`, `bullet
 
 | ID / alvo | Ações sugeridas | Condições e limites |
 | --- | --- | --- |
-| T01 · trecho/linha da transcrição | Copiar trecho **A**; Copiar com pessoa e horário **A**; Ouvir a partir daqui **E**; Corrigir texto **E**; Ver original **E** quando corrigido; Abrir pessoa/identificar voz **A** | `onSeek` atual posiciona o áudio, não garante autoplay: “Ir para este instante” é reutilização exata; “Ouvir a partir daqui” precisa adaptar reprodução. Seleção parcial copia só seleção. Link de instante **N** exige roteamento e versão do job. |
-| T02 · pessoa/grupo na transcrição / faixa SpeakerLanes | Ir para primeira fala **E**; Revisar identificação **E/A**; Abrir pessoa confirmada **A**; Copiar nome **A**; Copiar falas deste grupo **A** | Não criar amostra de voz automaticamente; isso usa seleção/consentimento de P03. Nome sugerido não é confirmação humana. |
+| T01 · trecho/linha da transcrição | Copiar trecho **A**; Copiar com pessoa e horário **A**; Ir para este instante **E**; Ouvir a partir daqui **A**; Corrigir texto **E**; Ver original **E**; Abrir revisão de voz **A** | onSeek posiciona, não inicia reprodução. Seleção parcial copia só seleção. Link de instante **N** exige roteamento/job. Identificação deve abrir o fluxo atual que informa aprendizado de voz (P03), nunca confirmar pessoa direto. |
+| T02 · pessoa/grupo na transcrição / SpeakerLanes | Ir para primeira fala **E**; Abrir revisão de identificação **A**; Abrir pessoa confirmada **A**; Copiar nome/falas **A** | Confirmar identificação no backend também ensina a voz quando o processamento de memória ocorrer. Convidado sem cadastro pode criar pessoa antes de confirmar. Abrir revisão não grava nem aprende; confirmar segue SpeakerCard com origem/motivo e aviso desse efeito. Selecionar trechos é um caminho adicional, não o único aprendizado. |
 | T03 · documento da transcrição / seletor de versão | Buscar nesta transcrição **E**; Copiar tudo como texto/Markdown **A**; Ver processamento **E**; Reprocessar **E** | Exportar TXT/SRT/VTT **N**. Versão é a visível; ações não devem editar/citar outra versão. `Select` aberto conserva interação de lista. |
-| T04 · resumo, ações sugeridas e título sugerido | Copiar resumo **A**; Gerar/Regenerar **E**; Abrir configuração de resumos **E**; Desfazer título sugerido **E** | Criar atividade a partir de ação do resumo **A/N** precisa adaptar proveniência e deduplicação. Não transformar sugestão em tarefa sem escolha. Busy impede duplicação de geração. |
+| T04 · resumo, ações sugeridas e título sugerido | Copiar resumo **A**; Gerar/Regenerar **E**; Abrir configuração de resumos **E**; Desfazer título sugerido **E** | Criar atividade a partir de ação do resumo **N** precisa adaptar proveniência e deduplicação. Não transformar sugestão em tarefa sem escolha. Busy impede duplicação de geração. |
 | T05 · player conjunto / player individual / régua de áudio | Reproduzir/Pausar **E**; Posição atual **E**; Volume **E**; Faixas separadas **E**; Copiar tempo **A**; Velocidade **A** após sincronizar todas as faixas | Preservar menu nativo de `<audio>` quando necessário. Exportar áudio/trecho, baixar WAV e abrir caminho de loopback são **N**. Pausar playback não pausa gravação. |
-| T06 · transcrição ao vivo | Pausar/Retomar transcrição **E**; Copiar texto já disponível **A**; Abrir reunião **E/A**; Ver estado **A** | Distinguir de pausar captura. Texto parcial ainda pode ser substituído; rotular “texto atual”. Sem correção da versão final antes de existir. |
+| T06 · transcrição ao vivo | Pausar/Retomar transcrição **E**; Copiar texto já disponível **A**; Abrir reunião **A**; Ver estado **A** | Distinguir de pausar captura. Texto parcial ainda pode ser substituído; rotular “texto atual”. Sem correção da versão final antes de existir. |
 | R01 · barra de gravação / badge ao vivo | Abrir reunião **E**; Pausar/Retomar gravação **E**; Parar e salvar **E**; Pausar/Retomar transcrição ao vivo **E**; Abrir dispositivos **E** | Não trocar dispositivo durante captura se o backend não suporta. Parar segue `stopCapture`, aguarda flush e erros. Gravar usa `startCapture`/`toggleCapture`, nunca `library.start` avulso. Medidor não tem menu próprio. |
 | R02 · aviso de chamada detectada | Gravar esta chamada **E**; Ver detalhes/convite **E**; Ignorar esta ocorrência **E**; Abrir configuração de detecção **E** | “Nunca detectar este aplicativo” **N** exige preferência e política. Ignorar não silencia para sempre nem desliga auto-record. Handy não vira alvo de menu por suposição. |
 | R03 · aviso de fim/silêncio/countdown / nova chamada durante captura | Parar agora **E**; Continuar gravando **E**; Mesma reunião **E**; Nova gravação **E**, conforme o aviso | Não resetar relógio, política ou identidade ao abrir menu. Cada aviso mostra apenas ações válidas do backend e mantém os botões atuais. |
@@ -141,9 +163,9 @@ Os 14 tipos padrão do BlockNote instalado estão contemplados: `audio`, `bullet
 | --- | --- | --- |
 | P01 · pessoa da lista, detalhe ou resultado | Abrir perfil **E**; Copiar nome **A**; Copiar e-mail/alias **A** quando realmente disponível; Abrir reuniões recentes **E** | Renomear, mesclar e excluir pessoa são **N**. Foto recebida do diretório não tem edição local garantida. Não oferecer exportação do perfil biométrico. |
 | P02 · convidado, organizador, chip/combobox de pessoa | Copiar nome/e-mail **A**; Abrir pessoa local correspondente **A** se vínculo inequívoco; Copiar todos os convidados para clipboard **A**; Usar convidados como candidatos **E** | Só convidado do Outlook não é automaticamente pessoa cadastrada. Combobox em edição mantém menu nativo. Importar pessoa abre fluxo existente com origem/consentimento, não grava de imediato. Usar convidados como candidatos altera o contexto da gravação; não é uma operação de clipboard. |
-| P03 · voz/locutor candidato | Ouvir trecho **E**; Identificar/Alterar pessoa **E**; Não é participante **E**; Desfazer atribuição **E**; Comparar vozes **E/A**; Selecionar trechos para lembrar **E** | Preservar origem, consentimento e motivo. “Aceitar sugestão” abre/usa confirmação real; não aprende voz só ao abrir menu. Sem exportar embedding/trecho biométrico. |
+| P03 · voz/locutor candidato | Ouvir trecho **E**; Identificar/Alterar e lembrar a voz… **E** pelo fluxo atual; Não é participante **E**; Desfazer atribuição **E**; Abrir comparação **A**; Selecionar trechos para lembrar **E** | library_confirm_speaker sempre enfileira memória da voz; não há identificação neutra com enroll=false. Confirmar convidado/novo nome pode criar pessoa. Menu apenas abre SpeakerCard/fluxo equivalente com origem/motivo e explicação; nunca chama confirmação direta ao escolher um nome. Não afirmar que desfazer atribuição apaga voz já aprendida: verificar curation antes dessa promessa. |
 | P04 · amostra de voz | Ouvir/Parar **E**; Abrir reunião de origem **A**; Copiar metadados não biométricos **A**; Revogar amostra… **E** | Revogada/inválida não oferece revogação redundante ou reprodução indisponível. Motivo e confirmação existentes mantidos. Reativar amostra revogada não tem comando atual: **N**. |
-| P05 · memória de voz da pessoa / falha de aprendizado | Esquecer voz… **E**; Voltar a lembrar **E**; Tentar aprendizado novamente **E** quando falhou; Ver detalhes **E/A** | Esquecer exige motivo e fluxo atual. Relembrar habilita política futura; não significa restaurar todas as amostras revogadas. Menu principal da pessoa aponta para essa seção antes de ações irreversíveis. |
+| P05 · memória de voz da pessoa / falha de aprendizado | Esquecer voz… **E**; Voltar a lembrar **E**; Tentar aprendizado novamente **E** quando falhou; Ver detalhes **A** | Esquecer exige motivo e fluxo atual. Relembrar habilita política futura; não significa restaurar todas as amostras revogadas. Menu principal da pessoa aponta para essa seção antes de ações irreversíveis. |
 | P06 · painel técnico de comparação/perfis/espaço | Atualizar **E**; Copiar ID do espaço, versão, hash e metadados mostrados **A**; Abrir pessoa/amostra **A** | Não copiar vetores biométricos como ação padrão. Metadados técnicos só onde úteis; não espalhá-los na lista comum. |
 
 ### Arquivos e vínculos
@@ -159,15 +181,17 @@ Os 14 tipos padrão do BlockNote instalado estão contemplados: `audio`, `bullet
 
 | ID / alvo | Ações sugeridas | Condições e limites |
 | --- | --- | --- |
-| S01 · linha de configuração / título da seção | Copiar nome e valor exibido **A**; Restaurar padrão **E/A** apenas quando há padrão inequívoco; Abrir página/seção **E** | No controle em si, preservar interação nativa. Reset usa o mesmo caminho de save e recusa de conflito dos botões. Copiar valor não inclui token ou segredo. |
+| S01 · linha de configuração / título da seção | Copiar nome e valor exibido **A**; Restaurar padrão **A** apenas quando há padrão inequívoco; Abrir página/seção **E** | No controle em si, preservar interação nativa. Reset usa o mesmo caminho de save e recusa de conflito dos botões. Copiar valor não inclui token ou segredo. |
 | S02 · atalho configurável / captura de combinação | Alterar… **E**; Restaurar padrão **E**; Copiar combinação **A**; Ver todos os atalhos **E** | Durante captura, Shift+F10/Menu não vira combinação salva por acidente. Conflito mantém valor anterior. Restaurar pode falhar e deve mostrar o erro existente. |
 | S03 · dispositivo/modelo/fuso/opção de lista | Copiar nome/valor **A**; Atualizar dispositivos **E** quando aplicável; Restaurar padrão **A** se suportado; fuso extra → Subir/Descer/Remover **E** | Não instalar modelo nem selecionar dispositivo só por botão direito. Opções abertas de Select/Radix não têm menu de domínio sobreposto. Remover fuso não muda reunião. |
 | S04 · caminho de vault / armazenamento / diagnóstico | Copiar caminho/diagnóstico **A**; Mostrar diagnóstico **E**; Reindexar… **E** pelo fluxo normal; Abrir pasta do vault **N** | Trocar vault exige seu fluxo de salvamento. Copiar diagnóstico usa o texto mostrado, sem incluir credenciais, conteúdo de nota ou dumps extras. Sem “limpar todos os dados” no contexto. |
 | S05 · formulário/sheet/modal | Campos → edição nativa; seletores de arquivo/pasta → N03; texto estático → copiar seleção; botão/checkbox/radio/select → sem menu novo | Cancelar e confirmar continuam explícitos. Click secundário não envia, não aceita consentimento, não fecha dialog. Só objetos de domínio dentro do modal herdam menu correspondente. |
 | S06 · falha de tela, recuperação desktop e alerta | Copiar mensagem/caminho/build/sessão **A**; Tentar novamente **E**; Abrir outra seção **E** quando disponível | Descartar e Sair nunca é atalho contextual oculto; manter diálogo de emergência e salvamento. Estado vazio oferece a CTA visível; loading e separador não têm menu. |
-| N01 · bandeja nativa | Manter Abrir, Nova nota, Configurações, Sair **E**; possível Pausar/Retomar/Parar captura **N/A** em implementação separada | Menu da bandeja roda no backend; controle de gravação exige estado e paridade com frontend, não emitido por suposição. Windows/macOS/Linux mantêm apresentação nativa. |
-| N02 · notificação do sistema | Preservar menu do sistema; Abrir reunião/aplicativo **E/A** apenas nas ações realmente expostas | Não trocar notificação nativa por menu DOM; não descartar aviso ou gravar ao abrir menu do sistema. |
+| N01 · bandeja nativa | Manter Abrir, Nova nota, Configurações, Sair **E**; possível Pausar/Retomar/Parar captura **N** em implementação separada | Menu da bandeja roda no backend; controle de gravação exige estado e paridade com frontend, não emitido por suposição. Windows/macOS/Linux mantêm apresentação nativa. |
+| N02 · notificação do sistema | Preservar somente menu/controles do sistema | call_detector.rs e auto_record.rs não registram clique nem ações na notificação. Abrir reunião/app a partir dela é **N**. Não prometer ações de desktop presentes apenas na faixa do frontend. |
 | N03 · seletor nativo de arquivos/pastas e diálogos do sistema | Preservar menus e atalhos do próprio seletor; app só recebe resultado da escolha | Não interceptar contexto de arquivos no diálogo nem copiar dados antes de confirmação. Cancelar não muda vault nem importa áudio. |
+| N04 · menu padrão do WebView / fundo sem alvo | Suprimir seletivamente o menu genérico do WebView **A**; preservar edição, seleção e mídia nativas **E** | WebView2 vem com default_context_menus=true no wry instalado; WebKitGTK mantém seu menu. Não oferecer Recarregar/Voltar/Inspecionar como ações do produto em superfícies vazias. Decisão no resolvedor raiz, com prioridade para campos, seleção, mídia e UI de biblioteca ativa. Conferir mouse real em ambos os motores. |
+| W13 · nota colorida / Tiptap / fonte bruta preservada | Editar texto/checklist/formatação suportada **E**; Copiar fonte rawBlock/rawInline **A**; ações de nota e Criar atividade **A** mediante integração própria | Este ramo não monta reticências nem overlay ChecklistActions; link está desativado. Imagem/tabela/link não suportados são texto bruto, sem Abrir link/editar imagem ou tabela. Cor usa markup próprio já preservado, diferente do serializer BlockNote. Não assumir paridade com E02–E08. |
 | Z00 · composição, provider, hook, container ou decoração | Nenhum menu próprio | Repassar para o filho específico. Inclui separador, badge informativo, progressbar, avatar sem ação, skeleton, controller sem DOM e moldura visual. Não interceptar a cópia de texto existente. |
 
 ## 4. Todas as linhas de configurações
@@ -233,15 +257,15 @@ Essas lacunas estão mapeadas; não são pendências escondidas do levantamento.
 
 ## 6. Desenho de implementação recomendado
 
-Um registro de comandos compartilhado recebe um contexto tipado: tipo e ID do objeto, origem da tela, estado atual, seleção textual e ponto do canvas quando relevante. Ele calcula label, atalho, visibilidade, disponibilidade, confirmação e execução. Os mesmos comandos alimentam reticências, botão direito e atalhos; a política de gravação continua no backend. Não montar listas de ações duplicadas em cada tela.
+O inventário de 259 componentes é uma trilha de auditoria, não a arquitetura de execução. Na implementação, usar cerca de 15 tipos de alvo (nota, cartão, área, aresta, canvas, reunião/evento, trecho, locutor, pessoa, amostra, anexo, referência, vínculo, configuração e aviso), marcados no DOM com tipo e ID. Um registro de comandos compartilhado recebe um contexto tipado: tipo e ID do objeto, origem da tela, estado atual, seleção textual e ponto do canvas quando relevante. Ele calcula label, atalho, visibilidade, disponibilidade, confirmação e execução. Comandos ligados à seleção (`taskToActivity`, `linkedTask`, remoção via atalho) precisam receber IDs explícitos antes de entrarem nesse registro. `patch`, `layer`, `removeFromBoard`, `demote`, `forgetNote` e `disconnect` já recebem ID; o resolvedor deve manter separados itemId/noteId. Os mesmos comandos alimentam reticências, botão direito e atalhos; a política de gravação continua no backend. Não montar listas de ações duplicadas em cada tela.
 
-Um componente comum de menu cuida de portal, colisão na janela, teclado, submenus, restauração de foco e camada modal. Reutilizar o sistema de camadas/atalhos existente; o projeto tem Radix Dialog/Select, mas ainda não tem `@radix-ui/react-context-menu`. A escolha entre adicionar esse pacote ou criar a primitiva deve ser feita na implementação, sem presumir que o Select equivale a menu contextual. Não substituir de saída todos os dropdowns existentes: compartilhar comandos primeiro.
+Um componente comum de menu cuida de portal, colisão na janela, teclado, submenus, restauração de foco e camada modal. Reutilizar o sistema de camadas/atalhos existente; o projeto tem Radix Dialog/Select, mas ainda não tem `@radix-ui/react-context-menu`. Recomendo `@radix-ui/react-context-menu` para manter a mesma família de Dialog/Select, validando a integração modal e Escape; um portal independente não é alternativa equivalente. Tratar o evento `contextmenu` como entrada comum, com posicionamento pelo alvo para invocação por teclado. Controles não focáveis mantêm alternativa visível. Não cadastrar cegamente novos atalhos duplicados. Não substituir de saída todos os dropdowns existentes: compartilhar comandos primeiro.
 
 Prioridade recomendada, toda dentro do mapa atual:
 
-1. Fundamentos de alvo, foco, teclado, camadas, erros e guardas de mouse; Workspace, notas e anexos, onde há mais ações prontas.
+1. N04, fundamentos de alvo/foco/camadas, guardas de mouse e comandos por ID; W01–W05, F01/F02/F04, M01/M02 e T01 com funções existentes/adaptações explícitas.
 2. Reunião única reutilizada em Hoje, calendário, revisão e busca; trecho de transcrição, resumo e gravação.
-3. Pessoas/voz com os fluxos já protegidos; configurações com cópia e resets específicos; bandeja e barra nativa.
+3. Pessoas/voz com a explicação de aprendizado na confirmação; configurações começam por copiar valor. Resets por linha só com padrão e save validados, sem criar 38 caminhos novos por obrigação. Bibliotecas conservam seus menus; meeting fixture não entra em entrega funcional.
 4. Capacidades N entram só depois de definir seus contratos. Não colocar itens sem função ou eternamente desabilitados para parecer cobertura.
 
 ## 7. Critérios de aceite para a implementação
@@ -251,18 +275,17 @@ Prioridade recomendada, toda dentro do mapa atual:
 | Alvo e propagação | Clicar B com A selecionado; aresta sobre canvas; arquivo dentro de reunião; pessoa dentro de transcrição; nota na prévia da Hoje; campos dentro de cards. Só o alvo correto recebe ação. |
 | Nenhum efeito na abertura | Abrir/fechar não muda cursor/seleção, nota, progresso, calendário, playback, captura, contador de auto-stop ou resposta remota. |
 | Texto/editor | Seleção parcial e múltiplos blocos; clipboard com permissão negada; IME; ortografia nativa; Ctrl/Cmd+C/V/Z; nota com buffer não salvo; editores normal e colorido. |
-| Teclado/camadas | Shift+F10/Menu, setas, Home/End, Enter, Escape, submenu, foco de volta; paleta aberta, modal aberto, formulário de consentimento e captura de atalho. |
+| Teclado/camadas | Menu dentro de sheet não fecha o sheet nem perde foco; alvo não focável tem alternativa visível; Ctrl+clique macOS não cria/arrasta. Shift+F10/Menu, setas, Home/End, Enter, Escape, submenu, foco de volta; paleta aberta, modal aberto, formulário de consentimento e captura de atalho. |
 | Geometria/gesto | Quatro cantos, scroll, font-size 12/16/20, zoom do canvas 10–200%, resize, pan, drag de nota e alças de conexão. Criação usa coordenada lógica correta. |
 | Estado concorrente | Alvo removido, arquivo ausente, backend falhando, gravação muda enquanto menu está aberto, job termina, mudança de versão de transcrição, conta desconecta. Revalidar no execute. |
-| Dados/recuperação | Lixeira com desfazer; remover do quadro preserva nota; remover área preserva filhos; remover referência preserva arquivo; revogar mantém motivo; erro de save não perde buffer. |
+| Dados/recuperação | Lixeira com desfazer; remover do quadro preserva nota e undo restaura as arestas do itemId exato; remover área preserva filhos; remover referência preserva arquivo; revogar mantém motivo; erro de save não perde buffer. |
 | Envio/gravação | Responder sempre passa pela revisão; consentimento nunca implícito; gravação sem segunda captura acidental; Quit com `exit_complete`; fechar janela continua bandeja. |
-| Plataformas | Mouse real no WebKitGTK/Linux e WebView2/Windows; menu nativo de mídia/edição; Ctrl-clique/macOS quando suportado. Não declarar equivalência apenas com teste sintético DOM. |
+| Plataformas | Menu padrão Recarregar/Voltar suprimido seletivamente em fundo sem alvo, edição/seleção/mídia preservadas. Mouse real no WebKitGTK/Linux e WebView2/Windows; menu nativo de mídia/edição; Ctrl-clique/macOS quando suportado. Não declarar equivalência apenas com teste sintético DOM. |
 | Cobertura | Testes por comando e por regra de alvo/estado; smoke dos alvos principais. Não criar 259 testes que só repetem a mesma primitiva. |
 
 ## 8. Inventário completo de componentes
 
-A seguir, cada componente nomeado tem uma decisão explícita. O ID remete às funções, condições e limites do catálogo acima. Containers herdam menus dos filhos; isso conta como decisão de não criar menu próprio, não como componente esquecido. Linhas sem componente nomeado explicam módulos de entrada/configuração e controladores.
-
+Cada componente nomeado conserva uma decisão explícita. IDs remetem ao catálogo; composição sem menu próprio é uma decisão, não política universal para suprimir o menu nativo. A supressão do WebView é N04.
 
 ### src
 
@@ -277,10 +300,10 @@ A seguir, cada componente nomeado tem uma decisão explícita. O ID remete às f
 | Componente / origem | Menus | Comportamento recomendado |
 | --- | --- | --- |
 | [SearchBar](../../src/components/AppShell/SearchBar.tsx#L9) | G03 | Botão global abre a paleta; não simular menu de edição onde ainda não é input. |
-| [WindowChromeProvider](../../src/components/AppShell/WindowChrome.tsx#L10) | Z00 | Provider de estado nativo; não renderiza alvo próprio. |
-| [WindowDragRegion](../../src/components/AppShell/WindowChrome.tsx#L15) | G01 | Região vazia da barra: ações de janela, sem iniciar drag secundário. |
-| [WindowChrome](../../src/components/AppShell/WindowChrome.tsx#L38) | G01 | Somente regiões vazias e marca; os botões de janela mantêm ação primária. |
-| [WindowFrame](../../src/components/AppShell/WindowFrame.tsx#L86) | Z00 | Bordas/cantos de resize não abrem menu; filhos resolvem seu próprio alvo. |
+| [WindowChromeProvider](../../src/components/AppShell/WindowChrome.tsx#L10) | Z00 | Provider de estado nativo; não renderiza alvo próprio. Guardas primárias recusam Ctrl+clique macOS para não iniciar drag/resize secundário. |
+| [WindowDragRegion](../../src/components/AppShell/WindowChrome.tsx#L15) | G01 | Região vazia da barra: ações de janela, sem iniciar drag secundário. Guardas primárias recusam Ctrl+clique macOS para não iniciar drag/resize secundário. |
+| [WindowChrome](../../src/components/AppShell/WindowChrome.tsx#L38) | G01 | Somente regiões vazias e marca; os botões de janela mantêm ação primária. Guardas primárias recusam Ctrl+clique macOS para não iniciar drag/resize secundário. |
+| [WindowFrame](../../src/components/AppShell/WindowFrame.tsx#L86) | Z00 | Bordas/cantos de resize não abrem menu; filhos resolvem seu próprio alvo. Guardas primárias recusam Ctrl+clique macOS para não iniciar drag/resize secundário. |
 
 ### src/components/Shell
 
@@ -307,9 +330,9 @@ A seguir, cada componente nomeado tem uma decisão explícita. O ID remete às f
 | [Field](../../src/components/ui/Field.tsx#L28) | Z00 | Rótulo e provider de campo; controle filho mantém edição nativa. |
 | [Input](../../src/components/ui/Input.tsx#L10) | E01 | Manter menu nativo de edição, seleção, clipboard, undo e ortografia suportada. |
 | [Textarea](../../src/components/ui/Input.tsx#L19) | E01 | Manter menu nativo de edição, seleção, clipboard, undo e ortografia suportada. |
-| [OptionItem](../../src/components/ui/Select.tsx#L53) | Z00 | Opção Radix usa lista normal; sem menu contextual sobreposto. |
-| [Select](../../src/components/ui/Select.tsx#L69) | S03, Z00 | Trigger/opção não abre outro menu sobre a lista Radix; ações da configuração ficam na linha. |
-| [Sheet](../../src/components/ui/Sheet.tsx#L23) | S05 | Preservar camada modal, foco e campos; só objetos contidos recebem menu de domínio. |
+| [OptionItem](../../src/components/ui/Select.tsx#L53) | Z00, L09 | Opção Radix usa lista normal; sem menu contextual sobreposto. |
+| [Select](../../src/components/ui/Select.tsx#L69) | S03, Z00, L09 | Trigger/opção não abre outro menu sobre a lista Radix; ações da configuração ficam na linha. |
+| [Sheet](../../src/components/ui/Sheet.tsx#L23) | S05, L09 | Preservar camada modal, foco e campos; só objetos contidos recebem menu de domínio. ContextMenu integra DismissableLayer ou portal dentro de Dialog.Content; portal isolado em body pode ficar bloqueado. |
 
 ### src/features/agenda
 
@@ -323,7 +346,7 @@ A seguir, cada componente nomeado tem uma decisão explícita. O ID remete às f
 
 | Componente / origem | Menus | Comportamento recomendado |
 | --- | --- | --- |
-| [BoardCanvas](../../src/features/board/BoardCanvas.tsx#L47) | W01, W02, W03, W04, W05, W09 | Resolver painel/nó/aresta/minimapa; reservar botão direito para menu, sem pan secundário implícito. |
+| [BoardCanvas](../../src/features/board/BoardCanvas.tsx#L47) | W01, W02, W03, W04, W05, W09, L08, N04 | Resolver painel/nó/aresta/minimapa; reservar botão direito para menu, sem pan secundário implícito. Supressão seletiva do menu WebView e semântica de itemId explícito; undo de remoção restaura arestas. |
 | [BoardCardResizer](../../src/features/board/BoardCardResizer.tsx#L5) | Z00 | Alças de tamanho não têm menu de objeto nem iniciam resize secundário. |
 | [NumberField](../../src/features/board/BoardFields.tsx#L7) | E01 | Campo numérico mantém clipboard/seleção nativos; sem menu de geometria. |
 | [AreaFields](../../src/features/board/BoardFields.tsx#L50) | W04, E01 | Cor/nome da área e propriedade com edição nativa. |
@@ -338,11 +361,11 @@ A seguir, cada componente nomeado tem uma decisão explícita. O ID remete às f
 
 | Componente / origem | Menus | Comportamento recomendado |
 | --- | --- | --- |
-| [CanvasNote](../../src/features/board/editor/CanvasNote.tsx#L24) | E01, E02, E03, W07, W12 | Editor ou visualização colorida usa comandos suportados; erro oferece retry e texto retido. |
-| [CanvasNoteContent](../../src/features/board/editor/CanvasNote.tsx#L48) | E01, E02, E03, W07, W12 | Editor ou visualização colorida usa comandos suportados; erro oferece retry e texto retido. |
-| [CanvasNoteBody](../../src/features/board/editor/CanvasNote.tsx#L68) | E01, E02, E03, W07, W12 | Editor ou visualização colorida usa comandos suportados; erro oferece retry e texto retido. |
-| [CanvasTextEditor](../../src/features/board/editor/CanvasTextEditor.tsx#L9) | E01, E02, E03 | Tiptap: seleção/edição/formatação suportada, guardando foco sem capturar botão secundário indiscriminadamente. |
-| [CanvasTextView](../../src/features/board/editor/CanvasTextView.tsx#L4) | E01, E03, W07, W11 | Leitura: copiar seleção; link específico vence; checklist só conclui quando toggle real existe. |
+| [CanvasNote](../../src/features/board/editor/CanvasNote.tsx#L24) | W13, E01 | Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos. |
+| [CanvasNoteContent](../../src/features/board/editor/CanvasNote.tsx#L48) | W13, E01 | Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos. |
+| [CanvasNoteBody](../../src/features/board/editor/CanvasNote.tsx#L68) | W13, E01 | Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos. |
+| [CanvasTextEditor](../../src/features/board/editor/CanvasTextEditor.tsx#L9) | W13, E01 | Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos. |
+| [CanvasTextView](../../src/features/board/editor/CanvasTextView.tsx#L4) | W13, E01 | Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos. |
 
 ### src/features/capture
 
@@ -412,11 +435,11 @@ A seguir, cada componente nomeado tem uma decisão explícita. O ID remete às f
 | Componente / origem | Menus | Comportamento recomendado |
 | --- | --- | --- |
 | [JointPlaybackControls](../../src/features/meetings/JointPlaybackControls.tsx#L7) | T05 | Comandos do player conjunto preservam sincronização e posição de todas as faixas. |
-| [(módulo / render anônimo / controlador)](../../src/features/meetings/MeetingBlock.tsx#L1) | E09 | Render anônimo do bloco meeting; remover referência não remove reunião. |
-| [MeetingCard](../../src/features/meetings/MeetingCard.tsx#L14) | E09, M01, T03, T04 | Card incorporado resolve reunião real; abas ficam controles normais; remover vínculo distinto de excluir. |
-| [MeetingCardInner](../../src/features/meetings/MeetingCard.tsx#L38) | E09, M01, T03, T04 | Card incorporado resolve reunião real; abas ficam controles normais; remover vínculo distinto de excluir. |
-| [TabButton](../../src/features/meetings/MeetingCard.tsx#L94) | Z00 | Aba normal; não cria nova janela/aba nem exclui reunião. |
-| [TabPanel](../../src/features/meetings/MeetingCard.tsx#L121) | Z00 | Painel delega ao texto/editor e não intercepta contexto. |
+| [(módulo / render anônimo / controlador)](../../src/features/meetings/MeetingBlock.tsx#L1) | Z00 | Demonstração com fixtures e sem round-trip persistente; fora do menu funcional de reunião até contrato real. |
+| [MeetingCard](../../src/features/meetings/MeetingCard.tsx#L14) | Z00 | Demonstração com fixtures e sem round-trip persistente; fora do menu funcional de reunião até contrato real. |
+| [MeetingCardInner](../../src/features/meetings/MeetingCard.tsx#L38) | Z00 | Demonstração com fixtures e sem round-trip persistente; fora do menu funcional de reunião até contrato real. |
+| [TabButton](../../src/features/meetings/MeetingCard.tsx#L94) | Z00 | Demonstração com fixtures e sem round-trip persistente; fora do menu funcional de reunião até contrato real. |
+| [TabPanel](../../src/features/meetings/MeetingCard.tsx#L121) | Z00 | Demonstração com fixtures e sem round-trip persistente; fora do menu funcional de reunião até contrato real. |
 | [ParticipantContextForMeeting](../../src/features/meetings/ParticipantContext.tsx#L6) | P02, S05 | Linha: copiar nome/e-mail; editar/remover candidato passa pelo formulário e save atuais. |
 | [ParticipantContext](../../src/features/meetings/ParticipantContext.tsx#L139) | P02, S05 | Linha: copiar nome/e-mail; editar/remover candidato passa pelo formulário e save atuais. |
 | [PeopleDirectory](../../src/features/meetings/PeopleDirectory.tsx#L16) | P01 | Composição do diretório; menu apenas na pessoa/voz concreta. |
@@ -429,12 +452,12 @@ A seguir, cada componente nomeado tem uma decisão explícita. O ID remete às f
 | [ProcessingPanel](../../src/features/meetings/ProcessingPanel.tsx#L167) | T03, P03, P06 | Separar transcrição, revisão de pessoa e detalhes técnicos; sem cancelamento inexistente. |
 | [RecordingDetail](../../src/features/meetings/RecordingDetail.tsx#L16) | T05, R05, T03 | Players usam política de mídia; informações e transcrição recebem alvos específicos. |
 | [RecordingInformation](../../src/features/meetings/RecordingInformation.tsx#L12) | R05 | Copiar diretório/duração/tamanho; abrir pasta de gravação exige comando próprio. |
-| [SelectedVoiceEnrollment](../../src/features/meetings/SelectedVoiceEnrollment.tsx#L10) | P03 | Ouvir/selecionar/lembrar trechos elegíveis com origem e consentimento; sem aprendizado implícito. |
-| [SpeakerCard](../../src/features/meetings/SpeakerCard.tsx#L29) | P03 | Ouvir, identificar/alterar, rejeitar participante e revogar atribuição preservando motivo. |
+| [SelectedVoiceEnrollment](../../src/features/meetings/SelectedVoiceEnrollment.tsx#L10) | P03 | Ouvir/selecionar/lembrar trechos elegíveis com origem e consentimento; sem aprendizado implícito. Confirmar identificação pode criar pessoa e sempre enfileira memória da voz; o menu abre o fluxo com origem/motivo e explica esse efeito. |
+| [SpeakerCard](../../src/features/meetings/SpeakerCard.tsx#L29) | P03 | Ouvir, identificar/alterar, rejeitar participante e revogar atribuição preservando motivo. Confirmar identificação pode criar pessoa e sempre enfileira memória da voz; o menu abre o fluxo com origem/motivo e explica esse efeito. |
 | [FoldedSpeakers](../../src/features/meetings/SpeakerGroups.tsx#L9) | P03 | Grupo recolhido só navega/copia; atribuição rejeitada oferece desfazer conforme comando atual. |
 | [RejectedSpeakers](../../src/features/meetings/SpeakerGroups.tsx#L25) | P03 | Grupo recolhido só navega/copia; atribuição rejeitada oferece desfazer conforme comando atual. |
-| [SpeakerReviewForRun](../../src/features/meetings/SpeakerReview.tsx#L23) | P03, P02 | Voz específica tem menu; importação/criação seguem sheets, não ocorrem ao abrir menu. |
-| [SpeakerReview](../../src/features/meetings/SpeakerReview.tsx#L315) | P03, P02 | Voz específica tem menu; importação/criação seguem sheets, não ocorrem ao abrir menu. |
+| [SpeakerReviewForRun](../../src/features/meetings/SpeakerReview.tsx#L23) | P03, P02 | Voz específica tem menu; importação/criação seguem sheets, não ocorrem ao abrir menu. Confirmar identificação pode criar pessoa e sempre enfileira memória da voz; o menu abre o fluxo com origem/motivo e explica esse efeito. |
+| [SpeakerReview](../../src/features/meetings/SpeakerReview.tsx#L315) | P03, P02 | Voz específica tem menu; importação/criação seguem sheets, não ocorrem ao abrir menu. Confirmar identificação pode criar pessoa e sempre enfileira memória da voz; o menu abre o fluxo com origem/motivo e explica esse efeito. |
 | [SpeakerVoiceState](../../src/features/meetings/SpeakerVoiceState.tsx#L8) | P05 | Tentar novamente só em aprendizado falho; copiar estado sem mudar política. |
 | [TranscriptReader](../../src/features/meetings/TranscriptReader.tsx#L17) | T03, T02 | Documento/versão e grupo de voz; linha recebe T01. |
 | [Line](../../src/features/meetings/TranscriptReader.tsx#L184) | T01, E01 | Copiar/ir para tempo/corrigir/ver original do segmento exato; textarea nativa. |
@@ -525,15 +548,15 @@ A seguir, cada componente nomeado tem uma decisão explícita. O ID remete às f
 | Componente / origem | Menus | Comportamento recomendado |
 | --- | --- | --- |
 | [BacklinksPanel](../../src/features/notes/BacklinksPanel.tsx#L14) | W11 | Linha abre/copia nota de origem; painel vazio não tem menu próprio. |
-| [ColoredNoteEditor](../../src/features/notes/ColoredNoteEditor.tsx#L7) | E01, E02, E03, W07 | Usar editor colorido real e somente tipos que persistem nele. |
+| [ColoredNoteEditor](../../src/features/notes/ColoredNoteEditor.tsx#L7) | W13, E01 | Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos. |
 | [NoteActionsMenu](../../src/features/notes/NoteActionsMenu.tsx#L52) | W10, Z00 | Fonte de comandos de nota a compartilhar; não abrir outro menu dentro de row/toggle/fonte. |
 | [Divider](../../src/features/notes/NoteActionsMenu.tsx#L252) | Z00 | Separador decorativo, sem foco/menu. |
 | [Group](../../src/features/notes/NoteActionsMenu.tsx#L256) | Z00 | Agrupador interno do menu; sem outro menu. |
 | [Row](../../src/features/notes/NoteActionsMenu.tsx#L260) | Z00 | Item do menu executa só ação escolhida; não abre menu recursivo. |
 | [ToggleRow](../../src/features/notes/NoteActionsMenu.tsx#L285) | Z00 | Toggle dentro de menu conserva semântica checkbox, sem outro menu. |
 | [FontPickerOption](../../src/features/notes/NoteActionsMenu.tsx#L324) | Z00 | Opção de fonte dentro do menu; sem menu recursivo. |
-| [NoteEditor](../../src/features/notes/NoteEditor.tsx#L68) | E01, E02, E03, E04, E05, E06, E07, E08, E09, W10, W12 | Seleção/bloco específico vence; cabeçalho usa ações da nota e erro preserva texto retido. |
-| [EditorInner](../../src/features/notes/NoteEditor.tsx#L122) | E01, E02, E03, E04, E05, E06, E07, E08, E09, W10, W12 | Seleção/bloco específico vence; cabeçalho usa ações da nota e erro preserva texto retido. |
+| [NoteEditor](../../src/features/notes/NoteEditor.tsx#L68) | E01, E02, E03, E04, E05, E06, E07, E08, E09, W10, W12, W13 | Ramo BlockNote usa UI da biblioteca e save Markdown lossy; ramo colorido retorna antes do frame/overlay e usa W13. Não assumir paridade de comandos nem persistência de propriedades ricas. |
+| [EditorInner](../../src/features/notes/NoteEditor.tsx#L122) | E01, E02, E03, E04, E05, E06, E07, E08, E09, W10, W12, L01, L02, L03, L04, L05, L06, L07 | Ramo BlockNote usa UI da biblioteca e save Markdown lossy; ramo colorido retorna antes do frame/overlay e usa W13. Não assumir paridade de comandos nem persistência de propriedades ricas. |
 | [NoteEditorFrame](../../src/features/notes/NoteEditorFrame.tsx#L18) | W10, E01 | Distinguir workspace/standalone/embedded; notas embutidas sem duplicar/excluir. |
 | [NoteFileDiagnosticDetail](../../src/features/notes/NoteFileDiagnosticDetail.tsx#L5) | W12 | Copiar detalhe/caminho mostrado; sem conteúdo adicional não exibido. |
 | [NoteFileSettingsLink](../../src/features/notes/NoteFileSettingsLink.tsx#L6) | W11, W12 | Abrir configuração de arquivo/reindexação; não inventar nova janela. |
@@ -597,10 +620,10 @@ A seguir, cada componente nomeado tem uma decisão explícita. O ID remete às f
 
 | Componente / origem | Menus | Comportamento recomendado |
 | --- | --- | --- |
-| [CommandPalette](../../src/features/shell/CommandPalette.tsx#L42) | G03, G04 | Input nativo; resultado tipado herda menu do objeto; fechar menu não fecha paleta inteira. |
-| [PaletteList](../../src/features/shell/PaletteList.tsx#L32) | G04 | Nota/reunião/trecho/pessoa usam política de seu tipo; Marked é apenas destaque de texto. |
+| [CommandPalette](../../src/features/shell/CommandPalette.tsx#L42) | G03, G04 | Input nativo; resultado tipado herda menu do objeto; fechar menu não fecha paleta inteira. Resultado event/Outlook usa M02, sessão/gravação usa M01. |
+| [PaletteList](../../src/features/shell/PaletteList.tsx#L32) | G04 | Nota/reunião/trecho/pessoa usam política de seu tipo; Marked é apenas destaque de texto. Resultado event/Outlook usa M02, sessão/gravação usa M01. |
 | [Marked](../../src/features/shell/PaletteList.tsx#L81) | Z00 | Destaque textual, herda resultado e preserva seleção. |
-| [PaletteOption](../../src/features/shell/PaletteList.tsx#L97) | G04 | Menu pelo tipo/ID do resultado; comandos não fingem ser notas deletáveis. |
+| [PaletteOption](../../src/features/shell/PaletteList.tsx#L97) | G04 | Menu pelo tipo/ID do resultado; comandos não fingem ser notas deletáveis. Resultado event/Outlook usa M02, sessão/gravação usa M01. |
 | [ShortcutList](../../src/features/shell/ShortcutList.tsx#L19) | S02 | Copiar combinação/nome; alterar só atalhos realmente configuráveis. |
 | [ShortcutNotice](../../src/features/shell/ShortcutNotice.tsx#L9) | S06, S02 | Abrir configuração e copiar problema; não dispensar aviso ao abrir menu. |
 | [ShortcutSheet](../../src/features/shell/ShortcutSheet.tsx#L12) | S05, S02 | Linhas de consulta podem copiar combinação; modal preserva foco. |
@@ -611,7 +634,7 @@ A seguir, cada componente nomeado tem uma decisão explícita. O ID remete às f
 | Componente / origem | Menus | Comportamento recomendado |
 | --- | --- | --- |
 | [BoardTools](../../src/features/workspace/BoardTools.tsx#L12) | W01 | Toolbar mantém criação primária; menu do fundo usa coordenada do clique. |
-| [ChecklistActions](../../src/features/workspace/ChecklistActions.tsx#L47) | W07 | Item já vinculado abre atividade; item não vinculado oferece criar, sem duplicar vínculo. |
+| [ChecklistActions](../../src/features/workspace/ChecklistActions.tsx#L47) | W07 | Integração contextual é A: taskToActivity/linkedTask devem receber sourceItemId explícito; overlay existe no BlockNote normal, não no Tiptap colorido. |
 | [ProgressSlider](../../src/features/workspace/ItemProps.tsx#L19) | W08 | Progresso da atividade, copiar/definir valor por comando; slider normal. |
 | [ActivityProps](../../src/features/workspace/ItemProps.tsx#L66) | W02, W08, W05 | Progresso/área/dependências da atividade selecionada. |
 | [NoteProps](../../src/features/workspace/ItemProps.tsx#L156) | W03, W08 | Promover nota/mostrar propriedades sem trocar identidade. |
@@ -638,16 +661,40 @@ A seguir, cada componente nomeado tem uma decisão explícita. O ID remete às f
 | [NoteDetailError](../../src/routes/NoteDetailRoute.tsx#L14) | W12, S06 | Falha de nota oferece retry/outro destino/diagnóstico; sem menu de nota não carregada. |
 | [PeopleRoute](../../src/routes/PeopleRoute.tsx#L15) | Z00 | Composição do diretório; menus pertencem a pessoa/amostra. |
 | [SettingsRoute](../../src/routes/SettingsRoute.tsx#L6) | Z00 | Composição das nove páginas; menus pertencem a linhas/controles. |
-| [RootLayout](../../src/routes/__root.tsx#L30) | Z00, S06 | Shell e controladores delegam aos filhos; falha inicial com retry/cópia. |
+| [RootLayout](../../src/routes/__root.tsx#L30) | Z00, S06, N04 | Shell e controladores delegam aos filhos; falha inicial com retry/cópia. Resolvedor raiz decide menu de domínio, nativo preservado ou supressão de menu WebView. |
 
 ## 9. Evidência de cobertura e limites
 
-- 173/173 arquivos TSX de produção classificados; 259/259 componentes nomeados com recomendação; zero sem política.
-- 7 módulos sem componente JSX nomeado classificados explicitamente, incluindo boot, router, controladores, registro de comandos e render anônimo de bloco.
-- 68 políticas de alvo; nove páginas e 38 linhas de configurações; 14 tipos padrão de bloco mais `meeting`; janela, bandeja, notificações e seletores nativos.
-- Testes, harnesses e fixtures não são superfícies de produto. A lista exata de exclusões está no JSON. Imports/reexports estabelecem abrangência do módulo, não execução de cada ramo visual; componentes legados incorporados continuam inventariados.
-- Inventário feito por AST TypeScript, conferido com handlers, traduções, modelos de estado, serviços e rotas. Busca textual separada não encontrou tratamento contextual próprio no app. O JSON preserva hashes SHA-256 dos 173 arquivos de interface e de 24 fontes auxiliares, além das referências de linha.
-- [Inventário verificável em JSON](2026-11-08-context-menu-inventory.json). A cobertura compara o conjunto completo de arquivos com o mapa, rejeita arquivo faltante/extra e referência de menu inexistente; todos os componentes extraídos têm política não vazia.
-- Não houve alteração de código de produto, build, dados, launcher ou instância em execução neste levantamento. Não foi necessário rodar novamente a suíte do app porque a entrega é documental. A validação realizada é de cobertura, integridade das referências e correspondência com a base auditada.
+- Inventário estrutural: 173 arquivos TSX e 259 componentes nomeados, mais sete módulos sem componente nomeado, todos classificados. Isso não mede correção semântica de cada recomendação.
+- Superfícies adicionais explícitas: nove famílias de UI de bibliotecas; cinco superfícies nativas/WebView; 14 rotas distintas; nove páginas e 38 linhas de configuração; 14 tipos BlockNote e um bloco meeting de demonstração, fora do escopo funcional.
+- Exclusões de teste/harness estão enumeradas no JSON. A validação usa essa lista exata, não um filtro que esconderia qualquer futuro diretório chamado test. Os imports alcançam os módulos, mas não provam que todo ramo ou fixture é produto utilizável.
+- Hashes de fontes de produto, lógica auxiliar de mouse/voz e versões/fontes de dependências registram esta fotografia. O auditor é uma ferramenta de auditoria pontual, não teste de produto nem gate de CI: editar uma fonte exige decidir conscientemente se o mapa deve ser atualizado.
+- O auditor verifica conjuntos/AST/hashes/IDs/links, cruza rotas com createRoute, configurações com SETTINGS_ROWS e blocos com defaultBlockSpecs. Não verifica se uma ação E existe, se A é simples, se Z00 é adequado ou se um menu nativo realmente funciona. A saída chama isso structuralStatus; não declara 100% funcional.
+- [Inventário verificável em JSON](2026-11-08-context-menu-inventory.json) e [revisão independente original](2026-11-08-context-menu-opus-review.md).
+- Validação: `node tools/audits/context-menu-map.mjs`. A contagem de ausências é calculada, não um zero fixo. Fonte e comportamento do WebView/BlockNote foram lidos; gestos reais de botão direito em Tauri continuam como aceite da implementação, não foram executados nesta entrega documental.
+- Experimento isolado do serializer BlockNote: parágrafo centralizado/colorido reabriu alinhado à esquerda e sem cor; legenda de imagem reabriu como parágrafo separado, caption vazia. Não houve acesso a notas reais nem alteração de dados/app/launcher.
 
-Validação reproduzível: `node tools/audits/context-menu-map.mjs`. O auditor confere arquivos, componentes por AST, hashes, IDs do catálogo, as 38 linhas de configuração e links para fontes. Falha quando uma fonte auditada muda, para exigir atualização do mapa.
+## 10. Resultado da validação independente
+
+Opus 5.5 Personal revisou o head `52e8f61`, confirmou a contagem estática por análise independente e encontrou 14 problemas. O autor conferiu os achados e corrigiu o mapa/inventário/auditor. A revisão amostrou recomendações de maior risco; não leu as 259 linhas individualmente. Não houve uma segunda revisão independente do documento corrigido.
+
+| Achado | Tratamento nesta revisão |
+| --- | --- |
+| 1 · menu WebView ausente | N04 e resolvedor raiz seletivo; cinco superfícies nativas explícitas |
+| 2 · identificação aprende voz | T02/P03 explicam criação de pessoa, memória e confirmação pelo fluxo existente |
+| 3 · meeting fixture | E09 e componentes classificados como demonstração, sem ações funcionais |
+| 4 · UI BlockNote e save lossy | L01–L07, reclassificação E/A e restrições de persistência, com experimento isolado |
+| 5 · nota colorida | W13 e inventário por ramo, sem paridade falsa de menu/checklist/link |
+| 6 · comandos presos à seleção | W02/W07 e registro exigem item/source IDs explícitos |
+| 7 · portal em sheet modal | Regra de Dialog/DismissableLayer e critério de foco/ponteiro |
+| 8 · remoção de cartão apaga arestas | W02 exige itemId e undo de arestas; preserva nota e outros cartões |
+| 9 · seek não é ouvir | T01 separa posicionar E de reproduzir A |
+| 10 · notificações sem ações | N02 não promete clique/abrir; fontes auto_record e call_detector registradas |
+| 11 · busca por evento | G04 discrimina M02 e M01 |
+| 12 · resposta Outlook | M02 preserva ocorrência/série/notify/revisão, inclusive notify=false |
+| 13 · teclado e Ctrl+clique | Equivalente focável para fundos e guarda secundária macOS |
+| 14 · menus redundantes em rotas | Rotas guardam destino/explicação; menus definidos por alvo, sem união incompleta |
+
+### Verificações das correções
+
+O auditor corrigido passou. Em cópia isolada do inventário, cinco controles negativos também passaram: remover política de configuração, rota, superfície de biblioteca, bloco de editor ou política de componente fez a validação falhar como esperado; a cópia íntegra passou. Esses testes validam o auditor, não os menus futuros. A derivação de `createRoute` produziu 14 caminhos únicos normalizados; declarações de layout e índice que apontam para o mesmo caminho contam uma vez. Isso substitui a contagem manual de 15 mencionada no relatório original.

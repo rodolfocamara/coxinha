@@ -1,6 +1,6 @@
 {
   "sourceHead": "b17592ff8364a1d5a1c8076bb1231deead99b746",
-  "scope": "All production src/**/*.tsx, named JSX components, anonymous meeting-block renderer, native surfaces, routes, settings rows and editor blocks. Module reachability includes reexports; it does not prove each render branch was exercised.",
+  "scope": "Pinned source inventory, explicit library/native surfaces, routes and settings; structural completeness is checked mechanically. Behavioral/action semantics remain a manual review, not a proof of 100% runtime coverage.",
   "summary": {
     "productionTsxFiles": 173,
     "namedJsxComponents": 259,
@@ -9,12 +9,14 @@
     "mappedComponents": 259,
     "unmappedFiles": 0,
     "unmappedComponents": 0,
-    "catalogMenuPolicies": 68,
+    "catalogMenuPolicies": 79,
     "settingsPages": 9,
     "settingsRows": 38,
     "blockNoteDefaultBlockTypes": 14,
     "customBlockRenderers": 1,
-    "nativeSurfaces": 4
+    "nativeSurfaces": 5,
+    "librarySurfaces": 9,
+    "routes": 14
   },
   "excludedTestAndHarnessFiles": [
     "src/components/AppShell/WindowChrome.test.tsx",
@@ -188,7 +190,7 @@
           "menus": [
             "Z00"
           ],
-          "recommendation": "Provider de estado nativo; não renderiza alvo próprio."
+          "recommendation": "Provider de estado nativo; não renderiza alvo próprio. Guardas primárias recusam Ctrl+clique macOS para não iniciar drag/resize secundário."
         },
         {
           "name": "WindowDragRegion",
@@ -196,7 +198,7 @@
           "menus": [
             "G01"
           ],
-          "recommendation": "Região vazia da barra: ações de janela, sem iniciar drag secundário."
+          "recommendation": "Região vazia da barra: ações de janela, sem iniciar drag secundário. Guardas primárias recusam Ctrl+clique macOS para não iniciar drag/resize secundário."
         },
         {
           "name": "WindowChrome",
@@ -204,7 +206,7 @@
           "menus": [
             "G01"
           ],
-          "recommendation": "Somente regiões vazias e marca; os botões de janela mantêm ação primária."
+          "recommendation": "Somente regiões vazias e marca; os botões de janela mantêm ação primária. Guardas primárias recusam Ctrl+clique macOS para não iniciar drag/resize secundário."
         }
       ],
       "moduleRecommendation": "Somente regiões vazias e marca; os botões de janela mantêm ação primária.",
@@ -223,7 +225,7 @@
           "menus": [
             "Z00"
           ],
-          "recommendation": "Bordas/cantos de resize não abrem menu; filhos resolvem seu próprio alvo."
+          "recommendation": "Bordas/cantos de resize não abrem menu; filhos resolvem seu próprio alvo. Guardas primárias recusam Ctrl+clique macOS para não iniciar drag/resize secundário."
         }
       ],
       "moduleRecommendation": "Bordas/cantos de resize não abrem menu; filhos resolvem seu próprio alvo.",
@@ -462,7 +464,8 @@
           "name": "OptionItem",
           "line": 53,
           "menus": [
-            "Z00"
+            "Z00",
+            "L09"
           ],
           "recommendation": "Opção Radix usa lista normal; sem menu contextual sobreposto."
         },
@@ -471,7 +474,8 @@
           "line": 69,
           "menus": [
             "S03",
-            "Z00"
+            "Z00",
+            "L09"
           ],
           "recommendation": "Trigger/opção não abre outro menu sobre a lista Radix; ações da configuração ficam na linha."
         }
@@ -479,7 +483,8 @@
       "moduleRecommendation": "Trigger/opção não abre outro menu sobre a lista Radix; ações da configuração ficam na linha.",
       "moduleMenus": [
         "S03",
-        "Z00"
+        "Z00",
+        "L09"
       ],
       "moduleImportedFromMain": true
     },
@@ -491,9 +496,10 @@
           "name": "Sheet",
           "line": 23,
           "menus": [
-            "S05"
+            "S05",
+            "L09"
           ],
-          "recommendation": "Preservar camada modal, foco e campos; só objetos contidos recebem menu de domínio."
+          "recommendation": "Preservar camada modal, foco e campos; só objetos contidos recebem menu de domínio. ContextMenu integra DismissableLayer ou portal dentro de Dialog.Content; portal isolado em body pode ficar bloqueado."
         }
       ],
       "moduleRecommendation": "Preservar camada modal, foco e campos; só objetos contidos recebem menu de domínio.",
@@ -572,9 +578,11 @@
             "W03",
             "W04",
             "W05",
-            "W09"
+            "W09",
+            "L08",
+            "N04"
           ],
-          "recommendation": "Resolver painel/nó/aresta/minimapa; reservar botão direito para menu, sem pan secundário implícito."
+          "recommendation": "Resolver painel/nó/aresta/minimapa; reservar botão direito para menu, sem pan secundário implícito. Supressão seletiva do menu WebView e semântica de itemId explícito; undo de remoção restaura arestas."
         }
       ],
       "moduleRecommendation": "Resolver painel/nó/aresta/minimapa; reservar botão direito para menu, sem pan secundário implícito.",
@@ -584,7 +592,9 @@
         "W03",
         "W04",
         "W05",
-        "W09"
+        "W09",
+        "L08",
+        "N04"
       ],
       "moduleImportedFromMain": true
     },
@@ -721,46 +731,34 @@
           "name": "CanvasNote",
           "line": 24,
           "menus": [
-            "E01",
-            "E02",
-            "E03",
-            "W07",
-            "W12"
+            "W13",
+            "E01"
           ],
-          "recommendation": "Editor ou visualização colorida usa comandos suportados; erro oferece retry e texto retido."
+          "recommendation": "Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos."
         },
         {
           "name": "CanvasNoteContent",
           "line": 48,
           "menus": [
-            "E01",
-            "E02",
-            "E03",
-            "W07",
-            "W12"
+            "W13",
+            "E01"
           ],
-          "recommendation": "Editor ou visualização colorida usa comandos suportados; erro oferece retry e texto retido."
+          "recommendation": "Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos."
         },
         {
           "name": "CanvasNoteBody",
           "line": 68,
           "menus": [
-            "E01",
-            "E02",
-            "E03",
-            "W07",
-            "W12"
+            "W13",
+            "E01"
           ],
-          "recommendation": "Editor ou visualização colorida usa comandos suportados; erro oferece retry e texto retido."
+          "recommendation": "Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos."
         }
       ],
-      "moduleRecommendation": "Editor ou visualização colorida usa comandos suportados; erro oferece retry e texto retido.",
+      "moduleRecommendation": "Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos.",
       "moduleMenus": [
-        "E01",
-        "E02",
-        "E03",
-        "W07",
-        "W12"
+        "W13",
+        "E01"
       ],
       "moduleImportedFromMain": true
     },
@@ -772,18 +770,16 @@
           "name": "CanvasTextEditor",
           "line": 9,
           "menus": [
-            "E01",
-            "E02",
-            "E03"
+            "W13",
+            "E01"
           ],
-          "recommendation": "Tiptap: seleção/edição/formatação suportada, guardando foco sem capturar botão secundário indiscriminadamente."
+          "recommendation": "Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos."
         }
       ],
-      "moduleRecommendation": "Tiptap: seleção/edição/formatação suportada, guardando foco sem capturar botão secundário indiscriminadamente.",
+      "moduleRecommendation": "Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos.",
       "moduleMenus": [
-        "E01",
-        "E02",
-        "E03"
+        "W13",
+        "E01"
       ],
       "moduleImportedFromMain": true
     },
@@ -795,20 +791,16 @@
           "name": "CanvasTextView",
           "line": 4,
           "menus": [
-            "E01",
-            "E03",
-            "W07",
-            "W11"
+            "W13",
+            "E01"
           ],
-          "recommendation": "Leitura: copiar seleção; link específico vence; checklist só conclui quando toggle real existe."
+          "recommendation": "Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos."
         }
       ],
-      "moduleRecommendation": "Leitura: copiar seleção; link específico vence; checklist só conclui quando toggle real existe.",
+      "moduleRecommendation": "Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos.",
       "moduleMenus": [
-        "E01",
-        "E03",
-        "W07",
-        "W11"
+        "W13",
+        "E01"
       ],
       "moduleImportedFromMain": true
     },
@@ -1396,9 +1388,9 @@
       "file": "src/features/meetings/MeetingBlock.tsx",
       "sha256": "0b7a8e65162578460e3915a7972e4072cbf1912566ef7045d155c2f44e2cde85",
       "components": [],
-      "moduleRecommendation": "Render anônimo do bloco meeting; remover referência não remove reunião.",
+      "moduleRecommendation": "Demonstração com fixtures e sem round-trip persistente; fora do menu funcional de reunião até contrato real.",
       "moduleMenus": [
-        "E09"
+        "Z00"
       ],
       "moduleImportedFromMain": true
     },
@@ -1410,23 +1402,17 @@
           "name": "MeetingCard",
           "line": 14,
           "menus": [
-            "E09",
-            "M01",
-            "T03",
-            "T04"
+            "Z00"
           ],
-          "recommendation": "Card incorporado resolve reunião real; abas ficam controles normais; remover vínculo distinto de excluir."
+          "recommendation": "Demonstração com fixtures e sem round-trip persistente; fora do menu funcional de reunião até contrato real."
         },
         {
           "name": "MeetingCardInner",
           "line": 38,
           "menus": [
-            "E09",
-            "M01",
-            "T03",
-            "T04"
+            "Z00"
           ],
-          "recommendation": "Card incorporado resolve reunião real; abas ficam controles normais; remover vínculo distinto de excluir."
+          "recommendation": "Demonstração com fixtures e sem round-trip persistente; fora do menu funcional de reunião até contrato real."
         },
         {
           "name": "TabButton",
@@ -1434,7 +1420,7 @@
           "menus": [
             "Z00"
           ],
-          "recommendation": "Aba normal; não cria nova janela/aba nem exclui reunião."
+          "recommendation": "Demonstração com fixtures e sem round-trip persistente; fora do menu funcional de reunião até contrato real."
         },
         {
           "name": "TabPanel",
@@ -1442,15 +1428,12 @@
           "menus": [
             "Z00"
           ],
-          "recommendation": "Painel delega ao texto/editor e não intercepta contexto."
+          "recommendation": "Demonstração com fixtures e sem round-trip persistente; fora do menu funcional de reunião até contrato real."
         }
       ],
-      "moduleRecommendation": "Card incorporado resolve reunião real; abas ficam controles normais; remover vínculo distinto de excluir.",
+      "moduleRecommendation": "Demonstração com fixtures e sem round-trip persistente; fora do menu funcional de reunião até contrato real.",
       "moduleMenus": [
-        "E09",
-        "M01",
-        "T03",
-        "T04"
+        "Z00"
       ],
       "moduleImportedFromMain": true
     },
@@ -1678,7 +1661,7 @@
           "menus": [
             "P03"
           ],
-          "recommendation": "Ouvir/selecionar/lembrar trechos elegíveis com origem e consentimento; sem aprendizado implícito."
+          "recommendation": "Ouvir/selecionar/lembrar trechos elegíveis com origem e consentimento; sem aprendizado implícito. Confirmar identificação pode criar pessoa e sempre enfileira memória da voz; o menu abre o fluxo com origem/motivo e explica esse efeito."
         }
       ],
       "moduleRecommendation": "Ouvir/selecionar/lembrar trechos elegíveis com origem e consentimento; sem aprendizado implícito.",
@@ -1697,7 +1680,7 @@
           "menus": [
             "P03"
           ],
-          "recommendation": "Ouvir, identificar/alterar, rejeitar participante e revogar atribuição preservando motivo."
+          "recommendation": "Ouvir, identificar/alterar, rejeitar participante e revogar atribuição preservando motivo. Confirmar identificação pode criar pessoa e sempre enfileira memória da voz; o menu abre o fluxo com origem/motivo e explica esse efeito."
         }
       ],
       "moduleRecommendation": "Ouvir, identificar/alterar, rejeitar participante e revogar atribuição preservando motivo.",
@@ -1744,7 +1727,7 @@
             "P03",
             "P02"
           ],
-          "recommendation": "Voz específica tem menu; importação/criação seguem sheets, não ocorrem ao abrir menu."
+          "recommendation": "Voz específica tem menu; importação/criação seguem sheets, não ocorrem ao abrir menu. Confirmar identificação pode criar pessoa e sempre enfileira memória da voz; o menu abre o fluxo com origem/motivo e explica esse efeito."
         },
         {
           "name": "SpeakerReview",
@@ -1753,7 +1736,7 @@
             "P03",
             "P02"
           ],
-          "recommendation": "Voz específica tem menu; importação/criação seguem sheets, não ocorrem ao abrir menu."
+          "recommendation": "Voz específica tem menu; importação/criação seguem sheets, não ocorrem ao abrir menu. Confirmar identificação pode criar pessoa e sempre enfileira memória da voz; o menu abre o fluxo com origem/motivo e explica esse efeito."
         }
       ],
       "moduleRecommendation": "Voz específica tem menu; importação/criação seguem sheets, não ocorrem ao abrir menu.",
@@ -3069,20 +3052,16 @@
           "name": "ColoredNoteEditor",
           "line": 7,
           "menus": [
-            "E01",
-            "E02",
-            "E03",
-            "W07"
+            "W13",
+            "E01"
           ],
-          "recommendation": "Usar editor colorido real e somente tipos que persistem nele."
+          "recommendation": "Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos."
         }
       ],
-      "moduleRecommendation": "Usar editor colorido real e somente tipos que persistem nele.",
+      "moduleRecommendation": "Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos.",
       "moduleMenus": [
-        "E01",
-        "E02",
-        "E03",
-        "W07"
+        "W13",
+        "E01"
       ],
       "moduleImportedFromMain": true
     },
@@ -3165,9 +3144,10 @@
             "E08",
             "E09",
             "W10",
-            "W12"
+            "W12",
+            "W13"
           ],
-          "recommendation": "Seleção/bloco específico vence; cabeçalho usa ações da nota e erro preserva texto retido."
+          "recommendation": "Ramo BlockNote usa UI da biblioteca e save Markdown lossy; ramo colorido retorna antes do frame/overlay e usa W13. Não assumir paridade de comandos nem persistência de propriedades ricas."
         },
         {
           "name": "EditorInner",
@@ -3183,9 +3163,16 @@
             "E08",
             "E09",
             "W10",
-            "W12"
+            "W12",
+            "L01",
+            "L02",
+            "L03",
+            "L04",
+            "L05",
+            "L06",
+            "L07"
           ],
-          "recommendation": "Seleção/bloco específico vence; cabeçalho usa ações da nota e erro preserva texto retido."
+          "recommendation": "Ramo BlockNote usa UI da biblioteca e save Markdown lossy; ramo colorido retorna antes do frame/overlay e usa W13. Não assumir paridade de comandos nem persistência de propriedades ricas."
         }
       ],
       "moduleRecommendation": "Seleção/bloco específico vence; cabeçalho usa ações da nota e erro preserva texto retido.",
@@ -3200,7 +3187,15 @@
         "E08",
         "E09",
         "W10",
-        "W12"
+        "W12",
+        "W13",
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05",
+        "L06",
+        "L07"
       ],
       "moduleImportedFromMain": true
     },
@@ -3950,7 +3945,7 @@
             "G03",
             "G04"
           ],
-          "recommendation": "Input nativo; resultado tipado herda menu do objeto; fechar menu não fecha paleta inteira."
+          "recommendation": "Input nativo; resultado tipado herda menu do objeto; fechar menu não fecha paleta inteira. Resultado event/Outlook usa M02, sessão/gravação usa M01."
         }
       ],
       "moduleRecommendation": "Input nativo; resultado tipado herda menu do objeto; fechar menu não fecha paleta inteira.",
@@ -3970,7 +3965,7 @@
           "menus": [
             "G04"
           ],
-          "recommendation": "Nota/reunião/trecho/pessoa usam política de seu tipo; Marked é apenas destaque de texto."
+          "recommendation": "Nota/reunião/trecho/pessoa usam política de seu tipo; Marked é apenas destaque de texto. Resultado event/Outlook usa M02, sessão/gravação usa M01."
         },
         {
           "name": "Marked",
@@ -3986,7 +3981,7 @@
           "menus": [
             "G04"
           ],
-          "recommendation": "Menu pelo tipo/ID do resultado; comandos não fingem ser notas deletáveis."
+          "recommendation": "Menu pelo tipo/ID do resultado; comandos não fingem ser notas deletáveis. Resultado event/Outlook usa M02, sessão/gravação usa M01."
         }
       ],
       "moduleRecommendation": "Nota/reunião/trecho/pessoa usam política de seu tipo; Marked é apenas destaque de texto.",
@@ -4095,7 +4090,7 @@
           "menus": [
             "W07"
           ],
-          "recommendation": "Item já vinculado abre atividade; item não vinculado oferece criar, sem duplicar vínculo."
+          "recommendation": "Integração contextual é A: taskToActivity/linkedTask devem receber sourceItemId explícito; overlay existe no BlockNote normal, não no Tiptap colorido."
         }
       ],
       "moduleRecommendation": "Item já vinculado abre atividade; item não vinculado oferece criar, sem duplicar vínculo.",
@@ -4407,15 +4402,17 @@
           "line": 30,
           "menus": [
             "Z00",
-            "S06"
+            "S06",
+            "N04"
           ],
-          "recommendation": "Shell e controladores delegam aos filhos; falha inicial com retry/cópia."
+          "recommendation": "Shell e controladores delegam aos filhos; falha inicial com retry/cópia. Resolvedor raiz decide menu de domínio, nativo preservado ou supressão de menu WebView."
         }
       ],
       "moduleRecommendation": "Shell e controladores delegam aos filhos; falha inicial com retry/cópia.",
       "moduleMenus": [
         "Z00",
-        "S06"
+        "S06",
+        "N04"
       ],
       "moduleImportedFromMain": true
     }
@@ -4516,6 +4513,42 @@
     {
       "file": "src-tauri/src/lib.rs",
       "sha256": "35dd59346dd8a8d51d334db6b7d0cc4aeadd3d8ccdf809a1a44882a8896e2fbf"
+    },
+    {
+      "file": "src/features/notes/editorFocus.ts",
+      "sha256": "b6d4534b01872c96809bd711b99bc1d3a965e18ae83b86241b70eb355f7d535e"
+    },
+    {
+      "file": "src/features/board/boardDrag.ts",
+      "sha256": "88beff73b27086553427518e66065c516b3600bd38eac2390f498aca29d78cf1"
+    },
+    {
+      "file": "src/features/notes/useNoteShortcuts.ts",
+      "sha256": "ff0dcbfa2066e0ce840d324018cd6dcda787719fbe4f2a8fe8341c1a05cd224d"
+    },
+    {
+      "file": "src/features/agenda/calendar.ts",
+      "sha256": "2320b76c3c0ad640a5ccdb4d7d792c10ba857cc5741d779d7331de640f5a03fe"
+    },
+    {
+      "file": "src/features/meetings/fixtures.ts",
+      "sha256": "d35f19ccf6aa5e2c2c8432bab260fa5448e3eda206d6e7f7790ff843d35c191b"
+    },
+    {
+      "file": "src/features/meetings/slashCommand.ts",
+      "sha256": "b43da67379a61fe8cc9cae900321dfa0f1c6fc17a3d7b2dda27999c970a36113"
+    },
+    {
+      "file": "src-tauri/src/library/commands.rs",
+      "sha256": "da372a6ac0ac273741fd7fabd3daede2cdf3ae91e104dbb168f48a573678c3fd"
+    },
+    {
+      "file": "src-tauri/src/library/voices.rs",
+      "sha256": "5688c97ac7179f1dd1df17f1a430bcb0192be3ed053c445529758ac272f3905a"
+    },
+    {
+      "file": "Cargo.lock",
+      "sha256": "1cfeeabe9e70a0eb2ebd8ae1da4e7e7f1cee1146d7d9df0920936c6b3c3df73b"
     }
   ],
   "settings": [
@@ -4523,229 +4556,351 @@
       "section": "appearance",
       "id": "theme",
       "label": "Aparência / tema",
-      "recommendation": "Copiar valor; Restaurar Sistema; escolher tema pelos controles existentes"
+      "recommendation": "Copiar valor; Restaurar Sistema; escolher tema pelos controles existentes",
+      "menus": [
+        "S01"
+      ]
     },
     {
       "section": "appearance",
       "id": "accent",
       "label": "Aparência / destaque",
-      "recommendation": "Copiar nome/hex efetivo; Restaurar Tangerina"
+      "recommendation": "Copiar nome/hex efetivo; Restaurar Tangerina",
+      "menus": [
+        "S01"
+      ]
     },
     {
       "section": "appearance",
       "id": "ambient",
       "label": "Aparência / ambiente visual",
-      "recommendation": "Copiar Ligado/Desligado; Restaurar padrão declarado"
+      "recommendation": "Copiar Ligado/Desligado; Restaurar padrão declarado",
+      "menus": [
+        "S01"
+      ]
     },
     {
       "section": "appearance",
       "id": "fontSize",
       "label": "Aparência / tamanho da fonte",
-      "recommendation": "Copiar valor; Restaurar 16; manter slider/teclado normal"
+      "recommendation": "Copiar valor; Restaurar 16; manter slider/teclado normal",
+      "menus": [
+        "S01"
+      ]
     },
     {
       "section": "appearance",
       "id": "contrast",
       "label": "Aparência / contraste",
-      "recommendation": "Copiar valor; Restaurar 100%"
+      "recommendation": "Copiar valor; Restaurar 100%",
+      "menus": [
+        "S01"
+      ]
     },
     {
       "section": "appearance",
       "id": "fontSans",
       "label": "Aparência / fonte de interface",
-      "recommendation": "Campo nativo; Copiar família; Restaurar sistema limpa só esse campo"
+      "recommendation": "Campo nativo; Copiar família; Restaurar sistema limpa só esse campo",
+      "menus": [
+        "S01"
+      ]
     },
     {
       "section": "appearance",
       "id": "fontMono",
       "label": "Aparência / fonte mono",
-      "recommendation": "Campo nativo; Copiar família; Restaurar sistema limpa só esse campo"
+      "recommendation": "Campo nativo; Copiar família; Restaurar sistema limpa só esse campo",
+      "menus": [
+        "S01"
+      ]
     },
     {
       "section": "appearance",
       "id": "language",
       "label": "Aparência / idioma",
-      "recommendation": "Copiar valor resolvido e preferência; Restaurar Automático"
+      "recommendation": "Copiar valor resolvido e preferência; Restaurar Automático",
+      "menus": [
+        "S01"
+      ]
     },
     {
       "section": "shortcuts",
       "id": "shortcut-new_note",
       "label": "Atalhos / nova nota",
-      "recommendation": "Alterar; Restaurar padrão; Copiar combinação"
+      "recommendation": "Alterar; Restaurar padrão; Copiar combinação",
+      "menus": [
+        "S02"
+      ]
     },
     {
       "section": "shortcuts",
       "id": "shortcut-open_app",
       "label": "Atalhos / abrir app",
-      "recommendation": "Alterar; Restaurar padrão; Copiar combinação"
+      "recommendation": "Alterar; Restaurar padrão; Copiar combinação",
+      "menus": [
+        "S02"
+      ]
     },
     {
       "section": "shortcuts",
       "id": "shortcut-agenda",
       "label": "Atalhos / agenda",
-      "recommendation": "Alterar; Restaurar padrão; Copiar combinação"
+      "recommendation": "Alterar; Restaurar padrão; Copiar combinação",
+      "menus": [
+        "S02"
+      ]
     },
     {
       "section": "shortcuts",
       "id": "shortcut-meetings",
       "label": "Atalhos / reuniões",
-      "recommendation": "Alterar; Restaurar padrão; Copiar combinação"
+      "recommendation": "Alterar; Restaurar padrão; Copiar combinação",
+      "menus": [
+        "S02"
+      ]
     },
     {
       "section": "shortcuts",
       "id": "shortcut-toggle_recording",
       "label": "Atalhos / alternar gravação",
-      "recommendation": "Alterar; Restaurar padrão; Copiar combinação"
+      "recommendation": "Alterar; Restaurar padrão; Copiar combinação",
+      "menus": [
+        "S02"
+      ]
     },
     {
       "section": "shortcuts",
       "id": "shortcuts-all",
       "label": "Atalhos / todos",
-      "recommendation": "Abrir lista; Copiar combinação da linha, sem alteração em atalho não configurável"
+      "recommendation": "Abrir lista; Copiar combinação da linha, sem alteração em atalho não configurável",
+      "menus": [
+        "S02"
+      ]
     },
     {
       "section": "recording",
       "id": "mic",
       "label": "Gravação / microfone",
-      "recommendation": "Copiar nome; Atualizar dispositivos; Usar padrão do sistema quando permitido"
+      "recommendation": "Copiar nome; Atualizar dispositivos; Usar padrão do sistema quando permitido",
+      "menus": [
+        "S01",
+        "S03"
+      ]
     },
     {
       "section": "recording",
       "id": "output",
       "label": "Gravação / saída",
-      "recommendation": "Copiar nome; Atualizar dispositivos; Usar padrão do sistema quando permitido"
+      "recommendation": "Copiar nome; Atualizar dispositivos; Usar padrão do sistema quando permitido",
+      "menus": [
+        "S01",
+        "S03"
+      ]
     },
     {
       "section": "recording",
       "id": "detection",
       "label": "Gravação / detecção",
-      "recommendation": "Abrir configuração; Copiar estado; manter toggle explícito"
+      "recommendation": "Abrir configuração; Copiar estado; manter toggle explícito",
+      "menus": [
+        "S01"
+      ]
     },
     {
       "section": "recording",
       "id": "auto-record",
       "label": "Gravação / gravar automaticamente",
-      "recommendation": "Copiar estado; manter toggle explícito e a regra de habilitar detecção"
+      "recommendation": "Copiar estado; manter toggle explícito e a regra de habilitar detecção",
+      "menus": [
+        "S01"
+      ]
     },
     {
       "section": "recording",
       "id": "auto-stop",
       "label": "Gravação / parar com a chamada",
-      "recommendation": "Copiar estado; manter toggle explícito, sem afetar captura em andamento por mero menu"
+      "recommendation": "Copiar estado; manter toggle explícito, sem afetar captura em andamento por mero menu",
+      "menus": [
+        "S01"
+      ]
     },
     {
       "section": "transcription",
       "id": "live",
       "label": "Transcrição / ao vivo",
-      "recommendation": "Copiar estado; abrir controles existentes; distinguir de captura"
+      "recommendation": "Copiar estado; abrir controles existentes; distinguir de captura",
+      "menus": [
+        "S01"
+      ]
     },
     {
       "section": "transcription",
       "id": "live-backlog",
       "label": "Transcrição / backlog",
-      "recommendation": "Copiar valor; Restaurar padrão declarado pelo backend"
+      "recommendation": "Copiar valor; Restaurar padrão declarado pelo backend",
+      "menus": [
+        "S01"
+      ]
     },
     {
       "section": "transcription",
       "id": "live-model",
       "label": "Transcrição / modelo ao vivo",
-      "recommendation": "Copiar nome/estado; Abrir configuração; Baixar pelo botão existente, sem disparo implícito"
+      "recommendation": "Copiar nome/estado; Abrir configuração; Baixar pelo botão existente, sem disparo implícito",
+      "menus": [
+        "S01",
+        "S03"
+      ]
     },
     {
       "section": "transcription",
       "id": "live-threads",
       "label": "Transcrição / threads",
-      "recommendation": "Copiar valor; Restaurar padrão validado"
+      "recommendation": "Copiar valor; Restaurar padrão validado",
+      "menus": [
+        "S01"
+      ]
     },
     {
       "section": "transcription",
       "id": "transcriber",
       "label": "Transcrição / transcritor",
-      "recommendation": "Copiar engine; seleção normal; sem “baixar modelo” se não houver fluxo nessa opção"
+      "recommendation": "Copiar engine; seleção normal; sem “baixar modelo” se não houver fluxo nessa opção",
+      "menus": [
+        "S01",
+        "S03"
+      ]
     },
     {
       "section": "transcription",
       "id": "diarizer",
       "label": "Transcrição / diarizador",
-      "recommendation": "Copiar engine; seleção normal; respeitar disponibilidade"
+      "recommendation": "Copiar engine; seleção normal; respeitar disponibilidade",
+      "menus": [
+        "S01",
+        "S03"
+      ]
     },
     {
       "section": "calendar",
       "id": "local-zone",
       "label": "Calendário / fuso local",
-      "recommendation": "Copiar identificador e offset; Restaurar fuso do sistema"
+      "recommendation": "Copiar identificador e offset; Restaurar fuso do sistema",
+      "menus": [
+        "S01",
+        "S03"
+      ]
     },
     {
       "section": "calendar",
       "id": "time-zones",
       "label": "Calendário / fusos extras",
-      "recommendation": "Por item: Copiar, Subir, Descer, Remover; sem alterar eventos"
+      "recommendation": "Por item: Copiar, Subir, Descer, Remover; sem alterar eventos",
+      "menus": [
+        "S01",
+        "S03"
+      ]
     },
     {
       "section": "calendar",
       "id": "directory-photos",
       "label": "Calendário / fotos do diretório",
-      "recommendation": "Copiar estado; Abrir permissão/autorizar pelo fluxo atual; não pedir consentimento ao abrir menu"
+      "recommendation": "Copiar estado; Abrir permissão/autorizar pelo fluxo atual; não pedir consentimento ao abrir menu",
+      "menus": [
+        "S01"
+      ]
     },
     {
       "section": "integrations",
       "id": "outlook",
       "label": "Integrações / Outlook",
-      "recommendation": "Sincronizar; Abrir configuração; Reconectar se necessário; Desconectar pelo fluxo explícito"
+      "recommendation": "Sincronizar; Abrir configuração; Reconectar se necessário; Desconectar pelo fluxo explícito",
+      "menus": [
+        "M09",
+        "S01"
+      ]
     },
     {
       "section": "titles",
       "id": "titles-target",
       "label": "Títulos e resumos / destino",
-      "recommendation": "Campo/Select normal; Copiar destino; Restaurar só se houver padrão declarado"
+      "recommendation": "Campo/Select normal; Copiar destino; Restaurar só se houver padrão declarado",
+      "menus": [
+        "S01"
+      ]
     },
     {
       "section": "titles",
       "id": "titles-port",
       "label": "Títulos e resumos / porta",
-      "recommendation": "Campo nativo; Copiar; Restaurar porta padrão pelo mesmo validador"
+      "recommendation": "Campo nativo; Copiar; Restaurar porta padrão pelo mesmo validador",
+      "menus": [
+        "S01"
+      ]
     },
     {
       "section": "titles",
       "id": "titles-model",
       "label": "Títulos e resumos / modelo",
-      "recommendation": "Campo nativo; Copiar nome; não inventar catálogo remoto"
+      "recommendation": "Campo nativo; Copiar nome; não inventar catálogo remoto",
+      "menus": [
+        "S01"
+      ]
     },
     {
       "section": "titles",
       "id": "titles-test",
       "label": "Títulos e resumos / teste",
-      "recommendation": "Copiar resultado; Testar pelo comando existente, consciente do endpoint configurado"
+      "recommendation": "Copiar resultado; Testar pelo comando existente, consciente do endpoint configurado",
+      "menus": [
+        "S01"
+      ]
     },
     {
       "section": "titles",
       "id": "suggest-titles",
       "label": "Títulos e resumos / sugerir títulos",
-      "recommendation": "Copiar estado; abrir configuração; toggle explícito"
+      "recommendation": "Copiar estado; abrir configuração; toggle explícito",
+      "menus": [
+        "S01"
+      ]
     },
     {
       "section": "titles",
       "id": "summaries",
       "label": "Títulos e resumos / resumos",
-      "recommendation": "Copiar estado; abrir configuração; toggle explícito"
+      "recommendation": "Copiar estado; abrir configuração; toggle explícito",
+      "menus": [
+        "S01"
+      ]
     },
     {
       "section": "storage",
       "id": "vault",
       "label": "Armazenamento / vault",
-      "recommendation": "Copiar caminho; Abrir pasta requer novo comando; trocar pelo formulário atual"
+      "recommendation": "Copiar caminho; Abrir pasta requer novo comando; trocar pelo formulário atual",
+      "menus": [
+        "S04"
+      ]
     },
     {
       "section": "storage",
       "id": "rebuild",
       "label": "Armazenamento / reindexar",
-      "recommendation": "Abrir ação normal; Copiar resultado; sem reset ou exclusão de arquivos"
+      "recommendation": "Abrir ação normal; Copiar resultado; sem reset ou exclusão de arquivos",
+      "menus": [
+        "S04"
+      ]
     },
     {
       "section": "diagnostics",
       "id": "diagnostics",
       "label": "Diagnósticos / diagnóstico",
-      "recommendation": "Mostrar; Copiar texto exibido; Copiar caminho do log"
+      "recommendation": "Mostrar; Copiar texto exibido; Copiar caminho do log",
+      "menus": [
+        "S04"
+      ]
     }
   ],
   "nativeSurfaces": [
@@ -4771,7 +4926,7 @@
       "menus": [
         "N02"
       ],
-      "recommendation": "Preservar interação do sistema; somente ações realmente expostas pelo app."
+      "recommendation": "Sem ações/clique registrados; preservar menu do sistema. Abrir reunião/app por notificação é recurso novo N."
     },
     {
       "target": "native-file-and-folder-picker",
@@ -4780,6 +4935,14 @@
         "N03"
       ],
       "recommendation": "Menu do seletor pertence ao sistema; app recebe apenas escolha confirmada."
+    },
+    {
+      "target": "webview-default-menu",
+      "source": "src-tauri/tauri.conf.json",
+      "menus": [
+        "N04"
+      ],
+      "recommendation": "Suprimir menu genérico nas áreas sem alvo; manter campos, seleção, mídia e UI ativa de biblioteca. Presença deriva de wry/WebView, sem gesto nativo executado."
     }
   ],
   "editorBlocks": [
@@ -4884,96 +5047,173 @@
     {
       "type": "meeting",
       "menus": [
-        "E09"
+        "E09",
+        "Z00"
       ],
-      "recommendation": "Aplicar ações e condições do catálogo; seleção textual prevalece; respeitar schema e persistência do editor."
+      "recommendation": "Fixture importado no schema; não é recurso funcional/persistente nem tem reunião real para abrir."
     }
   ],
   "routes": [
     {
       "path": "/",
-      "menus": [
-        "H01",
-        "H02",
-        "H03"
-      ],
       "recommendation": "Hoje: objetos de reunião/nota/quadro e estatísticas por período."
     },
     {
       "path": "/workspace",
-      "menus": [
-        "W01",
-        "W02",
-        "W03",
-        "W04",
-        "W05",
-        "W06"
-      ],
       "recommendation": "Quadro: resolver fundo, item, área, aresta e gaveta."
     },
     {
       "path": "/workspace/$noteId",
-      "menus": [
-        "W10",
-        "E01",
-        "W12"
-      ],
       "recommendation": "Nota no Workspace com seleção, edição e recuperação."
     },
     {
       "path": "/meetings",
-      "menus": [
-        "M01",
-        "M02",
-        "M03",
-        "M04",
-        "M05"
-      ],
       "recommendation": "Calendário dia/semana/mês/lista com estados de reunião."
     },
     {
       "path": "/meetings/$sessionId",
-      "menus": [
-        "M01",
-        "T01",
-        "T03",
-        "P03",
-        "F01"
-      ],
       "recommendation": "Detalhe: objetos específicos prevalecem sobre a reunião."
     },
     {
       "path": "/people",
-      "menus": [
-        "P01",
-        "P04",
-        "P05"
-      ],
       "recommendation": "Lista e detalhe da pessoa, amostras, memória e reuniões recentes."
     },
     {
       "path": "/settings/$section",
-      "menus": [
-        "S01",
-        "S02",
-        "S03",
-        "S04"
-      ],
       "recommendation": "Nove páginas; cada uma das 38 linhas tem recomendação própria."
     },
     {
       "path": "/settings",
-      "menus": [
-        "S01"
-      ],
       "recommendation": "Redireciona para a seção, sem superfície adicional."
     },
     {
-      "path": "/home, /notes, /notes/$noteId, /agenda, /calendar, /sessions/$sessionId",
-      "menus": [
-        "Z00"
-      ],
+      "path": "/home",
+      "recommendation": "Rotas legadas redirecionam; herdam comportamento do destino, sem menus independentes."
+    },
+    {
+      "path": "/notes",
+      "recommendation": "Rotas legadas redirecionam; herdam comportamento do destino, sem menus independentes."
+    },
+    {
+      "path": "/notes/$noteId",
+      "recommendation": "Rotas legadas redirecionam; herdam comportamento do destino, sem menus independentes."
+    },
+    {
+      "path": "/agenda",
+      "recommendation": "Rotas legadas redirecionam; herdam comportamento do destino, sem menus independentes."
+    },
+    {
+      "path": "/calendar",
+      "recommendation": "Rotas legadas redirecionam; herdam comportamento do destino, sem menus independentes."
+    },
+    {
+      "path": "/sessions/$sessionId",
       "recommendation": "Rotas legadas redirecionam; herdam comportamento do destino, sem menus independentes."
     }
-  ]
+  ],
+  "librarySurfaces": [
+    {
+      "id": "L01",
+      "source": "node_modules/@blocknote/react/src/components/SideMenu/DragHandleMenu/DragHandleMenu.tsx",
+      "sha256": "7bd59bfe995ee40098c9078e838e26b554d9c0629b4a5f67d62f6119c459fa86",
+      "menus": [
+        "L01"
+      ],
+      "recommendation": "Conservar UI da biblioteca, impedir menu sobreposto e aplicar as condições de persistência/identidade descritas no catálogo."
+    },
+    {
+      "id": "L02",
+      "source": "node_modules/@blocknote/react/src/components/SuggestionMenu/getDefaultReactSlashMenuItems.tsx",
+      "sha256": "1578f709f79a8d6eb0973d07d089ab85d0cf5ca77c58ca3688549f9ec6e8e24d",
+      "menus": [
+        "L02"
+      ],
+      "recommendation": "Conservar UI da biblioteca, impedir menu sobreposto e aplicar as condições de persistência/identidade descritas no catálogo."
+    },
+    {
+      "id": "L03",
+      "source": "node_modules/@blocknote/react/src/components/FormattingToolbar/FormattingToolbar.tsx",
+      "sha256": "187efbc5afa180bededdf4e8115fdc702d26ef1a562cf98178ab0612ba4d3f2b",
+      "menus": [
+        "L03"
+      ],
+      "recommendation": "Conservar UI da biblioteca, impedir menu sobreposto e aplicar as condições de persistência/identidade descritas no catálogo."
+    },
+    {
+      "id": "L04",
+      "source": "node_modules/@blocknote/react/src/components/LinkToolbar/LinkToolbar.tsx",
+      "sha256": "8d378be10df1e614a97201e2c36120e32f3e2b186daefd072db85e90f45580df",
+      "menus": [
+        "L04"
+      ],
+      "recommendation": "Conservar UI da biblioteca, impedir menu sobreposto e aplicar as condições de persistência/identidade descritas no catálogo."
+    },
+    {
+      "id": "L05",
+      "source": "node_modules/@blocknote/react/src/components/TableHandles/TableHandleMenu/TableHandleMenu.tsx",
+      "sha256": "5f948542a34cff184fdd2c27184a456340ddc8699dcc798a7cc51d22681164fc",
+      "menus": [
+        "L05"
+      ],
+      "recommendation": "Conservar UI da biblioteca, impedir menu sobreposto e aplicar as condições de persistência/identidade descritas no catálogo."
+    },
+    {
+      "id": "L06",
+      "source": "node_modules/@blocknote/react/src/components/FilePanel/FilePanel.tsx",
+      "sha256": "d8ec16c02623e11153b9dfc40bd8034ceca28f844a06cbe20f3e284e35555cea",
+      "menus": [
+        "L06"
+      ],
+      "recommendation": "Conservar UI da biblioteca, impedir menu sobreposto e aplicar as condições de persistência/identidade descritas no catálogo."
+    },
+    {
+      "id": "L07",
+      "source": "node_modules/@blocknote/react/src/components/SuggestionMenu/GridSuggestionMenu/GridSuggestionMenu.tsx",
+      "sha256": "bfe7bcd14d520322c502c6b4f86b0995c2fcac5951053b86291158bb537a8a64",
+      "menus": [
+        "L07"
+      ],
+      "recommendation": "Conservar UI da biblioteca, impedir menu sobreposto e aplicar as condições de persistência/identidade descritas no catálogo."
+    },
+    {
+      "id": "L08",
+      "source": "node_modules/@xyflow/react/dist/esm/index.mjs",
+      "sha256": "f3dbde0ca152903c841ca95fe40360fea3f4cee9589adcfd01d3a9bc08b4c955",
+      "menus": [
+        "L08"
+      ],
+      "recommendation": "Conservar UI da biblioteca, impedir menu sobreposto e aplicar as condições de persistência/identidade descritas no catálogo."
+    },
+    {
+      "id": "L09",
+      "source": "src/components/ui/Select.tsx",
+      "sha256": "9a8d25ce4d3a4f9aa00bd65d1f4e00b081465fbdb29291bbef8e53b376936650",
+      "menus": [
+        "L09"
+      ],
+      "recommendation": "Conservar UI da biblioteca, impedir menu sobreposto e aplicar as condições de persistência/identidade descritas no catálogo."
+    }
+  ],
+  "dependencyEvidence": [
+    {
+      "file": "node_modules/@blocknote/core/src/blocks/defaultBlocks.ts",
+      "sha256": "8376f26cfaefd23eadfc01e0c93bfc261be88eb2a390cac76bcdb484714500ce"
+    },
+    {
+      "file": "node_modules/@blocknote/react/src/editor/BlockNoteDefaultUI.tsx",
+      "sha256": "40c843fabcb4421e9bfb8dfbc12af47cfa4b7d4930d8cf2f4693d2ad2410135f"
+    },
+    {
+      "file": "node_modules/@blocknote/core/src/api/exporters/markdown/markdownExporter.ts",
+      "sha256": "1d26605ec3444827c756be6c362ae8d43f08cdaab80289c0463e2219c6eb50e3"
+    }
+  ],
+  "review": {
+    "reviewedHead": "52e8f61e389458d50c137eede3de244457d5abdc",
+    "model": "claude-opus-5-5",
+    "provider": "Claude Personal",
+    "findings": 14,
+    "resolution": "Accepted and corrected by author after source verification; no second independent review. Reviewer sampled high-risk recommendations, not every component line.",
+    "runtimeValidation": "No real context-menu gestures executed; isolated BlockNote Markdown round-trip confirmed loss of paragraph color/alignment and image caption ownership."
+  }
 }
