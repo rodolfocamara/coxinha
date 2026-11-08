@@ -1,7 +1,26 @@
 //! Persist detection and automatic recording together before publishing either.
 use super::{lock, AutoRecord, Settings};
 use crate::call_detector::Detector;
+use serde::Deserialize;
+use specta::Type;
 use std::sync::atomic::Ordering;
+
+/// Only fields the user changed, so an old device selection cannot re-enable recording.
+#[derive(Default, Deserialize, Type)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SettingsUpdate {
+    pub enabled: Option<bool>,
+    pub stop_when_call_ends: Option<bool>,
+    #[serde(default, deserialize_with = "present_source")]
+    pub mic_source: Option<Option<String>>,
+    #[serde(default, deserialize_with = "present_source")]
+    pub output_source: Option<Option<String>>,
+}
+fn present_source<'de, D: serde::Deserializer<'de>>(
+    d: D,
+) -> Result<Option<Option<String>>, D::Error> {
+    Option::<String>::deserialize(d).map(Some)
+}
 
 impl AutoRecord {
     pub fn detection_enabled(&self) -> bool {
@@ -32,16 +51,26 @@ impl AutoRecord {
     }
     pub(super) fn set_recording(
         &self,
-        mut next: Settings,
+        next: SettingsUpdate,
         detector: &Detector,
     ) -> Result<(), String> {
         if self.migration.load(Ordering::SeqCst) {
             return Err("initialize detection preference first".into());
         }
         self.update_preferences(detector, |settings| {
-            // A stale frontend snapshot cannot overwrite the detection preference.
-            next.detection_enabled = settings.detection_enabled || next.enabled;
-            *settings = next;
+            if let Some(enabled) = next.enabled {
+                settings.enabled = enabled;
+                settings.detection_enabled |= enabled;
+            }
+            if let Some(stop) = next.stop_when_call_ends {
+                settings.stop_when_call_ends = stop;
+            }
+            if let Some(source) = next.mic_source {
+                settings.mic_source = source;
+            }
+            if let Some(source) = next.output_source {
+                settings.output_source = source;
+            }
         })
     }
     fn update_preferences(
@@ -78,8 +107,10 @@ mod tests {
         assert!(!state.detection_enabled());
         let restarted = AutoRecord::load(path);
         assert!(!restarted.detection_enabled());
-        let mut next = restarted.status().settings;
-        next.enabled = true;
+        let next = SettingsUpdate {
+            enabled: Some(true),
+            ..SettingsUpdate::default()
+        };
         restarted.set_recording(next, &detector).unwrap();
         assert!(restarted.detection_enabled());
         restarted.set_detection(false, &detector).unwrap();
@@ -92,8 +123,10 @@ mod tests {
         std::fs::write(&path, r#"{"enabled":true}"#).unwrap();
         let state = AutoRecord::load(path.clone());
         let detector = Detector::default();
-        let mut next = state.status().settings;
-        next.mic_source = Some("headset".into());
+        let next = SettingsUpdate {
+            mic_source: Some(Some("headset".into())),
+            ..SettingsUpdate::default()
+        };
         assert!(state.set_recording(next, &detector).is_err());
         assert_eq!(
             std::fs::read_to_string(&path).unwrap(),
@@ -102,6 +135,24 @@ mod tests {
         state.initialize_detection(Some(false), &detector).unwrap();
         assert!(!state.status().settings.enabled);
         assert!(!state.detection_enabled());
+    }
+    #[test]
+    fn device_patch_preserves_disabled_recording_and_null_clears_source() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = AutoRecord::load(dir.path().join("auto-record.json"));
+        let detector = Detector::default();
+        state.initialize_detection(Some(false), &detector).unwrap();
+        let next = serde_json::from_str(r#"{"micSource":"headset"}"#).unwrap();
+        state.set_recording(next, &detector).unwrap();
+        assert!(!state.detection_enabled());
+        assert!(!state.status().settings.enabled);
+        assert_eq!(
+            state.status().settings.mic_source.as_deref(),
+            Some("headset")
+        );
+        let clear = serde_json::from_str(r#"{"micSource":null}"#).unwrap();
+        state.set_recording(clear, &detector).unwrap();
+        assert!(state.status().settings.mic_source.is_none());
     }
     #[test]
     fn failed_save_keeps_both_preferences_and_detector_unchanged() {

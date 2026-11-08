@@ -722,7 +722,7 @@ async callDetectionStatus(legacyEnabled: boolean | null) : Promise<Result<Detect
 async autoRecordStatus() : Promise<AutoRecordStatus> {
     return await TAURI_INVOKE("auto_record_status");
 },
-async setAutoRecord(settings: Settings) : Promise<Result<AutoRecordStatus, string>> {
+async setAutoRecord(settings: SettingsUpdate) : Promise<Result<AutoRecordStatus, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("set_auto_record", { settings }) };
 } catch (e) {
@@ -1231,6 +1231,10 @@ export type Route =
  */
 export type SessionsChanged = { at_ms: number }
 export type Settings = { enabled: boolean; detectionEnabled: boolean; stopWhenCallEnds: boolean; micSource: string | null; outputSource: string | null }
+/**
+ * Only fields the user changed, so an old device selection cannot re-enable recording.
+ */
+export type SettingsUpdate = { enabled: boolean | null; stopWhenCallEnds: boolean | null; micSource?: string | null; outputSource?: string | null }
 export type ShortcutAction = "new_note" | "open_app" | "agenda" | "meetings" | "toggle_recording"
 export type ShortcutChange = { ok: boolean; failure: ShortcutFailure | null; detail: string | null; report: ShortcutReport }
 /**

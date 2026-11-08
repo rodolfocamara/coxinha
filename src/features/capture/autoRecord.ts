@@ -42,9 +42,7 @@ export async function updateAutoRecord(next: Partial<AutoRecordSettings>) {
   const current = useAutoRecord.getState().status?.settings;
   if (!current) return;
   try {
-    acceptAutoRecord(
-      await invoke<AutoRecordStatus>('set_auto_record', { settings: { ...current, ...next } })
-    );
+    acceptAutoRecord(await invoke<AutoRecordStatus>('set_auto_record', { settings: next }));
   } catch {
     useMeetingDetection.setState({ failed: true });
   }
