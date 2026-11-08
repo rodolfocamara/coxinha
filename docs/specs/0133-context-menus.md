@@ -82,7 +82,8 @@ forms, reason requirements and review. Quit is unchanged.
 
 Meaningful tests cover pointer target (including an SVG icon), no primary side
 effect, selected/native text, stale command refusal, keyboard anchoring, Escape,
-execution inside a modal and detaching an unselected card with edge restoration.
+execution inside a modal, dismissing the review sheet before contextual navigation,
+keeping navigation errors visible after its portal is removed, and detaching an unselected card with edge restoration.
 Final native acceptance must include a screenshot, Workspace/note opening and
 normal Quit with exit_complete before changing the local launcher. Native builds
 must embed the frontend with tauri/custom-protocol.
