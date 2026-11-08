@@ -18,6 +18,7 @@ mod preferences;
 mod prompts;
 pub use policy::Settings;
 use policy::{Capture, Policy};
+pub use preferences::SettingsUpdate;
 
 pub struct AutoRecord {
     settings: Mutex<Settings>,
@@ -135,7 +136,7 @@ pub fn auto_record_status(state: State<'_, AutoRecord>) -> AutoRecordStatus {
 pub fn set_auto_record(
     app: AppHandle,
     state: State<'_, AutoRecord>,
-    settings: Settings,
+    settings: SettingsUpdate,
 ) -> Result<AutoRecordStatus, String> {
     state.set_recording(settings, &app.state::<crate::call_detector::Detector>())?;
     changed(&app);

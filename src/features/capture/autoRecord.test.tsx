@@ -109,7 +109,8 @@ it('turning auto-record on also turns detection on, and detection off turns it o
     return {
       ...status(),
       settings: {
-        ...(args as { settings: AutoRecordStatus['settings'] }).settings,
+        ...settings,
+        ...(args as { settings: Partial<AutoRecordStatus['settings']> }).settings,
         detectionEnabled: true,
       },
     };
@@ -121,7 +122,7 @@ it('turning auto-record on also turns detection on, and detection off turns it o
   fireEvent.click(screen.getByRole('checkbox', { name: 'Gravar chamadas automaticamente' }));
   await waitFor(() =>
     expect(invoke).toHaveBeenCalledWith('set_auto_record', {
-      settings: { ...settings, enabled: true },
+      settings: { enabled: true },
     })
   );
   expect(useMeetingDetection.getState().enabled).toBe(true);
@@ -141,7 +142,7 @@ it('device choices reach the backend so automatic captures use them', async () =
   chooseDevices({ mic: 'usb-headset' });
   await waitFor(() =>
     expect(invoke).toHaveBeenCalledWith('set_auto_record', {
-      settings: { ...settings, micSource: 'usb-headset' },
+      settings: { micSource: 'usb-headset' },
     })
   );
 });
