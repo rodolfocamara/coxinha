@@ -3,13 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { invoke } from '@tauri-apps/api/core';
 import i18n from '../../lib/i18n';
 import type { ActiveCall } from '../../lib/bindings';
-import {
-  acceptDetectionStatus,
-  callKey,
-  observeCallAudio,
-  SILENCE_MS,
-  useMeetingDetection,
-} from '../detection/meetingDetection';
+import { acceptDetectionStatus, useMeetingDetection } from '../detection/meetingDetection';
 import { AutoRecordSettings } from '../detection/AutoRecordSettings';
 import { useAutoRecord, type AutoRecordStatus } from './autoRecord';
 import { chooseDevices } from './captureActions';
@@ -45,12 +39,19 @@ const call = {
   detected_at: '2026-10-31T13:00:00Z',
 } as ActiveCall;
 const meter = { peak: 0.2, lastBlockMs: 10, error: null };
-const settings = { enabled: true, stopWhenCallEnds: true, micSource: null, outputSource: null };
+const settings = {
+  detectionEnabled: true,
+  enabled: true,
+  stopWhenCallEnds: true,
+  micSource: null,
+  outputSource: null,
+};
 const status = (over: Partial<AutoRecordStatus> = {}): AutoRecordStatus => ({
   settings,
   binding: { sessionId: 's1', meetingId: 'm1', calls: [call], keep: false },
   stopInMs: null,
   ended: null,
+  prompt: null,
   ...over,
 });
 
@@ -68,13 +69,11 @@ beforeEach(async () => {
   useAutoRecord.setState({ status: null, stopAt: null, dismissedEnded: null });
   useMeetingDetection.setState({
     enabled: true,
-    status: null,
+    status: { enabled: true, supported: true, unavailable: false, calls: [] },
     failed: false,
     recording: false,
     dismissed: [],
-    trackedCall: null,
     recordedCallKey: null,
-    callEndedPrompt: null,
     alertedNextCallKeys: [],
   });
 });
@@ -92,29 +91,29 @@ it('counts down the automatic stop and lets the user keep recording', async () =
   expect(await screen.findByText('Gravando 10:00')).toBeVisible();
 });
 
-it('leaves the ended prompt to the backend countdown only when auto-stop owns the call', () => {
-  const detection = { enabled: true, supported: true, unavailable: false, calls: [call] };
-  useAutoRecord.setState({ status: status(), stopAt: null });
-  acceptDetectionStatus(detection, true);
-  acceptDetectionStatus({ ...detection, calls: [] }, true);
-  expect(useMeetingDetection.getState().callEndedPrompt).toBeNull();
-  // Auto-stop off: the usual ended prompt asks the user.
-  useAutoRecord.setState({
-    status: status({ settings: { ...settings, stopWhenCallEnds: false } }),
-  });
-  useMeetingDetection.setState({ trackedCall: null, recordedCallKey: null });
-  acceptDetectionStatus(detection, true);
-  acceptDetectionStatus({ ...detection, calls: [] }, true);
-  expect(useMeetingDetection.getState().callEndedPrompt).toEqual(call);
+it('renders only the backend prompt, independently of detection polls', () => {
+  useAutoRecord.setState({ status: status({ prompt: { meetingId: 'm1', call, reason: 'call' } }) });
+  acceptDetectionStatus({ enabled: true, supported: true, unavailable: false, calls: [] }, true);
+  render(<RecorderStrip />);
+  expect(screen.getByRole('alert')).toHaveTextContent('A chamada no Microsoft Teams terminou');
 });
 
 it('turning auto-record on also turns detection on, and detection off turns it off', async () => {
   useMeetingDetection.setState({ enabled: false });
   useAutoRecord.setState({ status: status({ settings: { ...settings, enabled: false } }) });
-  vi.mocked(invoke).mockImplementation(async (_cmd, args) => ({
-    ...status(),
-    settings: (args as { settings: AutoRecordStatus['settings'] }).settings,
-  }));
+  vi.mocked(invoke).mockImplementation(async (cmd, args) => {
+    if (cmd === 'set_call_detection_enabled')
+      return { enabled: false, supported: true, unavailable: false, calls: [] };
+    if (cmd === 'auto_record_status')
+      return status({ settings: { ...settings, enabled: false, detectionEnabled: false } });
+    return {
+      ...status(),
+      settings: {
+        ...(args as { settings: AutoRecordStatus['settings'] }).settings,
+        detectionEnabled: true,
+      },
+    };
+  });
   render(<AutoRecordSettings />);
   expect(
     screen.getByText('Ligar a gravação automática também liga o aviso de chamadas.')
@@ -130,11 +129,9 @@ it('turning auto-record on also turns detection on, and detection off turns it o
     await screen.findByRole('checkbox', { name: 'Parar quando a chamada terminar' })
   ).toBeChecked();
   const { setDetectionEnabled } = await import('../detection/meetingDetection');
-  setDetectionEnabled(false);
+  await setDetectionEnabled(false);
   await waitFor(() =>
-    expect(invoke).toHaveBeenLastCalledWith('set_auto_record', {
-      settings: { ...settings, enabled: false },
-    })
+    expect(invoke).toHaveBeenCalledWith('set_call_detection_enabled', { enabled: false })
   );
 });
 
@@ -179,16 +176,12 @@ it('after stopping with the call the strip says so, links the recording and can 
   expect(screen.queryByText('Gravação encerrada')).toBeNull();
 });
 
-it('a silent call still asks even when the backend follows it', () => {
-  useAutoRecord.setState({ status: status() });
-  useMeetingDetection.setState({
-    trackedCall: call,
-    recordedCallKey: callKey(call),
-    lastOutputAt: 0,
+it('renders backend silence prompts while automatic stopping follows the call', () => {
+  useAutoRecord.setState({
+    status: status({ prompt: { meetingId: 'm1', call, reason: 'silence' } }),
   });
-  const active = { paused: false, output: { peak: 0 } };
-  observeCallAudio(active, SILENCE_MS + 1);
-  expect(useMeetingDetection.getState().endedBy).toBe('silence');
+  render(<RecorderStrip />);
+  expect(screen.getByRole('alert')).toHaveTextContent('há 2 minutos');
 });
 
 it('the stop-with-the-call switch shows with automatic recording off', () => {

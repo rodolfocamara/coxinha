@@ -6,12 +6,7 @@ import { Button } from '../../components/ui';
 import { WindowChrome } from '../../components/AppShell/WindowChrome';
 import type { ActiveCall } from '../../lib/bindings';
 import { sessionListCache } from '../sessions/sessions';
-import {
-  acknowledgeCallEnded,
-  callKey,
-  trackRecordedCall,
-  useMeetingDetection,
-} from '../detection/meetingDetection';
+import { callKey, trackRecordedCall, useMeetingDetection } from '../detection/meetingDetection';
 import {
   stopDetectedCallRecording,
   switchToDetectedCall,
@@ -21,7 +16,7 @@ import { dismissCaptureError, pauseCapture, stopCapture } from './captureActions
 import { useCaptureStore } from './captureStore';
 import '../../components/Shell/shell.css';
 import { SearchBar } from '../../components/AppShell/SearchBar';
-import { useAutoStop, useEndedWithCall } from './autoRecord';
+import { acknowledgeCallEnded, useAutoRecord, useAutoStop, useEndedWithCall } from './autoRecord';
 import { BackgroundLine, EndedWithCall, RecordButton, useBackgroundWork } from './BackgroundWork';
 import {
   AutoStopNotice,
@@ -67,6 +62,7 @@ export function RecorderStrip() {
   const { title, sessionId } = useLiveTitle();
   const autoStop = useAutoStop();
   const ended = useEndedWithCall();
+  const callPrompt = useAutoRecord((s) => s.status?.prompt);
   const sessions = sessionListCache((s) => s.data);
   const work = useBackgroundWork();
   const background = work && <BackgroundLine text={work} />;
@@ -145,7 +141,11 @@ export function RecorderStrip() {
             size="xs"
             variant="ghost"
             disabled={direct.busy}
-            onClick={() => trackRecordedCall(nextCall)}
+            onClick={() =>
+              void trackRecordedCall(nextCall).catch(() =>
+                useMeetingDetection.setState({ failed: true })
+              )
+            }
           >
             {t('recorder.sameMeeting')}
           </Button>
@@ -164,7 +164,7 @@ export function RecorderStrip() {
         />
       ),
     };
-  } else if (active && detecting && detection.callEndedPrompt) {
+  } else if (active && detecting && callPrompt?.meetingId === active.meetingId) {
     view = {
       key: 'ended',
       tone: 'attention',
@@ -172,8 +172,8 @@ export function RecorderStrip() {
         <>
           <Phone size={14} aria-hidden="true" />
           <b role="alert">
-            {t(detection.endedBy === 'silence' ? 'recorder.callSilent' : 'recorder.callEnded', {
-              app: detection.callEndedPrompt.app_name,
+            {t(callPrompt.reason === 'silence' ? 'recorder.callSilent' : 'recorder.callEnded', {
+              app: callPrompt.call.app_name,
             })}
           </b>
           <span className="cx-strip-muted tabular-nums">
@@ -192,7 +192,7 @@ export function RecorderStrip() {
           >
             {t('recorder.stop')}
           </Button>
-          <Button size="xs" variant="ghost" onClick={() => acknowledgeCallEnded()}>
+          <Button size="xs" variant="ghost" onClick={() => void acknowledgeCallEnded()}>
             {t('recorder.keepRecording')}
           </Button>
         </>

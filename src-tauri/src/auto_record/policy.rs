@@ -14,6 +14,7 @@ pub const QUIET_MINUTE: Duration = Duration::from_secs(60);
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
     pub enabled: bool,
+    pub detection_enabled: bool,
     pub stop_when_call_ends: bool,
     pub mic_source: Option<String>,
     pub output_source: Option<String>,
@@ -22,6 +23,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             enabled: false,
+            detection_enabled: true,
             stop_when_call_ends: true,
             mic_source: None,
             output_source: None,
@@ -35,6 +37,8 @@ pub struct Capture {
     pub active: Option<String>,
     /// Time since the microphone last carried speech, if it ever did.
     pub speech_ago: Option<Duration>,
+    pub paused: bool,
+    pub output_sound_ago: Option<Duration>,
 }
 
 /// One call episode: same process and the instant the detector confirmed it.
@@ -76,7 +80,7 @@ impl Follow {
     pub fn follows(&self, call: &ActiveCall) -> bool {
         self.calls.iter().any(|c| same_process(c, call))
     }
-    fn adopt(&mut self, calls: &[ActiveCall]) {
+    pub fn adopt(&mut self, calls: &[ActiveCall]) {
         for call in calls {
             if !self.follows(call) {
                 self.calls.push(call.clone());
@@ -110,6 +114,7 @@ pub enum Command {
 pub struct Policy {
     pub follow: Option<Follow>,
     pub stop_at: Option<Instant>,
+    pub prompts: super::prompts::Prompts,
     starting: Option<CallKey>,
     /// Asked to stop: this meeting is never followed again.
     stopping: Option<String>,
@@ -119,6 +124,7 @@ pub struct Policy {
 impl Policy {
     /// A failed poll is unreliable evidence: never count it toward an ending.
     pub fn unreliable(&mut self) {
+        self.prompts = Default::default();
         self.stop_at = None;
         if let Some(f) = &mut self.follow {
             f.gone = None;
@@ -126,6 +132,19 @@ impl Policy {
     }
 
     pub fn observe(
+        &mut self,
+        now: Instant,
+        settings: &Settings,
+        calls: &[ActiveCall],
+        capture: &Capture,
+    ) -> Option<Command> {
+        let command = self.decide(now, settings, calls, capture);
+        self.prompts
+            .observe(now, self.follow.as_ref(), settings, calls, capture);
+        command
+    }
+
+    fn decide(
         &mut self,
         now: Instant,
         settings: &Settings,
@@ -208,15 +227,6 @@ impl Policy {
         Some(Command::Stop { meeting, app })
     }
 
-    /// Whether the end of these calls will stop the live capture by itself.
-    pub fn stops_on_end(&self, settings: &Settings, ended: &[ActiveCall]) -> bool {
-        settings.stop_when_call_ends
-            && self
-                .follow
-                .as_ref()
-                .is_some_and(|f| !f.keep && ended.iter().any(|c| f.follows(c)))
-    }
-
     fn begin(&mut self, call: &ActiveCall) {
         let key = call_key(call);
         self.handled.insert(key.clone());
@@ -241,6 +251,7 @@ impl Policy {
             f.keep = true;
         }
         self.stop_at = None;
+        self.prompts.acknowledge(Instant::now());
     }
 }
 

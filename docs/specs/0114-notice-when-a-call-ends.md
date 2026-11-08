@@ -24,8 +24,8 @@ nothing, so the evening could not be reconstructed.
 ### P1 Silence is a second sign
 
 - While a recording started from a detected call is live and not paused,
-  the strip watches the output track's level (already polled for the
-  meters). Two minutes with nothing above the noise floor on the other side
+  the backend follows the output track's last sound timestamp (maintained
+  by the capture worker). The strip renders its prompt. Two minutes with nothing above the noise floor on the other side
   shows the same prompt as a closed call: "Ninguém fala na chamada do Google
   Chrome há 2 minutos. Ela terminou?" with "Parar e salvar" and "Continuar
   gravando".

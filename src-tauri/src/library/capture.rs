@@ -18,7 +18,9 @@ impl Active {
         let now = Instant::now();
         let mut mic = self.meters.json(0, now);
         mic["speechAgoMs"] = json!(self.meters.speech.map(|t| millis(now, t)));
-        json!({"meetingId":self.id,"paused":self.paused,"elapsedMs":self.capture.elapsed_ns()/1_000_000,"mic":mic,"output":self.meters.json(1, now),"storage":recording_storage::snapshot(root, &self.id, None)})
+        let mut output = self.meters.json(1, now);
+        output["soundAgoMs"] = json!(self.meters.output_sound.map(|t| millis(now, t)));
+        json!({"meetingId":self.id,"paused":self.paused,"elapsedMs":self.capture.elapsed_ns()/1_000_000,"mic":mic,"output":output,"storage":recording_storage::snapshot(root, &self.id, None)})
     }
 }
 
@@ -29,12 +31,16 @@ struct Meters {
     peaks: [f32; 2],
     last: [Option<Instant>; 2],
     speech: Option<Instant>,
+    output_sound: Option<Instant>,
 }
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 impl Meters {
     fn record(&mut self, track: usize, peak: f32, now: Instant) {
         self.peaks[track] = peak;
         self.last[track] = Some(now);
+        if track == 1 && peak >= 0.01 {
+            self.output_sound = Some(now);
+        }
         if track == 0 && peak > SPEECH_PEAK {
             self.speech = Some(now);
         }
@@ -236,6 +242,21 @@ impl Worker {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn output_sound_survives_meter_expiry_without_changing_mic_speech() {
+        let t = Instant::now();
+        let mut meters = Meters::default();
+        meters.record(1, 0.009, t);
+        assert!(meters.output_sound.is_none());
+        meters.record(1, 0.01, t);
+        meters.record(1, 0.0, t + std::time::Duration::from_secs(1));
+        assert_eq!(meters.output_sound, Some(t));
+        assert!(meters.speech.is_none());
+        assert_eq!(
+            meters.json(1, t + std::time::Duration::from_secs(3))["peak"],
+            0.0
+        );
+    }
     #[test]
     fn only_a_microphone_peak_above_the_floor_counts_as_speech() {
         let t = Instant::now();

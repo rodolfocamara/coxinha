@@ -36,7 +36,6 @@ pub struct AppState {
     pub transcriber: Arc<dyn Transcriber>,
     pub diarizer: Arc<dyn Diarizer>,
     pub summarizer: Arc<Summarizer>,
-    pub active_calls: Vec<ActiveCall>,
 }
 
 impl AppState {
@@ -110,7 +109,6 @@ impl AppState {
             transcriber,
             diarizer,
             summarizer,
-            active_calls: Vec::new(),
         })
     }
 

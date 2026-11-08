@@ -173,9 +173,7 @@ pub fn run() {
                 None => app.path().app_data_dir()?.join("auto-record.json"),
             });
             let detector = call_detector::Detector::default();
-            if auto_record.enabled() {
-                detector.enable_for_auto_record();
-            }
+            detector.set_enabled(auto_record.detection_enabled());
             app.manage(auto_record);
             app.manage(detector);
             let handle = app.handle().clone();
@@ -319,12 +317,13 @@ pub fn build_specta() -> tauri_specta::Builder<tauri::Wry> {
             commands::stop_recording,
             commands::transcribe_meeting,
             commands::summarize_meeting,
-            commands::get_active_calls,
             call_detector::set_call_detection_enabled,
             call_detector::call_detection_status,
             auto_record::auto_record_status,
             auto_record::set_auto_record,
             auto_record::auto_record_keep,
+            auto_record::auto_record_acknowledge,
+            auto_record::auto_record_follow,
             library::live_settings,
             library::set_live_settings,
             library::library_calendar_matches,
@@ -389,6 +388,12 @@ fn export_bindings_if_changed(builder: &tauri_specta::Builder<tauri::Wry>) {
         }
     };
 
+    let new_content = new_content
+        .lines()
+        .map(str::trim_end)
+        .collect::<Vec<_>>()
+        .join("\n")
+        + "\n";
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/lib/bindings.ts");
     if let Ok(existing) = fs::read_to_string(&path) {
         if existing == new_content {
@@ -605,15 +610,6 @@ mod commands {
             .summarize_meeting(id)
             .await
             .map_err(|e| e.to_string())
-    }
-
-    #[tauri::command]
-    #[specta::specta]
-    pub async fn get_active_calls(
-        state: tauri::State<'_, Arc<Mutex<AppState>>>,
-    ) -> Result<Vec<ActiveCall>, String> {
-        let state = state.lock().await;
-        Ok(state.active_calls.clone())
     }
 
     #[tauri::command]

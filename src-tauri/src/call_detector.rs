@@ -4,7 +4,7 @@ use shared::ActiveCall;
 use specta::Type;
 use std::sync::{
     atomic::{AtomicU64, Ordering},
-    Arc, Mutex,
+    Mutex,
 };
 use std::time::Duration;
 use tauri::{AppHandle, Manager, State};
@@ -57,14 +57,10 @@ impl Detector {
     pub fn stop(&self) {
         self.stop.notify_one();
     }
-    /// Auto-record needs detection (ADR 0023); the frontend toggle follows.
-    pub fn enable_for_auto_record(&self) {
-        self.set_enabled(true);
-    }
     pub fn active_calls(&self) -> Vec<ActiveCall> {
         self.status().calls.clone()
     }
-    fn set_enabled(&self, enabled: bool) -> DetectionStatus {
+    pub(crate) fn set_enabled(&self, enabled: bool) -> DetectionStatus {
         let mut status = self.status();
         if status.enabled != enabled {
             self.generation.fetch_add(1, Ordering::SeqCst);
@@ -78,13 +74,27 @@ impl Detector {
 
 #[tauri::command]
 #[specta::specta]
-pub fn set_call_detection_enabled(state: State<'_, Detector>, enabled: bool) -> DetectionStatus {
-    state.set_enabled(enabled)
+pub fn set_call_detection_enabled(
+    app: AppHandle,
+    state: State<'_, Detector>,
+    enabled: bool,
+) -> Result<DetectionStatus, String> {
+    let settings = app.state::<crate::auto_record::AutoRecord>();
+    settings.set_detection(enabled, &state)?;
+    crate::auto_record::unreliable(&app);
+    crate::auto_record::changed(&app);
+    Ok(state.status().clone())
 }
 #[tauri::command]
 #[specta::specta]
-pub fn call_detection_status(state: State<'_, Detector>) -> DetectionStatus {
-    state.status().clone()
+pub fn call_detection_status(
+    app: AppHandle,
+    state: State<'_, Detector>,
+    legacy_enabled: Option<bool>,
+) -> Result<DetectionStatus, String> {
+    app.state::<crate::auto_record::AutoRecord>()
+        .initialize_detection(legacy_enabled, &state)?;
+    Ok(state.status().clone())
 }
 
 pub async fn run_loop(app: AppHandle) -> anyhow::Result<()> {
@@ -130,9 +140,6 @@ pub async fn run_loop(app: AppHandle) -> anyhow::Result<()> {
             }
         };
         // Spec 0114: the app label and process only, never titles or stream contents.
-        for ended in previous.iter().filter(|p| !active.contains(p)) {
-            tracing::info!(app = %ended.app_name, pid = ended.pid, "call ended");
-        }
         for started in active.iter().filter(|c| !previous.contains(c)) {
             tracing::info!(app = %started.app_name, pid = started.pid, browser = started.is_browser, "call detected");
         }
@@ -141,17 +148,11 @@ pub async fn run_loop(app: AppHandle) -> anyhow::Result<()> {
             .filter(|p| !active.contains(p))
             .cloned()
             .collect();
+        for ended in &ended {
+            tracing::info!(app = %ended.app_name, pid = ended.pid, "call ended");
+        }
         previous = active.clone();
-        if !ended.is_empty() && active.is_empty() {
-            call_ended(&app, &ended).await;
-        }
         crate::auto_record::observe(&app, &active).await;
-        if let Some(state) = app.try_state::<Arc<tokio::sync::Mutex<crate::config::AppState>>>() {
-            let mut state = state.lock().await;
-            if state.active_calls != active {
-                state.active_calls = active;
-            }
-        }
         for call in newly_detected {
             if control.generation.load(Ordering::SeqCst) != observed {
                 break;
@@ -174,40 +175,6 @@ pub async fn run_loop(app: AppHandle) -> anyhow::Result<()> {
             }
         }
     }
-}
-
-/// Spec 0115 P1: while a capture runs, the last call closing asks the owner
-/// natively. The strip prompt alone goes unseen with the window hidden or
-/// behind the call, where the compositor refuses focus. Spec 0118: no ask
-/// when the capture will stop with its call by itself.
-fn asks_to_stop(
-    ended: &[ActiveCall],
-    active: &[ActiveCall],
-    recording: bool,
-    auto_stops: bool,
-) -> bool {
-    recording && !auto_stops && !ended.is_empty() && active.is_empty()
-}
-
-async fn call_ended(app: &AppHandle, ended: &[ActiveCall]) {
-    let recording = app
-        .state::<crate::library::Library>()
-        .status_value()
-        .await
-        .is_ok_and(|s| !s["active"]["meetingId"].is_null());
-    let auto_stops = crate::auto_record::stops_on_end(app, ended);
-    if !asks_to_stop(ended, &[], recording, auto_stops) {
-        return;
-    }
-    // Only the fixed app label is used, never window titles, URLs or stream contents.
-    let title = rust_i18n::t!("callDetection.endedTitle").to_string();
-    let body = rust_i18n::t!("callDetection.endedBody", app = ended[0].app_name).to_string();
-    tracing::info!(app = %ended[0].app_name, "asking whether the recording should stop");
-    if let Err(e) = notify_ended(app, title, body).await {
-        tracing::warn!(error = %e, "call ended notification unavailable");
-    }
-    crate::window::show_main(app);
-    crate::window::request_attention(app);
 }
 
 /// Critical urgency: Plasma and GNOME still show it under Do Not Disturb,
@@ -268,22 +235,6 @@ mod tests {
             ),
             "Possível chamada no Microsoft Teams. Abra o Coxinha para preparar a gravação."
         );
-    }
-    #[test]
-    fn only_the_last_call_closing_during_a_capture_asks_to_stop() {
-        let call = |pid| ActiveCall {
-            app_name: "Google Chrome".into(),
-            process_name: "chrome".into(),
-            pid,
-            is_browser: true,
-            detected_at: chrono::Utc::now(),
-        };
-        let ended = [call(1)];
-        assert!(asks_to_stop(&ended, &[], true, false));
-        assert!(!asks_to_stop(&ended, &[], false, false));
-        assert!(!asks_to_stop(&ended, &[], true, true));
-        assert!(!asks_to_stop(&ended, &[call(2)], true, false));
-        assert!(!asks_to_stop(&[], &[], true, false));
     }
     #[test]
     fn disabling_clears_calls_and_invalidates_an_inflight_poll() {
