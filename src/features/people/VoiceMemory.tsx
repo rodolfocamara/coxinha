@@ -1,3 +1,4 @@
+import { useContextActions } from '../../components/ui/ContextMenu';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/ui';
@@ -39,6 +40,19 @@ export function VoiceMemory({
       live = false;
     };
   }, [personId, version]);
+  const context = useContextActions(() =>
+    !memory
+      ? []
+      : [
+          {
+            id: `${personId}:memory`,
+            label: k(memory.off ? 'rememberAgain' : 'forget'),
+            disabled,
+            run: () =>
+              memory.off ? run(() => library.rememberVoice(personId)) : setForgetting(true),
+          },
+        ]
+  );
   if (!memory) return null;
   const run = (action: () => Promise<unknown>) =>
     void act(action).then(
@@ -49,7 +63,7 @@ export function VoiceMemory({
       () => undefined
     );
   return (
-    <div className="space-y-2">
+    <div {...context} className="space-y-2">
       {memory.off ? (
         <>
           <p role="status" className="text-muted-foreground">

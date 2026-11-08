@@ -1,3 +1,4 @@
+import { useContextActions, copyContextText } from '../../components/ui/ContextMenu';
 import { useNavigate } from '@tanstack/react-router';
 import { AlertTriangle, ChevronRight, Eye, Pause, Phone, Play, Square, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -313,10 +314,39 @@ export function RecorderStrip() {
     };
   }
 
+  const context = useContextActions(() =>
+    active
+      ? [
+          {
+            id: `${active.meetingId}:open`,
+            label: t('contextMenu.open'),
+            run: openMeeting ?? (() => navigate({ to: '/meetings' })),
+          },
+          {
+            id: `${active.meetingId}:title`,
+            label: t('contextMenu.copyTitle'),
+            run: () => copyContextText(title),
+          },
+          {
+            id: `${active.meetingId}:pause`,
+            label: t(active.paused ? 'contextMenu.resume' : 'contextMenu.pause'),
+            disabled: !!busy,
+            run: () => pauseCapture(!active.paused),
+          },
+          {
+            id: `${active.meetingId}:stop`,
+            label: t('contextMenu.stop'),
+            disabled: !!busy,
+            run: stopCapture,
+          },
+        ]
+      : []
+  );
   const changed = useChanged(view.key);
   const failureText = failure && failure !== 'status' ? t(`recorder.failure.${failure}`) : null;
   return (
     <header
+      {...context}
       className="cx-strip"
       data-tone={view.tone}
       data-changed={changed}

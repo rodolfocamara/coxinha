@@ -1,3 +1,4 @@
+import { useContextActions } from '../../components/ui/ContextMenu';
 import { type ComponentProps, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MoreHorizontal } from 'lucide-react';
@@ -52,6 +53,27 @@ export function NoteEditorFrame({
 }) {
   const { t } = useTranslation();
   const embedded = variant !== 'standalone';
+  const context = useContextActions(() => [
+    { id: `${noteId}:copy`, label: t('contextMenu.copyMarkdown'), run: menu.onCopyContents },
+    { id: `${noteId}:link`, label: t('contextMenu.copyLink'), run: menu.onCopyLink },
+    { id: `${noteId}:undo`, label: t('noteMenu.undo'), run: menu.onUndo },
+    { id: `${noteId}:layout`, label: t('contextMenu.properties'), run: () => setMenuOpen(true) },
+    ...(variant === 'embedded'
+      ? []
+      : [
+          {
+            id: `${noteId}:duplicate`,
+            label: t('contextMenu.duplicateNote'),
+            run: menu.onDuplicate,
+          },
+          {
+            id: `${noteId}:trash`,
+            label: t('contextMenu.trashNote'),
+            danger: true,
+            run: menu.onMoveToTrash,
+          },
+        ]),
+  ]);
   return (
     <div
       className={clsx(
@@ -62,6 +84,7 @@ export function NoteEditorFrame({
       )}
     >
       <section
+        {...context}
         className={clsx(
           'relative min-w-0 bn-container cursor-text',
           !embedded && 'flex-1 overflow-auto'

@@ -97,7 +97,11 @@ export function PersonDetail({
 
   return (
     <div className="@container flex min-w-0 flex-1 flex-col">
-      <header className="flex items-center gap-2.5 px-6 pt-[1.125rem]">
+      <header
+        data-context-person={person.personId}
+        data-context-name={person.name}
+        className="flex items-center gap-2.5 px-6 pt-[1.125rem]"
+      >
         <PersonAvatar personId={person.personId} name={person.name} size={40} />
         <div className="min-w-0">
           <h2

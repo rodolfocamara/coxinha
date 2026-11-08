@@ -1,3 +1,8 @@
+import {
+  copyContextText,
+  useContextActions,
+  type ContextAction,
+} from '../../components/ui/ContextMenu';
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { open as openDialog } from '@tauri-apps/plugin-dialog';
@@ -84,8 +89,86 @@ export function ItemFiles({ item, heading }: { item: ItemRef; heading?: boolean 
       maximumFractionDigits: 1,
     }).format(bytes >= 1_048_576 ? bytes / 1_048_576 : Math.max(0.1, bytes / 1024));
 
+  const context = useContextActions(({ target }) => {
+    const name = target.closest<HTMLElement>('[data-context-file]')?.dataset.contextFile;
+    const reference = target.closest<HTMLElement>('[data-context-reference]')?.dataset
+      .contextReference;
+    const c = (key: string) => t(`contextMenu.${key}`);
+    if (name && files.some((file) => file.name === name))
+      return [
+        {
+          id: `${item.kind}:${item.id}:file:${name}:open`,
+          label: c('open'),
+          disabled: busy,
+          run: () => open({ kind: 'file', name }),
+        },
+        {
+          id: `${item.kind}:${item.id}:file:${name}:copy`,
+          label: c('copyName'),
+          run: () => copyContextText(name),
+        },
+        {
+          id: `${item.kind}:${item.id}:file:${name}:folder`,
+          label: c('reveal'),
+          disabled: busy,
+          run: () => run(() => items.reveal(item)),
+        },
+        {
+          id: `${item.kind}:${item.id}:file:${name}:remove`,
+          label: c('removeFile'),
+          danger: true,
+          disabled: busy,
+          run: () => setConfirming(name),
+        },
+      ];
+    const found = references.find((entry) => entry.target === reference);
+    if (found)
+      return [
+        {
+          id: `${item.kind}:${item.id}:reference:${found.target}:open`,
+          label: c('open'),
+          disabled: busy || found.missing,
+          run: () => open({ kind: 'reference', target: found.target }),
+        },
+        {
+          id: `${item.kind}:${item.id}:reference:${found.target}:copy`,
+          label: c('copyPath'),
+          run: () => copyContextText(found.target),
+        },
+        {
+          id: `${item.kind}:${item.id}:reference:${found.target}:remove`,
+          label: c('removeReference'),
+          danger: true,
+          disabled: busy,
+          run: () => run(() => items.removeReference(item, found.target)),
+        },
+      ];
+    const result: ContextAction[] = [
+      {
+        id: `${item.kind}:${item.id}:files:include`,
+        label: c('includeFiles'),
+        disabled: busy,
+        run: pickFiles,
+      },
+      {
+        id: `${item.kind}:${item.id}:files:reference`,
+        label: c('addReference'),
+        disabled: busy,
+        run: () => setReferencing(true),
+      },
+    ];
+    if (data?.folder)
+      result.push({
+        id: `${item.kind}:${item.id}:files:folder`,
+        label: c('reveal'),
+        disabled: busy,
+        run: () => run(() => items.reveal(item)),
+      });
+    return result;
+  });
+
   return (
-    <section className="grid gap-3" aria-label={k('title')}>
+    <section {...context} className="grid gap-3" aria-label={k('title')}>
       <div className="flex flex-wrap items-center gap-1">
         {heading && <h3 className="mr-auto text-sm font-medium">{k('title')}</h3>}
         <Button
@@ -205,7 +288,10 @@ function FileRow(p: {
   const k = (key: string, options?: Record<string, unknown>) => t(`items.files.${key}`, options);
   const Icon = p.file.kind === 'html' || p.file.kind === 'htm' ? FileCode2 : FileIcon;
   return (
-    <li className="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-secondary">
+    <li
+      data-context-file={p.file.name}
+      className="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-secondary"
+    >
       <Icon size={15} aria-hidden="true" className="shrink-0 text-muted-foreground" />
       <button
         type="button"
@@ -219,7 +305,7 @@ function FileRow(p: {
       {p.confirming ? (
         <>
           <span className="text-xs text-muted-foreground">{k('confirmRemove')}</span>
-          <Button size="xs" variant="danger" disabled={p.busy} onClick={p.onConfirm}>
+          <Button autoFocus size="xs" variant="danger" disabled={p.busy} onClick={p.onConfirm}>
             {k('remove')}
           </Button>
           <Button size="xs" variant="ghost" onClick={p.onCancel}>
@@ -256,7 +342,10 @@ function ReferenceRow(p: {
   const k = (key: string, options?: Record<string, unknown>) => t(`items.files.${key}`, options);
   const name = p.reference.label ?? p.reference.target;
   return (
-    <li className="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-secondary">
+    <li
+      data-context-reference={p.reference.target}
+      className="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-secondary"
+    >
       <Link2 size={15} aria-hidden="true" className="shrink-0 text-muted-foreground" />
       <button
         type="button"

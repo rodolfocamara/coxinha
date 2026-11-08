@@ -1,3 +1,4 @@
+import { useMeetingContext } from './useMeetingContext';
 import { useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -56,6 +57,7 @@ export function MeetingPeek({
   onMatchResolved = () => undefined,
   onMatchFocus,
 }: Props) {
+  const context = useMeetingContext(row);
   const { t } = useTranslation();
   const k = (key: string) => t(`meetingsHub.home.${key}`);
   const r = (key: string) => t(`meetingDetail.rows.${key}`);
@@ -130,7 +132,7 @@ export function MeetingPeek({
     );
 
   return (
-    <aside className="ch-peek" aria-labelledby="ch-peek-title">
+    <aside {...context} className="ch-peek" aria-labelledby="ch-peek-title">
       <PeekHead
         row={row}
         title={row.title || t('meetingsHub.untitled')}

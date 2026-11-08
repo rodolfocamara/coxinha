@@ -1,3 +1,4 @@
+import { useMeetingContext } from './useMeetingContext';
 import type { CSSProperties, KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { rem } from '../../lib/appearance/units';
@@ -80,6 +81,7 @@ export function CalendarBlock({
   when: string;
   now: Date;
 }) {
+  const context = useMeetingContext(row);
   const { t } = useTranslation();
   const event = row.kind === 'recording' ? null : row.event;
   const colour = useEventColour(event);
@@ -98,6 +100,7 @@ export function CalendarBlock({
   const icons = !!block && height >= ICONS_FROM_PX && signals.length > 0;
   return (
     <button
+      {...context}
       type="button"
       className="mh-week-ev"
       data-category={tinted ? OUTLOOK_PRESETS[colour.preset] : undefined}

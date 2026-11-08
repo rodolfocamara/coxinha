@@ -1,3 +1,4 @@
+import { isPrimaryPress } from '../../components/ui/ContextMenu';
 import { useRef, useState, type PointerEvent } from 'react';
 import { useEscapeLayer } from '../../lib/shortcuts';
 import { dayKey } from '../sessions/sessionDates';
@@ -37,7 +38,7 @@ export function useGridCreate(onCreate?: (start: Date, end: Date) => void) {
     const mine = () => (live.current?.key === key ? live.current : null);
     return {
       onPointerDown: (event: PointerEvent<HTMLElement>) => {
-        if (event.button !== 0 || (event.target as Element).closest('button')) return;
+        if (!isPrimaryPress(event) || (event.target as Element).closest('button')) return;
         try {
           // Keeps the drag when the pointer leaves the column; a pointer the
           // browser no longer tracks throws, and the drag still works without it.

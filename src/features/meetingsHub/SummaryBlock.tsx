@@ -1,3 +1,4 @@
+import { copyContextText, useContextActions } from '../../components/ui/ContextMenu';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshCw, Sparkles } from 'lucide-react';
@@ -49,6 +50,31 @@ export function SummaryBlock({ meetingId }: { meetingId: string }) {
     return () => clearInterval(timer);
   }, [waiting, load]);
 
+  const context = useContextActions(() =>
+    state.kind === 'loading'
+      ? []
+      : [
+          ...(state.summary
+            ? [
+                {
+                  id: `${meetingId}:summary:copy`,
+                  label: t('contextMenu.copySummary'),
+                  run: () => copyContextText(state.summary!.markdown),
+                },
+              ]
+            : []),
+          ...(state.kind !== 'ready' || state.configured
+            ? [
+                {
+                  id: `${meetingId}:summary:generate`,
+                  label: t(state.summary ? 'contextMenu.regenerate' : 'contextMenu.generate'),
+                  disabled: state.kind === 'generating',
+                  run: () => generate(),
+                },
+              ]
+            : []),
+        ]
+  );
   if (state.kind === 'loading') return null;
   const summary = state.summary;
   const generate = () => {
@@ -69,7 +95,7 @@ export function SummaryBlock({ meetingId }: { meetingId: string }) {
   const canGenerate = state.kind !== 'ready' || state.configured;
 
   return (
-    <section className="mh-summary" aria-labelledby={`summary-${meetingId}`}>
+    <section {...context} className="mh-summary" aria-labelledby={`summary-${meetingId}`}>
       <header className="mh-summary-head">
         <h3 id={`summary-${meetingId}`}>
           <Sparkles size={14} aria-hidden="true" />

@@ -1,3 +1,5 @@
+import { useContextActions } from '../../components/ui/ContextMenu';
+import { useMeetingContext } from './useMeetingContext';
 import { useTranslation } from 'react-i18next';
 import { dayKey, monthWeeks } from '../sessions/sessionDates';
 import { rowsByDay, type MeetingRow } from './meetingRows';
@@ -17,21 +19,37 @@ export function MonthGrid({
   rows,
   now,
   isLive,
+  onCreate,
   ...actions
 }: GridActions & {
   month: Date;
   rows: MeetingRow[];
   now: Date;
   isLive: (row: MeetingRow) => boolean;
+  onCreate?: (start: Date, end: Date) => void;
 }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const weeks = monthWeeks(month);
   const days = rowsByDay(rows);
   const today = dayKey(now);
   const label = month.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+  const context = useContextActions(({ target }) => {
+    const key = target.closest<HTMLElement>('[data-context-day]')?.dataset.contextDay;
+    const date = weeks.flat().find((day) => dayKey(day) === key);
+    if (!date || !onCreate) return [];
+    const start = new Date(date);
+    start.setHours(9, 0, 0, 0);
+    return [
+      {
+        id: `${key}:create`,
+        label: t('meetingsHub.home.newMeeting'),
+        run: () => onCreate(start, new Date(start.getTime() + 30 * 60_000)),
+      },
+    ];
+  });
   return (
-    <div className="mh-month-body">
+    <div {...context} className="mh-month-body">
       <table className="mh-month-grid cx-glass">
         <caption className="sr-only">{label}</caption>
         <thead>
@@ -58,6 +76,8 @@ export function MonthGrid({
                 return (
                   <td
                     key={key}
+                    data-context-day={key}
+                    tabIndex={0}
                     data-outside={outside || undefined}
                     aria-current={key === today ? 'date' : undefined}
                   >
@@ -84,6 +104,7 @@ function MonthItem({
   row: MeetingRow;
   live: boolean;
 }) {
+  const context = useMeetingContext(row);
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const colour = useEventColour(row.kind === 'recording' ? null : row.event);
@@ -91,6 +112,7 @@ function MonthItem({
   const look = eventLook(row.kind === 'recording' ? null : row.event);
   return (
     <button
+      {...context}
       type="button"
       className="mh-month-ev"
       data-key={row.key}

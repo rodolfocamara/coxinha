@@ -217,3 +217,4 @@ Pending decisions that block or shape the implementation.
 - [0130 — Respond to invites](0130-respond-to-invites.md) — in-progress
 - [0131 — Close hides to the tray](0131-close-hides-to-tray.md) — in-progress
 - [0132 — Fixes from the first Windows validation](0132-windows-validation-fixes.md) — in-progress
+- [0133 — Context menus](0133-context-menus.md) — implemented, native acceptance pending

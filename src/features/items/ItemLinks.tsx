@@ -1,3 +1,4 @@
+import { copyContextText, useContextActions } from '../../components/ui/ContextMenu';
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from '@tanstack/react-router';
@@ -102,8 +103,33 @@ export function ItemLinks(props: Side & { headingClassName?: string }) {
     .slice(0, 8);
   const Icon = props.side === 'meeting' ? SquareCheck : CalendarDays;
 
+  const context = useContextActions(({ target }) => {
+    const id = target.closest<HTMLElement>('[data-context-linked]')?.dataset.contextLinked;
+    if (!id || !linked.some((link) => otherOf(link) === id)) return [];
+    const found = pool.find((entry) => entry.id === id);
+    return [
+      {
+        id: `${props.side}:${own}:link:${id}:open`,
+        label: t('contextMenu.open'),
+        disabled: !found,
+        run: () => go(id),
+      },
+      {
+        id: `${props.side}:${own}:link:${id}:copy`,
+        label: t('contextMenu.copyTitle'),
+        disabled: !found,
+        run: () => copyContextText(found!.title),
+      },
+      {
+        id: `${props.side}:${own}:link:${id}:remove`,
+        label: t('contextMenu.removeLink'),
+        danger: true,
+        run: () => change(id, false),
+      },
+    ];
+  });
   return (
-    <div>
+    <div {...context}>
       <h3 className={props.headingClassName ?? 'text-sm font-medium'}>{k('title')}</h3>
       {error && <Alert tone="error">{error}</Alert>}
       {linked.length === 0 ? (
@@ -117,6 +143,7 @@ export function ItemLinks(props: Side & { headingClassName?: string }) {
             return (
               <li
                 key={other}
+                data-context-linked={other}
                 className="inline-flex max-w-full items-center gap-1 rounded-full border border-border py-0.5 pl-2 pr-1 text-xs"
               >
                 <Icon size={12} aria-hidden="true" className="shrink-0 text-muted-foreground" />

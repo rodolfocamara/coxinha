@@ -1,3 +1,4 @@
+import { useContextActions, copyContextText } from '../../components/ui/ContextMenu';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Note } from '../../lib/bindings';
@@ -40,9 +41,22 @@ function ReviewItem({ group }: { group: ReviewGroup }) {
   const title = useRef<HTMLElement>(null);
   const [first, ...rest] = group.sessions;
   const count = group.sessions.length;
+  const context = useContextActions(() => [
+    {
+      id: `${first.id}:review`,
+      label: t('contextMenu.open'),
+      run: () => open(first.id, title.current),
+    },
+    {
+      id: `${first.id}:copy`,
+      label: t('contextMenu.copyTitle'),
+      run: () => copyContextText(first.title),
+    },
+  ]);
   return (
     <li>
       <button
+        {...context}
         type="button"
         className="cx-hoje-row cx-hoje-review-row"
         data-review={group.kind}

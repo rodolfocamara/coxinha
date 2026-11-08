@@ -94,7 +94,7 @@ export function SettingsRow({
 }) {
   const Title = heading ? 'h2' : 'p';
   return (
-    <div className="cx-settings-row">
+    <div data-context-setting={name} className="cx-settings-row">
       <div className="cx-settings-row-grid items-center gap-4 px-4 py-[0.8125rem]">
         <div className="flex min-w-0 items-start gap-3">
           {Icon && (

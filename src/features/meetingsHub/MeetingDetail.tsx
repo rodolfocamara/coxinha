@@ -1,3 +1,4 @@
+import { useMeetingContext } from './useMeetingContext';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Mic } from 'lucide-react';
@@ -72,6 +73,20 @@ export function MeetingDetail({
   );
   const [playback, setPlayback] = useState(false);
   const seekRef = useRef<((track: string, seconds: number) => void) | null>(null);
+  const context = useMeetingContext(
+    target.row ??
+      (session
+        ? {
+            kind: 'session',
+            key: `s:${session.id}`,
+            session,
+            event: null,
+            title: session.title,
+            start: session.starts_at ? new Date(session.starts_at) : null,
+            end: session.ends_at ? new Date(session.ends_at) : null,
+          }
+        : null)
+  );
   const event =
     target.kind === 'event'
       ? target.row.event
@@ -201,7 +216,7 @@ export function MeetingDetail({
   );
 
   return (
-    <article className="mh-detail mh-enter" aria-labelledby="meeting-title">
+    <article {...context} className="mh-detail mh-enter" aria-labelledby="meeting-title">
       <div className="mh-dh">
         <MeetingHeading
           title={title}

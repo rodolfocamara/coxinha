@@ -1,3 +1,4 @@
+import { isPrimaryPress } from '../../components/ui/ContextMenu';
 import { ColoredNoteEditor } from './ColoredNoteEditor';
 import { hasCanvasColors } from '../board/editor/markdown';
 import type { EditorFocusRequest } from './editorFocusRequest';
@@ -89,7 +90,13 @@ export function NoteEditor({
   if (!ready) return <NoteLoadingSkeleton />;
   if (hasCanvasColors(ready.markdown))
     return (
-      <ColoredNoteEditor key={noteId} noteId={noteId} content={ready} focusRequest={focusRequest} />
+      <ColoredNoteEditor
+        embedded={variant === 'embedded'}
+        key={noteId}
+        noteId={noteId}
+        content={ready}
+        focusRequest={focusRequest}
+      />
     );
   const metadata = queryClient.getQueryData<NoteContent>(['note', noteId])?.note ?? content.note;
 
@@ -279,6 +286,7 @@ function EditorInner({
   );
 
   function focusEditorOnDeadSpace(e: React.MouseEvent<HTMLElement>) {
+    if (!isPrimaryPress(e)) return;
     // Clicks inside the editor surface or on interactive chrome
     // (title, tags, header buttons) already do the right thing —
     // only rescue clicks that landed on the dead padded area.

@@ -1,3 +1,4 @@
+import { useContextActions } from '../ui/ContextMenu';
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { CalendarDays, LayoutGrid, Mic, Search, Settings, Sun, Users } from 'lucide-react';
@@ -80,6 +81,18 @@ export function NavRail() {
     void navigate({ to: AREA_PATH[area], viewTransition: prepareRouteTransition(kind) });
   };
 
+  const context = useContextActions(({ target }) => {
+    const button = target.closest<HTMLButtonElement>('button');
+    if (!button) return [];
+    return [
+      {
+        id: 'navigation:open',
+        label: button.getAttribute('aria-label') ?? button.textContent ?? t('contextMenu.open'),
+        disabled: button.disabled,
+        run: () => button.click(),
+      },
+    ];
+  });
   const item = (area: NavArea, icon: ReactNode, label: string) => (
     <button
       type="button"
@@ -96,7 +109,7 @@ export function NavRail() {
   );
 
   return (
-    <nav className="cx-nav" aria-label={t('a11y.mainNavigation')}>
+    <nav {...context} className="cx-nav" aria-label={t('a11y.mainNavigation')}>
       <span ref={indicator} className="cx-nav-indicator" aria-hidden="true" />
       {item('hoje', <Sun size={16} aria-hidden="true" />, t('shell.nav.hoje'))}
       {item('meetings', <CalendarDays size={16} aria-hidden="true" />, t('shell.nav.meetings'))}

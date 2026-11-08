@@ -1,3 +1,4 @@
+import { isPrimaryPress } from '../../components/ui/ContextMenu';
 import { useId, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -92,7 +93,9 @@ export function SettingsFilter({
                 className="cx-settings-result"
                 data-active={index === cursor || undefined}
                 // Keeps focus in the field until the row takes it.
-                onMouseDown={(event) => event.preventDefault()}
+                onMouseDown={(event) => {
+                  if (isPrimaryPress(event)) event.preventDefault();
+                }}
                 onClick={() => pick(entry)}
               >
                 <span className="cx-settings-result-title">{t(entry.title)}</span>

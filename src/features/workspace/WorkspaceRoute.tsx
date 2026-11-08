@@ -5,6 +5,7 @@ import { BoardCanvas } from '../board/BoardCanvas';
 import { NotesDrawer } from './NotesDrawer';
 import { SideEditor } from './SideEditor';
 import { WorkspaceToolbar } from './WorkspaceToolbar';
+import { useWorkspaceContext } from './useWorkspaceContext';
 import { useWorkspace } from './useWorkspace';
 import { useRemoveShortcut } from './useRemoveShortcut';
 import { BoardTools } from './BoardTools';
@@ -30,9 +31,14 @@ export function WorkspaceRoute() {
       ws.close();
     },
     removeNote: ws.forgetNote,
+    detach: (id) => {
+      ws.removeFromBoard(id);
+      if (ws.item?.id === id) ws.close();
+    },
     title: ws.title,
     onError: (error) => ws.setActionError(deletionError(error, t)),
   });
+  const context = useWorkspaceContext(ws, removal.detachItem, removal.trashNote);
   if (ws.session.loadError)
     return (
       <div className="p-8">
@@ -54,7 +60,7 @@ export function WorkspaceRoute() {
     );
   const board = ws.board;
   return (
-    <div className="ws-root" data-expanded={ws.expanded || undefined}>
+    <div {...context} className="ws-root" data-expanded={ws.expanded || undefined}>
       <NotesDrawer ws={ws} />
       <section className="ws-main" aria-label={t('workspace.canvas.label')}>
         <WorkspaceToolbar ws={ws} />
@@ -99,7 +105,7 @@ export function WorkspaceRoute() {
                       variant="primary"
                       size="sm"
                       icon={<Plus size={14} aria-hidden="true" />}
-                      onClick={ws.createActivity}
+                      onClick={() => ws.createActivity()}
                     >
                       {t('workspace.empty.action')}
                     </Button>

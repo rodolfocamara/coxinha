@@ -16,10 +16,12 @@ export function useRemoveShortcut({
   selected,
   remove,
   removeNote,
+  detach,
   title,
   onError,
 }: {
   selected: BoardItem | null;
+  detach?: (id: string) => void;
   /** Takes the item, and every card of its note, off the board and closes the editor. */
   remove: (item: BoardItem) => void;
   /** The same for a note the side editor shows, on the board or not. */
@@ -98,6 +100,8 @@ export function useRemoveShortcut({
   );
 
   return {
+    detachItem: (item: BoardItem) =>
+      take({ title: title(item), noteId: null, remove: () => detach?.(item.id) }),
     removed: removed ? { title: removed.title, trashed: !!removed.noteId } : null,
     undo: () => void undo(),
     trashNote: (noteId: string, noteTitle: string) =>

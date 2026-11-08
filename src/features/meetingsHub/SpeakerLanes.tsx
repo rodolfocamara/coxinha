@@ -1,3 +1,4 @@
+import { useContextActions, copyContextText } from '../../components/ui/ContextMenu';
 import { useTranslation } from 'react-i18next';
 import type { Lane } from './lanes';
 import { mediaClock } from './format';
@@ -16,16 +17,34 @@ export function SpeakerLanes({
   onSeek?: (track: string, seconds: number) => void;
 }) {
   const { t } = useTranslation();
+  const context = useContextActions(({ target }) => {
+    const key = target.closest<HTMLElement>('[data-context-lane]')?.dataset.contextLane;
+    const lane = lanes.find((entry) => entry.key === key);
+    if (!lane) return [];
+    return [
+      {
+        id: `${lane.key}:copy`,
+        label: t('contextMenu.copyName'),
+        run: () => copyContextText(lane.name ?? t('meetingsHub.lanes.unknown', { n: lane.index })),
+      },
+      {
+        id: `${lane.key}:seek`,
+        label: t('contextMenu.seek'),
+        disabled: !onSeek,
+        run: () => onSeek?.(lane.track, lane.segments[0].startMs / 1000),
+      },
+    ];
+  });
   if (!lanes.length || !totalMs) return null;
   return (
-    <div className="mh-lanes" role="group" aria-label={t('meetingsHub.lanes.label')}>
+    <div {...context} className="mh-lanes" role="group" aria-label={t('meetingsHub.lanes.label')}>
       {lanes.map((lane, laneIndex) => {
         const label = lane.name ?? t('meetingsHub.lanes.unknown', { n: lane.index });
         const hue = lane.name ? lane.hue : null;
         const color = hue ? `oklch(var(--p${hue}))` : 'var(--color-warning)';
         const seek = (seconds: number) => onSeek?.(lane.track, seconds);
         return (
-          <div key={lane.key} className="contents">
+          <div key={lane.key} data-context-lane={lane.key} className="contents">
             <span className="mh-lane-who" data-unconfirmed={!lane.name || undefined}>
               <i style={{ background: color }} aria-hidden="true" />
               <span className="truncate">{label}</span>

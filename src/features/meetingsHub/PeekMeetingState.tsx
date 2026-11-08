@@ -1,3 +1,4 @@
+import { useContextActions } from '../../components/ui/ContextMenu';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -19,6 +20,14 @@ export function MarkRow({ sessionId }: { sessionId: string }) {
   const report = useSignalsReport();
   const [failed, setFailed] = useState(false);
   const signals = report.data?.sessions.find((s) => s.sessionId === sessionId);
+  const context = useContextActions(() =>
+    !signals
+      ? []
+      : [
+          { id: `${sessionId}:useful`, label: k('useful'), run: () => choose('useful') },
+          { id: `${sessionId}:not-useful`, label: k('notUseful'), run: () => choose('notUseful') },
+        ]
+  );
   if (!report.data || !signals) return null;
   const choose = (mark: MeetingMark) => {
     setFailed(false);
@@ -29,7 +38,7 @@ export function MarkRow({ sessionId }: { sessionId: string }) {
   };
   return (
     <PropRow icon={Star} label={t('meetingDetail.rows.mark')}>
-      <span className="ch-mark ch-prop-mark" role="group" aria-label={k('markLabel')}>
+      <span {...context} className="ch-mark ch-prop-mark" role="group" aria-label={k('markLabel')}>
         <Button
           variant="ghost"
           size="xs"

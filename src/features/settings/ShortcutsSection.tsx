@@ -1,3 +1,4 @@
+import { useContextActions, copyContextText } from '../../components/ui/ContextMenu';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -83,6 +84,28 @@ function SystemChordRow({
     }
   }
 
+  const context = useContextActions(() => [
+    {
+      id: `${action}:copy`,
+      label: t('contextMenu.copy'),
+      run: () => copyContextText(`${title}: ${formatChord(chord)}`),
+    },
+    {
+      id: `${action}:change`,
+      label: t('shortcuts.settings.change'),
+      disabled: busy || capturing,
+      run: () => {
+        setRefusal(null);
+        setCapturing(true);
+      },
+    },
+    {
+      id: `${action}:reset`,
+      label: t('shortcuts.settings.reset'),
+      disabled: busy || capturing || chord === fallbackDefault,
+      run: () => apply(fallbackDefault),
+    },
+  ]);
   const received = status
     ? status.lastFiredMs
       ? t('shortcuts.settings.received', {
@@ -124,52 +147,54 @@ function SystemChordRow({
     ) : undefined;
 
   return (
-    <SettingsRow
-      name={`shortcut-${action}`}
-      icon={icon}
-      title={title}
-      description={received}
-      below={below}
-      control={
-        capturing ? (
-          <ChordCapture
-            label={t('shortcuts.settings.captureLabel', { action: title })}
-            onChord={(next) => void apply(next)}
-            onCancel={() => {
-              setCapturing(false);
-              requestAnimationFrame(() => changeButton.current?.focus());
-            }}
-          />
-        ) : (
-          <>
-            <kbd className="cx-kbd">{formatChord(chord)}</kbd>
-            <Button
-              ref={changeButton}
-              size="sm"
-              disabled={busy}
-              aria-label={t('shortcuts.settings.changeLabel', { action: title })}
-              onClick={() => {
-                setRefusal(null);
-                setCapturing(true);
+    <div {...context} className="contents">
+      <SettingsRow
+        name={`shortcut-${action}`}
+        icon={icon}
+        title={title}
+        description={received}
+        below={below}
+        control={
+          capturing ? (
+            <ChordCapture
+              label={t('shortcuts.settings.captureLabel', { action: title })}
+              onChord={(next) => void apply(next)}
+              onCancel={() => {
+                setCapturing(false);
+                requestAnimationFrame(() => changeButton.current?.focus());
               }}
-            >
-              {t('shortcuts.settings.change')}
-            </Button>
-            {chord !== fallbackDefault && (
+            />
+          ) : (
+            <>
+              <kbd className="cx-kbd">{formatChord(chord)}</kbd>
               <Button
+                ref={changeButton}
                 size="sm"
-                variant="ghost"
                 disabled={busy}
-                aria-label={t('shortcuts.settings.resetLabel', { action: title })}
-                onClick={() => void apply(fallbackDefault)}
+                aria-label={t('shortcuts.settings.changeLabel', { action: title })}
+                onClick={() => {
+                  setRefusal(null);
+                  setCapturing(true);
+                }}
               >
-                {t('shortcuts.settings.reset')}
+                {t('shortcuts.settings.change')}
               </Button>
-            )}
-          </>
-        )
-      }
-    />
+              {chord !== fallbackDefault && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={busy}
+                  aria-label={t('shortcuts.settings.resetLabel', { action: title })}
+                  onClick={() => void apply(fallbackDefault)}
+                >
+                  {t('shortcuts.settings.reset')}
+                </Button>
+              )}
+            </>
+          )
+        }
+      />
+    </div>
   );
 }
 

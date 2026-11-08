@@ -1,3 +1,4 @@
+import { useContextActions } from '../../components/ui/ContextMenu';
 import { useTranslation } from 'react-i18next';
 import { Maximize, Minus, Plus } from 'lucide-react';
 import { Panel, useReactFlow, useViewport } from '@xyflow/react';
@@ -9,8 +10,20 @@ export function BoardZoom() {
   const { t } = useTranslation();
   const flow = useReactFlow();
   const { zoom } = useViewport();
+  const context = useContextActions(() => [
+    {
+      id: 'view:fit',
+      label: t('contextMenu.fitView'),
+      run: () => flow.fitView({ maxZoom: 1, duration: 200 }),
+    },
+    {
+      id: 'view:reset',
+      label: t('contextMenu.resetZoom'),
+      run: () => flow.zoomTo(1, { duration: 120 }),
+    },
+  ]);
   return (
-    <Panel position="bottom-left" className="ws-island ws-zoom">
+    <Panel {...context} position="bottom-left" className="ws-island ws-zoom">
       <button
         type="button"
         className="ws-tool"

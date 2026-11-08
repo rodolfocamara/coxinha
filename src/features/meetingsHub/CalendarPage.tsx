@@ -33,7 +33,14 @@ export function CalendarGrid({
 }) {
   if (view === 'month')
     return (
-      <MonthGrid month={monthStart(anchor)} rows={rows} now={now} isLive={isLive} {...actions} />
+      <MonthGrid
+        onCreate={onCreate}
+        month={monthStart(anchor)}
+        rows={rows}
+        now={now}
+        isLive={isLive}
+        {...actions}
+      />
     );
   return (
     <TimeGridView

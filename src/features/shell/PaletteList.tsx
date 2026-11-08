@@ -1,3 +1,4 @@
+import { copyContextText, useContextActions } from '../../components/ui/ContextMenu';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays, FileText, LayoutGrid, MessageSquareQuote, Trash2, User } from 'lucide-react';
@@ -145,8 +146,16 @@ function PaletteOption({
             })
           : undefined;
   }
+  const context = useContextActions(() => [
+    { id: `${item.id}:open`, label: t('contextMenu.open'), run: onPick },
+    { id: `${item.id}:copy`, label: t('contextMenu.copyTitle'), run: () => copyContextText(label) },
+    ...(onDelete
+      ? [{ id: `${item.id}:trash`, label: t('contextMenu.trashNote'), danger: true, run: onDelete }]
+      : []),
+  ]);
   return (
     <div
+      {...context}
       id={optionId(index)}
       role="option"
       aria-selected={active}
