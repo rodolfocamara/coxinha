@@ -111,6 +111,11 @@ Automatic (default, today's behaviour), Português (Brasil), English. The window
 at once, `<html lang>` follows, and `config.locale` is written so the tray and
 notifications take it at the next start.
 
+Automatic language normalizes POSIX locale names such as `pt_BR.UTF-8` to
+BCP 47 (`pt-BR`). Empty, invalid, `C` and `POSIX` system locales fall back to `en`,
+so the same language is safe for translations and `Intl` date formatting in every
+screen. Covered by `appearance.test.ts` "automatic language".
+
 ### P7 Applied before first paint
 
 The generator's output is one stylesheet, empty at the defaults, unlayered so it wins

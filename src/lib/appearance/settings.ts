@@ -43,7 +43,15 @@ export const APPEARANCE_CSS_KEY = 'coxinha.appearance.css';
 /** The catalog a language setting selects; Automatic follows the OS, else `en`. */
 export function resolveLanguage(language: Language): string {
   if (language !== 'auto') return language;
-  return typeof navigator !== 'undefined' && navigator.language ? navigator.language : 'en';
+  // Linux WebKit can expose POSIX locales (including "C"), which Intl rejects.
+  const systemLanguage = typeof navigator !== 'undefined' ? navigator.language : '';
+  const locale = systemLanguage.split(/[.@]/)[0].replaceAll('_', '-');
+  if (!locale || /^(c|posix)$/i.test(locale)) return 'en';
+  try {
+    return Intl.getCanonicalLocales(locale)[0] ?? 'en';
+  } catch {
+    return 'en';
+  }
 }
 
 const HEX = /^#[0-9a-f]{6}$/i;
