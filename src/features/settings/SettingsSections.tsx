@@ -21,6 +21,7 @@ export function useDiagnostics() {
 export function DiagnosticsText({ text }: { text: string }) {
   return text ? (
     <pre
+      data-context-copy=""
       className="max-h-80 overflow-auto rounded-lg bg-secondary p-3 text-xs break-all whitespace-pre-wrap"
       role="status"
     >

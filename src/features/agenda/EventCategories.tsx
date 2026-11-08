@@ -1,3 +1,4 @@
+import { useContextActions, copyContextText } from '../../components/ui/ContextMenu';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Plug, Tag } from 'lucide-react';
@@ -30,6 +31,26 @@ export function EventCategories({ event, onReconnect, headingClassName }: Props)
   const [open, setOpen] = useState(false);
   const [error, setError] = useState('');
   const listId = useId();
+  const context = useContextActions(() =>
+    !access
+      ? []
+      : [
+          {
+            id: `${event.id}:categories:copy`,
+            label: t('contextMenu.copy'),
+            run: () => copyContextText(names.join(', ')),
+          },
+          ...(access.read && access.write && master.length
+            ? [
+                {
+                  id: `${event.id}:categories:change`,
+                  label: k('change'),
+                  run: () => setOpen(true),
+                },
+              ]
+            : []),
+        ]
+  );
   if (!access) return null;
   const selected = (name: string) =>
     names.some((n) => n.localeCompare(name, undefined, { sensitivity: 'accent' }) === 0);
@@ -54,7 +75,7 @@ export function EventCategories({ event, onReconnect, headingClassName }: Props)
     </Button>
   );
   return (
-    <div>
+    <div {...context}>
       <h3 className={headingClassName}>
         {k('title')}
         {access.read && access.write && master.length > 0 && (

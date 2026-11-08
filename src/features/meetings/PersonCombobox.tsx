@@ -1,3 +1,4 @@
+import { isPrimaryPress } from '../../components/ui/ContextMenu';
 import { useEscapeLayer } from '../../lib/shortcuts';
 import { useId, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -112,7 +113,9 @@ export function PersonCombobox({
               role="option"
               aria-selected={index === active}
               className="flex cursor-pointer items-baseline gap-2 rounded px-2 py-1.5 aria-selected:bg-accent hover:bg-accent"
-              onMouseDown={(e) => e.preventDefault()}
+              onMouseDown={(e) => {
+                if (isPrimaryPress(e)) e.preventDefault();
+              }}
               onMouseEnter={() => setActive(index)}
               onClick={() => pick(option)}
             >

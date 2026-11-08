@@ -1,3 +1,4 @@
+import { useContextActions } from '../../components/ui/ContextMenu';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BellOff, Info, Phone, Square } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -65,8 +66,23 @@ export function DetectedCall({ call }: { call: ActiveCall }) {
   const [choice, setChoice] = useState<CalendarEvent | null>();
   const event = choice === undefined ? invitations.likely : (choice ?? undefined);
   const sameAttempt = attempt?.key === callKey(call);
+  const context = useContextActions(() => [
+    {
+      id: `${callKey(call)}:record`,
+      label: t('contextMenu.record'),
+      disabled: busy || !invitations.ready || !(event?.title ?? title).trim(),
+      run: () => recordDetectedCall(call, event?.title ?? title, event),
+    },
+    { id: `${callKey(call)}:details`, label: t('recorder.details'), run: () => setDetails(true) },
+    {
+      id: `${callKey(call)}:ignore`,
+      label: t('recorder.ignore'),
+      disabled: busy,
+      run: () => dismissCall(callKey(call)),
+    },
+  ]);
   return (
-    <>
+    <div {...context} className="contents">
       <Phone size={14} aria-hidden="true" />
       <b role="status">{t('recorder.detected', { app: call.app_name })}</b>
       <RecordTarget
@@ -111,7 +127,7 @@ export function DetectedCall({ call }: { call: ActiveCall }) {
           />
         </div>
       )}
-    </>
+    </div>
   );
 }
 
@@ -131,8 +147,22 @@ export function AutoStopNotice({
     const timer = setInterval(() => setNow(Date.now()), 500);
     return () => clearInterval(timer);
   }, []);
+  const context = useContextActions(() => [
+    {
+      id: `${app}:${stopAt}:auto-stop:stop`,
+      label: t('recorder.stopNow'),
+      disabled: busy,
+      run: stopCapture,
+    },
+    {
+      id: `${app}:${stopAt}:auto-stop:keep`,
+      label: t('recorder.keepRecording'),
+      disabled: busy,
+      run: keepAutoRecording,
+    },
+  ]);
   return (
-    <>
+    <div {...context} className="contents">
       <Phone size={14} aria-hidden="true" />
       <b role="alert">{t('recorder.callEnded', { app })}</b>
       <span className="cx-strip-muted tabular-nums">
@@ -150,7 +180,7 @@ export function AutoStopNotice({
       <Button size="xs" variant="ghost" onClick={() => void keepAutoRecording()}>
         {t('recorder.keepRecording')}
       </Button>
-    </>
+    </div>
   );
 }
 
@@ -158,10 +188,24 @@ export function AutoStopNotice({
 export function LiveToggle({ meetingId }: { meetingId: string }) {
   const { t } = useTranslation();
   const state = useLiveStatus((s) => (s.snapshot?.meeting === meetingId ? s.snapshot.state : null));
+  const toggle = () => live.pause(state !== 'paused').then(refreshLiveStatus);
+  const context = useContextActions(() =>
+    ['running', 'paused', 'loading'].includes(state ?? '')
+      ? [
+          {
+            id: `${meetingId}:live`,
+            label: t(state === 'paused' ? 'recorder.liveResume' : 'recorder.livePause'),
+            disabled: state === 'loading',
+            run: toggle,
+          },
+        ]
+      : []
+  );
   if (state !== 'running' && state !== 'paused' && state !== 'loading') return null;
   const paused = state === 'paused';
   return (
     <Button
+      {...context}
       size="xs"
       variant="ghost"
       onClick={() =>

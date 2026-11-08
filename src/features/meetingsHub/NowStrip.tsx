@@ -1,3 +1,4 @@
+import { useMeetingContext } from './useMeetingContext';
 import { useTranslation } from 'react-i18next';
 import { ClipboardList, Mic } from 'lucide-react';
 import { Button } from '../../components/ui';
@@ -71,6 +72,7 @@ function StripCard({
   onOpen: (row: MeetingRow) => void;
   onOpenSession: (sessionId: string) => void;
 }) {
+  const context = useMeetingContext(row);
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const k = (key: string, options?: Record<string, unknown>) =>
@@ -114,7 +116,7 @@ function StripCard({
     !session?.meeting_id;
   const title = row.title || t('meetingsHub.untitled');
   return (
-    <div className="ch-strip-card" data-kind={kind}>
+    <div {...context} className="ch-strip-card" data-kind={kind}>
       <span className="ch-strip-tag">
         {kind === 'now' && <i className="ch-strip-dot" aria-hidden="true" />}
         {label}

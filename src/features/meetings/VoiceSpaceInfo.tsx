@@ -3,7 +3,7 @@ import type { EmbeddingSpace } from './voiceCuration';
 export function VoiceSpaceInfo({ space }: { space: EmbeddingSpace }) {
   const { t } = useTranslation();
   return (
-    <details className="text-xs break-all">
+    <details data-context-copy="" className="text-xs break-all">
       <summary className="cursor-pointer">
         {t('voiceCuration.space')} · {space.model} · {space.revision} · {space.dimension}
       </summary>

@@ -1,3 +1,4 @@
+import { useContextActions, copyContextText } from '../../components/ui/ContextMenu';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays, Plug, RefreshCw, RotateCw, Unplug, X } from 'lucide-react';
 import {
@@ -27,8 +28,23 @@ export function OutlookConnectionCard({ connection, onOpenAgenda, titleId }: Pro
   const { snapshot, busy } = c;
   const hasCache = Boolean(snapshot.account || snapshot.syncedAt || snapshot.events.length);
   const status = c.connected ? 'connected' : c.needsReconnect ? 'reconnect' : 'disconnected';
+  const context = useContextActions(() => [
+    {
+      id: 'outlook:status',
+      label: t('contextMenu.copy'),
+      run: () =>
+        copyContextText([snapshot.account, status, snapshot.syncedAt].filter(Boolean).join(' · ')),
+    },
+    ...(c.connected
+      ? [{ id: 'outlook:sync', label: t('outlook.sync'), disabled: busy, run: c.sync }]
+      : [{ id: 'outlook:connect', label: t('outlook.connect'), disabled: busy, run: c.connect }]),
+  ]);
   return (
-    <Card aria-labelledby={titleId} aria-label={titleId ? undefined : t('outlook.connection')}>
+    <Card
+      {...context}
+      aria-labelledby={titleId}
+      aria-label={titleId ? undefined : t('outlook.connection')}
+    >
       <CardHeader
         titleId={titleId}
         level={2}

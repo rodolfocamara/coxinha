@@ -1,3 +1,4 @@
+import { useAppContext } from '../features/context/useAppContext';
 import { CallDetectionController } from '../features/detection/CallDetectionController';
 import { useEffect, useState } from 'react';
 import { RotateCw } from 'lucide-react';
@@ -28,6 +29,7 @@ import { toggleCapture } from '../features/capture/captureActions';
  * palette and shortcuts that span every route.
  */
 export function RootLayout() {
+  const appContext = useAppContext();
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [startupFailed, setStartupFailed] = useState(false);
@@ -118,22 +120,24 @@ export function RootLayout() {
     <>
       <CaptureController />
       <CallDetectionController />
-      <Shell>
-        {startupFailed && (
-          <div role="alert" className="flex items-center gap-3 border-b px-4 py-2 text-sm">
-            {t('desktopRecovery.startup')}
-            <Button
-              size="sm"
-              onClick={() => setStartupAttempt((n) => n + 1)}
-              icon={<RotateCw size={14} aria-hidden="true" />}
-            >
-              {t('desktopRecovery.retry')}
-            </Button>
-          </div>
-        )}
-        <ShortcutNotice />
-        <Outlet />
-      </Shell>
+      <div {...appContext} className="contents">
+        <Shell>
+          {startupFailed && (
+            <div role="alert" className="flex items-center gap-3 border-b px-4 py-2 text-sm">
+              {t('desktopRecovery.startup')}
+              <Button
+                size="sm"
+                onClick={() => setStartupAttempt((n) => n + 1)}
+                icon={<RotateCw size={14} aria-hidden="true" />}
+              >
+                {t('desktopRecovery.retry')}
+              </Button>
+            </div>
+          )}
+          <ShortcutNotice />
+          <Outlet />
+        </Shell>
+      </div>
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
       <ShortcutSheet />
       <TrashUndoBar />

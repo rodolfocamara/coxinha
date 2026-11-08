@@ -1,3 +1,4 @@
+import { useContextActions, copyContextText } from '../../components/ui/ContextMenu';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PenLine, X } from 'lucide-react';
@@ -41,9 +42,29 @@ export function MeetingHeading({
     setDraft(null);
     setFailed(false);
   };
+  const context = useContextActions(() => [
+    {
+      id: `meeting:${session?.id ?? title}:copy`,
+      label: t('contextMenu.copyTitle'),
+      run: () => copyContextText(title),
+    },
+    ...(session
+      ? [
+          {
+            id: `meeting:${session.id}:rename`,
+            label: t('contextMenu.rename'),
+            disabled: saving,
+            run: () => {
+              setDraft(session.title);
+              setFailed(false);
+            },
+          },
+        ]
+      : []),
+  ]);
   return (
     <>
-      <div className="mh-dh-top">
+      <div {...context} className="mh-dh-top">
         <h2 ref={heading} className="mh-title" id="meeting-title">
           {title || k('untitled')}
         </h2>

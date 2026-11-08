@@ -1,3 +1,4 @@
+import { useContextActions, copyContextText } from '../../components/ui/ContextMenu';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, LayoutGrid } from 'lucide-react';
@@ -104,10 +105,30 @@ export function ChecklistActions({
     };
   }, []);
 
+  const context = useContextActions(({ target }) => {
+    const id = target.closest<HTMLElement>('[data-task-id]')?.dataset.taskId;
+    const task = tasks.find((entry) => entry.id === id);
+    if (!task) return [];
+    const card = linked(task.text);
+    return [
+      {
+        id: `${task.id}:copy`,
+        label: t('contextMenu.copyText'),
+        run: () => copyContextText(task.text),
+      },
+      {
+        id: `${task.id}:activity`,
+        label: t(card ? 'workspace.checklist.onBoard' : 'workspace.checklist.toActivity'),
+        run: () =>
+          card ? onOpen(card) : onCreate(task.text, lineOf(root.current?.parentElement, task.id)),
+      },
+    ];
+  });
   if (!tasks.length) return null;
   return (
     <div
       ref={root}
+      {...context}
       className="ws-task-actions"
       role="group"
       aria-label={t('workspace.checklist.group')}

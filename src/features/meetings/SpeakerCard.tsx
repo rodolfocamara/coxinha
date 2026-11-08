@@ -1,3 +1,4 @@
+import { useContextActions, copyContextText } from '../../components/ui/ContextMenu';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Pause, Play } from 'lucide-react';
@@ -125,8 +126,35 @@ export function SpeakerCard({
     );
   }
 
+  const context = useContextActions(({ target }) => [
+    ...(excerpt
+      ? [
+          {
+            id: `${report.job}:${track}:${speaker}:listen`,
+            label: t('contextMenu.listen'),
+            disabled,
+            run: () =>
+              playback ? playback.play(excerpt) : onSeek(excerpt.track, excerpt.start, excerpt.end),
+          },
+        ]
+      : []),
+    {
+      id: `${report.job}:${track}:${speaker}:identify`,
+      label: t('contextMenu.identifyAndRemember'),
+      disabled,
+      run: () => {
+        setChanging(true);
+        requestAnimationFrame(() => target.closest('li')?.querySelector('input')?.focus());
+      },
+    },
+    {
+      id: `${report.job}:${track}:${speaker}:copy`,
+      label: t('contextMenu.copyName'),
+      run: () => copyContextText(name ?? speaker),
+    },
+  ]);
   return (
-    <li>
+    <li {...context} tabIndex={0}>
       <fieldset
         disabled={disabled}
         aria-label={`${trackName} · ${speaker}`}

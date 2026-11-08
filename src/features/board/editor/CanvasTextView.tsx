@@ -1,3 +1,5 @@
+import { useContextActions, copyContextText } from '../../../components/ui/ContextMenu';
+import { canvasMarkdown } from './markdown';
 import type { JSONContent } from '@tiptap/core';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +11,17 @@ export function CanvasTextView({
   toggle?: (path: number[]) => void;
 }) {
   const { t } = useTranslation('board');
+  const { t: ui } = useTranslation();
+  const context = useContextActions(({ target }) => [
+    {
+      id: 'canvas:source',
+      label: ui('contextMenu.copyMarkdown'),
+      run: () =>
+        copyContextText(
+          target.closest<HTMLElement>('[data-canvas-source]')?.textContent ?? canvasMarkdown(doc)
+        ),
+    },
+  ]);
   function render(node: JSONContent, path: number[]): ReactNode {
     const key = path.join('.');
     const content = node.content?.map((child, i) => render(child, [...path, i]));
@@ -77,15 +90,23 @@ export function CanvasTextView({
         return <br key={key} />;
       case 'rawBlock':
         return (
-          <pre className="canvas-preserved" key={key}>
+          <pre data-canvas-source="" className="canvas-preserved" key={key}>
             {node.attrs?.source}
           </pre>
         );
       case 'rawInline':
-        return <span key={key}>{node.attrs?.source}</span>;
+        return (
+          <span data-canvas-source="" key={key}>
+            {node.attrs?.source}
+          </span>
+        );
       default:
         return null;
     }
   }
-  return <>{render(doc, [])}</>;
+  return (
+    <div {...context} className="contents">
+      {render(doc, [])}
+    </div>
+  );
 }

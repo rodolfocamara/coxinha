@@ -1,3 +1,5 @@
+import { useContextActions, copyContextText } from '../../components/ui/ContextMenu';
+import { noteContextActions } from '../context/noteActions';
 import type { CSSProperties } from 'react';
 import { ChevronRight, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -29,6 +31,12 @@ export function WorkspacePreview({ state, onRetry }: PreviewProps) {
   const board = state.kind === 'ready' ? state.data : null;
   const cards = previewCards(board);
   const area = mainAreaProgress(board);
+  const context = useContextActions(({ target }) => {
+    const id = target.closest<HTMLElement>('[data-context-note]')?.dataset.contextNote;
+    return id
+      ? noteContextActions(id, (key) => t(`contextMenu.${key}`), go.note)
+      : [{ id: 'preview:open', label: t('hoje.workspace.open'), run: go.workspace }];
+  });
   return (
     <Panel
       id="hoje-workspace"
@@ -62,6 +70,7 @@ export function WorkspacePreview({ state, onRetry }: PreviewProps) {
         <div
           className="cx-hoje-mini"
           data-workspace-preview
+          {...context}
           style={{ viewTransitionName: 'ws-canvas' } as CSSProperties}
           title={t('hoje.workspace.hint')}
           onClick={(e) => zoom(e.currentTarget)}
@@ -74,6 +83,7 @@ export function WorkspacePreview({ state, onRetry }: PreviewProps) {
                 type="button"
                 className="cx-hoje-mini-card"
                 data-card={item.id}
+                data-context-note={item.noteId ?? undefined}
                 aria-label={t('hoje.workspace.cardLabel', { title: item.label, pct })}
                 style={
                   {
@@ -111,6 +121,20 @@ export function WeekPanel({ stats, state, onRetry }: WeekProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage;
   const max = Math.max(...stats.days.map((d) => d.ms), 1);
+  const context = useContextActions(() =>
+    state === 'ready'
+      ? [
+          {
+            id: 'week:copy',
+            label: t('contextMenu.copy'),
+            run: () =>
+              copyContextText(
+                `${formatDuration(stats.totalMs)} · ${stats.meetings} · ${stats.transcribed} · ${stats.failed}`
+              ),
+          },
+        ]
+      : []
+  );
   return (
     <Panel
       id="hoje-week"
@@ -118,7 +142,7 @@ export function WeekPanel({ stats, state, onRetry }: WeekProps) {
       title={t('hoje.week.title')}
       extra={
         state === 'ready' && (
-          <span className="cx-hoje-week-total">
+          <span {...context} tabIndex={0} className="cx-hoje-week-total">
             {stats.totalMs
               ? t('hoje.week.recorded', { duration: formatDuration(stats.totalMs) })
               : t('hoje.week.nothing')}

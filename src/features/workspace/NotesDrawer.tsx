@@ -129,6 +129,7 @@ export function NotesDrawer({ ws }: { ws: Workspace }) {
                 return (
                   <li
                     key={n.id}
+                    data-context-note={n.id}
                     className="ws-drawer-row"
                     draggable
                     title={t('workspace.drawer.dragHint')}
@@ -164,7 +165,7 @@ export function NotesDrawer({ ws }: { ws: Workspace }) {
             </h3>
             <ul aria-label={t('workspace.drawer.onBoardList')}>
               {placed.map((i) => (
-                <li key={i.id} className="ws-drawer-row">
+                <li key={i.id} data-context-item={i.id} className="ws-drawer-row">
                   <button
                     type="button"
                     className="ws-drawer-open"

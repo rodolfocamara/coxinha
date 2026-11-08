@@ -1,3 +1,4 @@
+import { ContextMenuProvider } from '../../components/ui/ContextMenu';
 /* The other Workspace suites stub React Flow, and the stub hid that the real one
    prevents every key it watches: Delete reached no item for months. */
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -57,7 +58,9 @@ async function mount() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <WorkspaceRoute />
+      <ContextMenuProvider>
+        <WorkspaceRoute />
+      </ContextMenuProvider>
     </QueryClientProvider>
   );
   await waitFor(() => expect(node('c-api')).not.toBeNull());
@@ -150,4 +153,25 @@ it('Esc closes the side editor once, from anywhere, and then does nothing', asyn
   const before = ids();
   await press('Escape');
   expect(ids()).toEqual(before);
+});
+
+it('opens a menu on an unselected card and detaches only that card, with undo and no note deletion', async () => {
+  await mount();
+  fireEvent.click(node('c-comm'));
+  const before = boardSession.get()!;
+  fireEvent.contextMenu(node('c-api'), { button: 2, clientX: 120, clientY: 120 });
+  const detach = await screen.findByRole('menuitem', { name: 'Remove this card from board' });
+  expect(ids()).toEqual(before.items.map((item) => item.id));
+  fireEvent.click(detach);
+  await waitFor(() => expect(ids()).not.toContain('c-api'));
+  expect(ids()).toContain('c-comm');
+  expect(mocks.invoke.mock.calls.some(([command]) => command === 'delete_note')).toBe(false);
+  fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+  await waitFor(() => expect(ids()).toContain('c-api'));
+  expect(
+    boardSession
+      .get()!
+      .edges.map((edge) => edge.id)
+      .sort()
+  ).toEqual(before.edges.map((edge) => edge.id).sort());
 });

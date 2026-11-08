@@ -24,14 +24,14 @@ export function BoardTools({ ws }: { ws: Workspace }) {
       id: 'board.newActivity',
       label: t('workspace.toolbar.activity'),
       icon: <SquareCheckBig {...icon} />,
-      run: ws.createActivity,
+      run: () => ws.createActivity(),
       disabled: busy,
     },
     {
       id: 'board.newArea',
       label: t('workspace.toolbar.area'),
       icon: <Frame {...icon} />,
-      run: ws.addArea,
+      run: () => ws.addArea(),
       disabled: !ws.board,
     },
   ] as const;

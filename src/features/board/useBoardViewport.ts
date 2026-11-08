@@ -2,7 +2,8 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactFlowInstance } from '@xyflow/react';
 import type { BoardItem } from './model';
 
-type Viewport = Pick<ReactFlowInstance, 'setViewport' | 'screenToFlowPosition'>;
+type Viewport = Pick<ReactFlowInstance, 'setViewport' | 'screenToFlowPosition'> &
+  Partial<Pick<ReactFlowInstance, 'fitView' | 'zoomTo'>>;
 /** Center explicit item opens using rendered canvas bounds, including panel composition. */
 export function useBoardViewport(ready: boolean, panelId: string | null) {
   const canvas = useRef<HTMLDivElement>(null);
@@ -39,6 +40,14 @@ export function useBoardViewport(ready: boolean, panelId: string | null) {
   }, [ready, panelId, request, center]);
   return {
     canvas,
+    fitAll() {
+      target.current = null;
+      return flow.current?.fitView?.({ maxZoom: 1, duration: 200 });
+    },
+    resetZoom() {
+      target.current = null;
+      return flow.current?.zoomTo?.(1, { duration: 120 });
+    },
     screenPosition(point: { x: number; y: number }) {
       return flow.current?.screenToFlowPosition(point);
     },

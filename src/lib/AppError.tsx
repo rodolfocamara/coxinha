@@ -1,3 +1,4 @@
+import { useContextActions, copyContextText } from '../components/ui/ContextMenu';
 import { useEffect, useState } from 'react';
 import { Link, useRouter, type ErrorComponentProps } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +10,18 @@ export function AppError({ reset }: ErrorComponentProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const [diagnostics, setDiagnostics] = useState('');
+  const context = useContextActions(() => [
+    {
+      id: 'error:copy',
+      label: t('contextMenu.copy'),
+      run: () => copyContextText(`${t('desktopRecovery.description')}\n${diagnostics}`),
+    },
+    {
+      id: 'error:retry',
+      label: t('contextMenu.retry'),
+      run: () => router.invalidate().then(reset),
+    },
+  ]);
   useEffect(() => {
     reportFrontendError('root_render_error');
     void invoke<string>('desktop_diagnostic_info')
@@ -16,7 +29,7 @@ export function AppError({ reset }: ErrorComponentProps) {
       .catch(() => {});
   }, []);
   return (
-    <main className="p-8 space-y-4">
+    <main {...context} className="p-8 space-y-4">
       <h1>{t('desktopRecovery.title')}</h1>
       <p role="alert">{t('desktopRecovery.description')}</p>
       <pre className="whitespace-pre-wrap break-all text-sm">{diagnostics}</pre>

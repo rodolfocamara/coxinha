@@ -1,3 +1,4 @@
+import { copyContextText, useContextActions } from '../../components/ui/ContextMenu';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { RecordingStorage } from './library';
@@ -26,9 +27,32 @@ export function RecordingInformation({
     const divisor = unit === 'B' ? 1 : unit === 'KiB' ? 1024 : 1048576;
     return `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(value / divisor)} ${unit}`;
   };
+  const context = useContextActions(() =>
+    storage
+      ? [
+          {
+            id: 'recording:path',
+            label: t('contextMenu.copyPath'),
+            run: () => copyContextText(storage.directory),
+          },
+          {
+            id: 'recording:info',
+            label: t('contextMenu.copy'),
+            run: () =>
+              copyContextText(
+                `${audioTime((storage.durationMs ?? 0) / 1000)} · ${bytes(storage.totalBytes)}`
+              ),
+          },
+        ]
+      : []
+  );
   if (!storage && elapsedMs == null && !processing) return null;
   return (
-    <div className="space-y-2 text-xs text-muted-foreground" aria-label={t('recordingInfo.label')}>
+    <div
+      {...context}
+      className="space-y-2 text-xs text-muted-foreground"
+      aria-label={t('recordingInfo.label')}
+    >
       <dl className="flex flex-wrap gap-x-5 gap-y-1 tabular-nums">
         {elapsedMs != null && (
           <div>

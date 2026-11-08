@@ -1,3 +1,4 @@
+import { copyContextText, useContextActions } from '../../components/ui/ContextMenu';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp, Pencil, Search } from 'lucide-react';
@@ -213,6 +214,33 @@ function Line({
   const time = mediaClock(segment.start_ms);
   const ranges = hits.filter((h) => h.segment === segment.id);
 
+  const context = useContextActions(() => [
+    {
+      id: `${report.job}:${segment.track}:${segment.id}:copy`,
+      label: t('contextMenu.copyText'),
+      run: () => copyContextText(text),
+    },
+    {
+      id: `${report.job}:${segment.track}:${segment.id}:citation`,
+      label: t('contextMenu.copyWithTime'),
+      run: () => copyContextText(`${speaker} · ${time}\n${text}`),
+    },
+    {
+      id: `${report.job}:${segment.track}:${segment.id}:seek`,
+      label: t('contextMenu.seek'),
+      run: () => onSeek(segment.track, segment.start_ms / 1000),
+    },
+    {
+      id: `${report.job}:${segment.track}:${segment.id}:correct`,
+      label: t('contextMenu.correct'),
+      disabled: busy || editing,
+      run: () => {
+        setDraft(text);
+        onEdit(true);
+      },
+    },
+  ]);
+
   const parts: ReactNode[] = [];
   let at = 0;
   for (const hit of ranges) {
@@ -233,7 +261,7 @@ function Line({
   parts.push(text.slice(at));
 
   return (
-    <div className="group grid grid-cols-[3.5rem_1fr_auto] items-start gap-x-2">
+    <div {...context} className="group grid grid-cols-[3.5rem_1fr_auto] items-start gap-x-2">
       <button
         type="button"
         className="mt-1 justify-self-start rounded-sm px-1 text-xs tabular-nums text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"

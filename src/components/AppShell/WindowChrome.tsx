@@ -1,3 +1,4 @@
+import { useContextActions, isPrimaryPress } from '../ui/ContextMenu';
 import { createContext, useContext, type ComponentProps, type ReactNode } from 'react';
 import { Copy, Minus, Square, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -14,13 +15,32 @@ export function WindowChromeProvider({ children }: { children: ReactNode }) {
 
 export function WindowDragRegion(props: ComponentProps<'div'>) {
   const state = useContext(ChromeContext);
+  const { t } = useTranslation();
+  const context = useContextActions(() =>
+    state?.native
+      ? [
+          {
+            id: 'window:minimize',
+            label: t('windowChrome.minimize'),
+            run: () => state.run('minimize'),
+          },
+          {
+            id: 'window:maximize',
+            label: t(state.maximized ? 'windowChrome.restore' : 'windowChrome.maximize'),
+            run: () => state.run('toggleMaximize'),
+          },
+          { id: 'window:close', label: t('windowChrome.close'), run: () => state.run('close') },
+        ]
+      : []
+  );
   return (
     <div
       {...props}
+      {...context}
       onMouseDown={
         state?.native
           ? (event) => {
-              if (event.button !== 0 || event.target !== event.currentTarget) return;
+              if (!isPrimaryPress(event) || event.target !== event.currentTarget) return;
               event.preventDefault();
               event.stopPropagation();
               event.nativeEvent.stopImmediatePropagation();

@@ -1,3 +1,4 @@
+import { isPrimaryPress } from '../ui/ContextMenu';
 import {
   useContext,
   useLayoutEffect,
@@ -142,7 +143,7 @@ export function WindowFrame({ children }: { children: ReactNode }) {
             className="absolute select-none"
             style={style}
             onMouseDown={(event) => {
-              if (event.button !== 0 || event.target !== event.currentTarget) return;
+              if (!isPrimaryPress(event) || event.target !== event.currentTarget) return;
               // GTK forwards native border presses to the DOM; avoid a second gesture.
               // Win32 consumes its native hits first, so every DOM press needs JS resize.
               const { clientX: x, clientY: y } = event;

@@ -106,6 +106,7 @@ export function BoardCanvas({
   return (
     <div
       className="ws-canvas"
+      tabIndex={0}
       ref={viewport.canvas}
       onKeyDown={(event) => {
         const node = (event.target as HTMLElement).closest?.('.react-flow__node');

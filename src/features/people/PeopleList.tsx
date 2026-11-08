@@ -140,6 +140,8 @@ export function PeopleList({
                 <li key={person.personId}>
                   <button
                     type="button"
+                    data-context-person={person.personId}
+                    data-context-name={person.name}
                     ref={(el) => {
                       rows.current[index] = el;
                     }}

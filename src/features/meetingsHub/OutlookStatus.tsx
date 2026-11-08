@@ -1,3 +1,4 @@
+import { useContextActions, copyContextText } from '../../components/ui/ContextMenu';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays, RefreshCw, RotateCw, Settings2 } from 'lucide-react';
 import { Button } from '../../components/ui';
@@ -16,9 +17,32 @@ export function OutlookStatus({
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const k = (key: string, options?: Record<string, unknown>) => t(`meetingsHub.${key}`, options);
   const synced = connection.snapshot.syncedAt ? new Date(connection.snapshot.syncedAt) : null;
+  const context = useContextActions(() => [
+    { id: 'outlook:settings', label: t('contextMenu.configure'), run: onOpen },
+    {
+      id: 'outlook:copy',
+      label: t('contextMenu.copy'),
+      run: () =>
+        copyContextText(
+          [connection.snapshot.account, connection.snapshot.syncedAt, connection.error]
+            .filter(Boolean)
+            .join(' · ')
+        ),
+    },
+    ...(connection.connected
+      ? [
+          {
+            id: 'outlook:sync',
+            label: k('outlookSync'),
+            disabled: connection.busy,
+            run: connection.sync,
+          },
+        ]
+      : []),
+  ]);
   if (connection.error && !connection.busy)
     return (
-      <footer className="ch-outlook" role="alert">
+      <footer {...context} className="ch-outlook" role="alert">
         <span className="min-w-0 flex-1 truncate text-warning" title={connection.error}>
           {connection.error}
         </span>
@@ -43,7 +67,7 @@ export function OutlookStatus({
     );
   if (!connection.connected)
     return (
-      <footer className="ch-outlook">
+      <footer {...context} className="ch-outlook">
         <Button
           variant="ghost"
           size="sm"
@@ -55,7 +79,7 @@ export function OutlookStatus({
       </footer>
     );
   return (
-    <footer className="ch-outlook">
+    <footer {...context} className="ch-outlook">
       <span className="mh-dot" data-tone="info" aria-hidden="true" />
       <span className="min-w-0 flex-1 truncate">
         {synced ? k('outlookSynced', { time: clockTime(synced, locale) }) : k('outlook')}

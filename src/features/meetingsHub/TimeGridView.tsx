@@ -1,3 +1,4 @@
+import { useContextActions } from '../../components/ui/ContextMenu';
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { rem } from '../../lib/appearance/units';
@@ -6,7 +7,7 @@ import type { MeetingRow } from './meetingRows';
 import { clockTime } from './format';
 import { CalendarBlock, blockTime, px, type GridActions } from './CalendarBlock';
 import { HOUR_PX, allDayKeys, initialScroll, isAllDay, layoutDay } from './weekLayout';
-import { atMinutes, type Range } from './gridSelect';
+import { atMinutes, minutesAt, selection, type Range } from './gridSelect';
 import { useGridCreate } from './useGridCreate';
 import { TimeGutter, ZoneHeadings, gutterStyle, useExtraZones } from './TimeGutter';
 import './weekView.css';
@@ -39,6 +40,20 @@ export function TimeGridView({
   const columns = { '--mh-week-days': days.length, ...gutterStyle(zones.length) } as CSSProperties;
   const create = useGridCreate(onCreate);
 
+  const context = useContextActions(({ target, point }) => {
+    const column = target.closest<HTMLElement>('[data-context-day]');
+    const day = days.find((entry) => dayKey(entry) === column?.dataset.contextDay);
+    if (!column || !day || !onCreate || target.closest('button')) return [];
+    const minute = minutesAt(point.y - column.getBoundingClientRect().top);
+    const range = selection(minute, minute, false);
+    return [
+      {
+        id: `${dayKey(day)}:${range.from}:create`,
+        label: t('meetingsHub.home.newMeeting'),
+        run: () => onCreate(atMinutes(day, range.from), atMinutes(day, range.to)),
+      },
+    ];
+  });
   const rangeKey = days.map(dayKey).join();
   useLayoutEffect(() => {
     if (scroller.current) scroller.current.scrollTop = initialScroll(days, now);
@@ -46,7 +61,7 @@ export function TimeGridView({
   }, [rangeKey]);
 
   return (
-    <div className="mh-week-grid cx-glass" ref={scroller} style={columns}>
+    <div {...context} className="mh-week-grid cx-glass" ref={scroller} style={columns}>
       <div className="mh-week-top">
         <div className="mh-week-head" aria-hidden="true">
           <ZoneHeadings zones={zones} day={days[0]} locale={locale} />
@@ -89,6 +104,8 @@ export function TimeGridView({
         {days.map((day) => (
           <section
             key={dayKey(day)}
+            data-context-day={dayKey(day)}
+            tabIndex={0}
             className="mh-week-col"
             aria-label={day.toLocaleDateString(locale, {
               weekday: 'long',

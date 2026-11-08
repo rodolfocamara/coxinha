@@ -230,13 +230,13 @@ export function useWorkspace() {
     }
   }
 
-  function addArea() {
+  function addArea(point?: Point) {
     const current = boardSession.get();
     if (!current) return;
     const area: BoardItem = {
       id: crypto.randomUUID(),
       kind: 'area',
-      ...viewport.creationPosition(580, 350),
+      ...(point ? { x: point.x - 290, y: point.y - 175 } : viewport.creationPosition(580, 350)),
       width: 580,
       height: 350,
       color: 'blue',
@@ -319,7 +319,7 @@ export function useWorkspace() {
     promote: promoteItem,
     demote: demoteItem,
     createNote: (point?: Point) => void create('text', point),
-    createActivity: () => void create('card'),
+    createActivity: (point?: Point) => void create('card', point),
     retryCreate: () => retryCreate.current(),
     dismissCreate: () => setCreating('idle'),
     addArea,

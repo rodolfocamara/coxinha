@@ -1,3 +1,4 @@
+import { copyContextText, useContextActions } from '../../components/ui/ContextMenu';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Headphones, Square, X } from 'lucide-react';
@@ -50,8 +51,32 @@ export function SampleRow({
   const confirmId = useId();
   const active = sample.state === 'active';
   const title = `${meetingTitle} · ${voiceTime(sample.startMs)}–${voiceTime(sample.endMs)}`;
+  const context = useContextActions(() => [
+    {
+      id: `${sample.sampleId}:listen`,
+      label: t(playing ? 'people.sample.stop' : 'people.sample.listen'),
+      disabled: locked,
+      run: onListen,
+    },
+    {
+      id: `${sample.sampleId}:copy`,
+      label: t('contextMenu.copy'),
+      run: () => copyContextText(title),
+    },
+    ...(active
+      ? [
+          {
+            id: `${sample.sampleId}:revoke`,
+            label: t('contextMenu.revoke'),
+            danger: true,
+            disabled: locked,
+            run: onRevoke,
+          },
+        ]
+      : []),
+  ]);
   return (
-    <li className="border-t border-border first:border-t-0">
+    <li {...context} tabIndex={0} className="border-t border-border first:border-t-0">
       <div className="grid grid-cols-[1fr_auto] items-center gap-4 px-4 py-3">
         <div className="min-w-0">
           <p className={'truncate text-ui font-medium ' + (active ? '' : 'text-muted-foreground')}>

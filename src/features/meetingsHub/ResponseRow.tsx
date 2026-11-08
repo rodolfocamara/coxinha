@@ -1,3 +1,4 @@
+import { useContextActions } from '../../components/ui/ContextMenu';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Circle, CircleCheck, CircleHelp, CircleX, UserRound, type LucideIcon } from 'lucide-react';
@@ -25,12 +26,27 @@ export function ResponseRow({ event }: { event: CalendarEvent }) {
   const [attempt, setAttempt] = useState(0);
   const [note, setNote] = useState('');
   const response = myResponse(event);
+  const context = useContextActions(() =>
+    canRespond(event)
+      ? [
+          {
+            id: `${event.id}:respond`,
+            label: k('action.respond'),
+            run: () => {
+              setNote('');
+              setAttempt((n) => n + 1);
+              setOpen(true);
+            },
+          },
+        ]
+      : []
+  );
   if (!response) return null;
   const respondable = canRespond(event);
   const sent = (request: ResponseRequest) =>
     setNote(request.notify ? k('note.sent', { name: organizerName(event) }) : k('note.silent'));
   return (
-    <>
+    <div {...context} className="contents">
       <PropRow
         icon={ICONS[response]}
         label={t('meetingDetail.rows.response')}
@@ -64,6 +80,6 @@ export function ResponseRow({ event }: { event: CalendarEvent }) {
           onSent={sent}
         />
       )}
-    </>
+    </div>
   );
 }

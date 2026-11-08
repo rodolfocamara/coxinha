@@ -1,3 +1,4 @@
+import { useMeetingContext } from '../meetingsHub/useMeetingContext';
 import { useRef } from 'react';
 import { Plug } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -92,6 +93,13 @@ function AgendaGroup({ label, rows, now }: { label: string; rows: AgendaRow[]; n
 }
 
 function AgendaItem({ row, now }: { row: AgendaRow; now: Date }) {
+  const context = useMeetingContext(
+    row.session
+      ? { ...row, kind: 'session', session: row.session }
+      : row.event
+        ? { ...row, kind: 'event', event: row.event }
+        : null
+  );
   const { t, i18n } = useTranslation();
   const open = useOpenMeeting();
   const title = useRef<HTMLElement>(null);
@@ -105,6 +113,7 @@ function AgendaItem({ row, now }: { row: AgendaRow; now: Date }) {
     <li>
       <button
         type="button"
+        {...context}
         className="cx-hoje-row cx-hoje-agenda-row cx-cat-mark"
         data-live={live || undefined}
         data-row={row.key}

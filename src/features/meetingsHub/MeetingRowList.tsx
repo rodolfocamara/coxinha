@@ -1,3 +1,4 @@
+import { useMeetingContext } from './useMeetingContext';
 import { useTranslation } from 'react-i18next';
 import { LiveBadge } from '../capture/LiveBadge';
 import { attendeesOf, scheduledMs, type Attention, type MeetingRow } from './meetingRows';
@@ -32,6 +33,7 @@ export function MeetingRowList(p: Props) {
 }
 
 function RowButton({ row, ...p }: Props & { row: MeetingRow }) {
+  const context = useMeetingContext(row);
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const selected = p.selectedKey === row.key;
@@ -39,6 +41,7 @@ function RowButton({ row, ...p }: Props & { row: MeetingRow }) {
   const signals = signalItems(row, useSessionSignals(sessionIdOf(row)), p.now);
   return (
     <button
+      {...context}
       type="button"
       className="mh-row cx-cat-mark"
       data-key={row.key}

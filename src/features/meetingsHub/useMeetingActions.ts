@@ -18,6 +18,23 @@ export function createSessionFromEvent(event: CalendarEvent) {
   });
 }
 
+/** Shared by detail buttons and contextual commands; capture keeps its single owner. */
+export async function recordMeetingTarget(session: Session | null, event: CalendarEvent | null) {
+  if (session) {
+    await startCapture({ sessionId: session.id, title: session.title });
+    return null;
+  }
+  if (!event) return null;
+  const created = await createSessionFromEvent(event);
+  await refreshSessionList();
+  const status = await startCapture({ sessionId: created.id, title: created.title });
+  if (status?.active && event.attendees.length)
+    await library
+      .setParticipantContext(status.active.meetingId, event.attendees.slice(0, 100))
+      .catch(() => undefined);
+  return created.id;
+}
+
 /**
  * Actions offered by meeting detail. Capture only starts through
  * `startCapture`; transcription repeats the configuration chosen earlier in
@@ -61,20 +78,8 @@ export function useMeetingActions({
     clearError: () => setError(null),
     record: () =>
       run(async () => {
-        if (session) {
-          await startCapture({ sessionId: session.id, title: session.title });
-          return;
-        }
-        if (!event) return;
-        const created = await createSessionFromEvent(event);
-        await refreshSessionList();
-        const status = await startCapture({ sessionId: created.id, title: created.title });
-        // Same seeding as a detected call: invitees become speaker candidates.
-        if (status?.active && event.attendees.length)
-          await library
-            .setParticipantContext(status.active.meetingId, event.attendees.slice(0, 100))
-            .catch(() => undefined);
-        onOpenSession(created.id);
+        const createdId = await recordMeetingTarget(session, event);
+        if (createdId) onOpenSession(createdId);
       }),
     prepareNotes: () =>
       run(async () => {

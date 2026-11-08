@@ -1,3 +1,4 @@
+import { isPrimaryPress } from '../../../components/ui/ContextMenu';
 import { useEffect, useRef, useSyncExternalStore, useState } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import type { JSONContent } from '@tiptap/core';
@@ -60,7 +61,9 @@ export function CanvasTextEditor({
         className="canvas-text-tools"
         role="toolbar"
         aria-label={t('textTools')}
-        onMouseDown={(e) => e.preventDefault()}
+        onMouseDown={(e) => {
+          if (isPrimaryPress(e)) e.preventDefault();
+        }}
       >
         <button
           type="button"
