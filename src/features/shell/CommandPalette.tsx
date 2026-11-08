@@ -230,7 +230,7 @@ export function CommandPalette({ open, onClose }: Props) {
         aria-modal="true"
         aria-label={t('people.palette.title')}
       >
-        <div className="flex h-[3.25rem] items-center gap-2.5 border-b border-border px-4">
+        <div className="cx-palette-search flex min-h-[3.5rem] shrink-0 items-center gap-2.5 border-b border-border px-4 py-2">
           <Search size={17} className="shrink-0 text-muted-foreground" aria-hidden="true" />
           <input
             ref={inputRef}
@@ -243,7 +243,7 @@ export function CommandPalette({ open, onClose }: Props) {
             aria-activedescendant={flat[cursor] ? optionId(cursor) : undefined}
             placeholder={t('people.palette.placeholder')}
             aria-label={t('people.palette.placeholder')}
-            className="flex-1 bg-transparent text-[0.9375rem] text-foreground outline-none placeholder:text-muted-foreground"
+            className="h-10 min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
           />
           <kbd className="cx-kbd">{shortcutHint('layer.close')}</kbd>
         </div>
@@ -253,7 +253,7 @@ export function CommandPalette({ open, onClose }: Props) {
             {t(noteDeletionErrorKey(deleteFailure.error) ?? 'editor.deleteFailed')}
           </p>
         )}
-        <div className="flex-1 overflow-y-auto p-2">
+        <div className="min-h-0 flex-1 overflow-y-auto p-2">
           {flat.length === 0 && (
             <div className="px-4 py-7 text-center text-sm text-muted-foreground">
               {search.pending ? t('search.searching') : t('people.palette.empty', { query })}
@@ -279,7 +279,7 @@ export function CommandPalette({ open, onClose }: Props) {
             : ''}
         </p>
 
-        <div className="flex gap-3.5 border-t border-border px-3.5 py-2 text-[0.6875rem] text-muted-foreground">
+        <div className="flex shrink-0 gap-3.5 border-t border-border px-3.5 py-2 text-[0.6875rem] text-muted-foreground">
           <span>
             {shortcutHints('palette.move').map((hint, index) => (
               <kbd key={hint} className={index ? 'cx-kbd ml-0.5' : 'cx-kbd'}>

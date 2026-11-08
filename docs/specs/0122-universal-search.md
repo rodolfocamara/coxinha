@@ -72,6 +72,10 @@ destinations:
 - Every kind shows at most 6 results; the backend returns at most 20 per
   kind.
 
+The search header and footer do not shrink when results fill the palette. The
+input stays 2.5 rem tall inside a header of at least 3.5 rem; only the result list
+scrolls. Both sizes follow the interface font setting.
+
 ### P4 Responsive on a large vault
 
 - Typing is debounced (200 ms); titles of notes already loaded answer at

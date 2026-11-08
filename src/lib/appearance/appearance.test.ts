@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   APPEARANCE_CSS_KEY,
   APPEARANCE_ELEMENT_ID,
@@ -9,6 +9,7 @@ import {
   applyAppearance,
   fontFamilyList,
   readAppearance,
+  resolveLanguage,
   rem,
   saveAppearance,
   sanitize,
@@ -21,7 +22,10 @@ beforeEach(() => {
   localStorage.clear();
   removeStyle();
 });
-afterEach(removeStyle);
+afterEach(() => {
+  removeStyle();
+  vi.restoreAllMocks();
+});
 
 describe('settings', () => {
   it('defaults to today, with T3 Code numbers', () => {
@@ -62,6 +66,30 @@ describe('settings', () => {
     saveAppearance({ fontSize: 16, accent: 'tangerine' });
     expect(document.getElementById(APPEARANCE_ELEMENT_ID)?.textContent).toBe('');
     expect(localStorage.getItem(APPEARANCE_CSS_KEY)).toBeNull();
+  });
+});
+
+describe('automatic language', () => {
+  it.each([
+    ['C', 'en'],
+    ['C.UTF-8', 'en'],
+    ['POSIX', 'en'],
+    ['', 'en'],
+    ['invalid_locale_tag!', 'en'],
+    ['en-GB', 'en-GB'],
+    ['pt-BR', 'pt-BR'],
+    ['pt_BR.UTF-8', 'pt-BR'],
+  ])('normalizes %j to a usable date locale %j', (systemLanguage, expected) => {
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue(systemLanguage);
+    const locale = resolveLanguage('auto');
+    expect(locale).toBe(expected);
+    expect(() => new Intl.DateTimeFormat(locale).format(new Date('2026-11-08'))).not.toThrow();
+  });
+
+  it('honors an explicit language with a POSIX system locale', () => {
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue('C');
+    expect(resolveLanguage('pt-BR')).toBe('pt-BR');
+    expect(resolveLanguage('en')).toBe('en');
   });
 });
 
