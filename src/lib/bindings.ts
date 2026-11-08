@@ -1234,7 +1234,7 @@ export type Settings = { enabled: boolean; detectionEnabled: boolean; stopWhenCa
 /**
  * Only fields the user changed, so an old device selection cannot re-enable recording.
  */
-export type SettingsUpdate = { enabled: boolean | null; stopWhenCallEnds: boolean | null; micSource?: string | null; outputSource?: string | null }
+export type SettingsUpdate = { enabled?: boolean | null; stopWhenCallEnds?: boolean | null; micSource?: string | null; outputSource?: string | null }
 export type ShortcutAction = "new_note" | "open_app" | "agenda" | "meetings" | "toggle_recording"
 export type ShortcutChange = { ok: boolean; failure: ShortcutFailure | null; detail: string | null; report: ShortcutReport }
 /**

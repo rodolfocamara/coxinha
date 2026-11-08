@@ -133,7 +133,6 @@ export async function stopDetectedCallRecording() {
     useDirectCapture.setState({ receipt: null, attempt: null });
     useMeetingDetection.setState({
       recording: false,
-      recordedCallKey: null,
       alertedNextCallKeys: [],
     });
     window.dispatchEvent(new Event('coxinha:sessions-changed'));
@@ -152,7 +151,6 @@ export async function switchToDetectedCall(call: ActiveCall, title: string, even
     useDirectCapture.setState({ receipt: null, attempt: null, busy: false });
     useMeetingDetection.setState({
       recording: false,
-      recordedCallKey: null,
       alertedNextCallKeys: [],
     });
   } catch {

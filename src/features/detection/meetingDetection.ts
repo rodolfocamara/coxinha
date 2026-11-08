@@ -3,7 +3,12 @@ import type { ActiveCall, DetectionStatus } from '../../lib/bindings';
 import { callKey, focusMainWindow, useMeetingDetection } from './detectionState';
 export { callKey, focusMainWindow, useMeetingDetection } from './detectionState';
 export type { DetectionStatus } from '../../lib/bindings';
-import { acceptAutoRecord, refreshAutoRecord, type AutoRecordStatus } from '../capture/autoRecord';
+import {
+  acceptAutoRecord,
+  refreshAutoRecord,
+  useAutoRecord,
+  type AutoRecordStatus,
+} from '../capture/autoRecord';
 
 const legacyPreference = 'coxinha:meeting-detection';
 // Reads and writes share one queue. A delayed read cannot undo a newer intent.
@@ -60,7 +65,6 @@ export async function trackRecordedCall(call: ActiveCall) {
   const key = callKey(call);
   useMeetingDetection.setState((s) => ({
     recording: true,
-    recordedCallKey: key,
     dismissed: [...s.dismissed.filter((k) => k !== key), key].slice(-64),
   }));
   // Capture is already acknowledged; a failed association cannot undo ownership.
@@ -72,15 +76,14 @@ export function acceptDetectionStatus(status: DetectionStatus, recording: boolea
   let shouldFocus = false;
   useMeetingDetection.setState((s) => {
     const dismissed = s.dismissed.filter((k) => keys.has(k));
-    const recordedCallKey =
-      recording && status.enabled && !status.unavailable
-        ? (s.recordedCallKey ?? (status.calls[0] ? callKey(status.calls[0]) : null))
-        : null;
-    const next = recordedCallKey
-      ? status.calls.filter(
-          (c) => callKey(c) !== recordedCallKey && !dismissed.includes(callKey(c))
-        )
-      : [];
+    const followed = useAutoRecord.getState().status?.binding?.calls;
+    const next =
+      recording && status.enabled && !status.unavailable && followed?.length
+        ? status.calls.filter(
+            (c) =>
+              !followed.some((f) => callKey(f) === callKey(c)) && !dismissed.includes(callKey(c))
+          )
+        : [];
     const alertedNextCallKeys = s.alertedNextCallKeys.filter((k) => keys.has(k));
     for (const call of next) {
       const key = callKey(call);
@@ -95,7 +98,6 @@ export function acceptDetectionStatus(status: DetectionStatus, recording: boolea
       recording,
       failed: false,
       dismissed,
-      recordedCallKey,
       alertedNextCallKeys,
     };
   });

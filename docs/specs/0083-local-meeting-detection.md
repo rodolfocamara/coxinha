@@ -71,6 +71,9 @@ speaker: playback plus dictation in the same browser can still look like a call.
 - Detection preference lives in backend `auto-record.json`, alongside automatic
   recording. Disabling detection atomically disables automatic recording; enabling
   automatic recording enables detection. Failed persistence changes neither.
+  Recording preferences use partial updates; omitted fields are preserved and
+  an explicit null device clears its selection, preventing stale device updates
+  from changing the automatic-recording switch.
 - An existing localStorage preference migrates once. Detection waits for this
   initialization on legacy profiles; later starts use only the backend setting.
 - Detector status is the only active-call list. The unused AppState copy and
