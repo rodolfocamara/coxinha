@@ -1,5 +1,12 @@
 {
   "meetingsHub": {
+    "deletion": {
+      "title": "Delete local meetings",
+      "description": "Delete the selected meetings, recordings, and transcripts permanently? Personal notes, remembered voices, and Outlook events are kept.",
+      "cancel": "Cancel",
+      "confirm": "Delete ({{count}})",
+      "failed": "Could not complete deletion. Refresh the list and check for active recordings or processing."
+    },
     "title": "Meetings",
     "new": "New",
     "importAudio": "Import audio",

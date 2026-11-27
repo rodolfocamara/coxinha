@@ -20,6 +20,7 @@ type Props = {
   onNew: () => void;
   onImport: () => void;
   desktop: boolean;
+  deleteAction?: React.ReactNode;
 };
 
 /** Outlook's calendar bar (spec 0107); its search opens the universal one (spec 0122). */
@@ -52,6 +53,7 @@ export function CalendarToolbar(p: Props) {
         disabled={!p.desktop}
         onClick={p.onImport}
       />
+      {p.deleteAction}
       <span className="ch-sep" aria-hidden="true" />
       <Button
         size="sm"

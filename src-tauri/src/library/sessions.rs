@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 pub(super) enum SessionAction {
     List,
+    Delete(Vec<String>),
     Detail(String),
     Create(NewSession),
     Update(String, NewSession),
@@ -54,6 +55,23 @@ impl Worker {
     }
     pub(super) fn session_action(&self, action: SessionAction) -> anyhow::Result<Value> {
         match action {
+            SessionAction::Delete(ids) => {
+                for id in &ids {
+                    if let Some(session) = self.store.session(id)? {
+                        let meeting = session.meeting_id.as_deref();
+                        anyhow::ensure!(
+                            self.live(meeting).is_null()
+                                && !self
+                                    .processing
+                                    .as_ref()
+                                    .is_some_and(|task| Some(task.meeting.as_str()) == meeting),
+                            "recording or processing in progress"
+                        );
+                    }
+                }
+                self.store.delete_local_sessions(&ids)?;
+                Ok(Value::Null)
+            }
             SessionAction::List => {
                 let recordings = self.store.meeting_summaries()?;
                 let recordings: std::collections::HashMap<_, _> = recordings
@@ -188,6 +206,14 @@ impl Library {
     }
 }
 
+#[tauri::command]
+#[specta::specta]
+pub async fn library_delete_local_sessions(
+    state: State<'_, Library>,
+    ids: Vec<String>,
+) -> Result<Value, String> {
+    state.ask(Action::Session(SessionAction::Delete(ids))).await
+}
 #[tauri::command]
 #[specta::specta]
 pub async fn library_sessions(state: State<'_, Library>) -> Result<Value, String> {

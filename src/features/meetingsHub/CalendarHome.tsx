@@ -1,3 +1,4 @@
+import { DeleteMeetings } from './DeleteMeetings';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RotateCw } from 'lucide-react';
@@ -96,6 +97,13 @@ export function CalendarHome(p: Props) {
         onNew={() => p.onNew()}
         onImport={p.onImport}
         desktop={p.desktop}
+        deleteAction={
+          p.desktop && (
+            <DeleteMeetings
+              sessions={p.rows.flatMap((row) => (row.kind === 'session' ? [row.session] : []))}
+            />
+          )
+        }
       />
       <NowStrip
         rows={p.rows}

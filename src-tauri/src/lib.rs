@@ -281,6 +281,7 @@ pub fn build_specta() -> tauri_specta::Builder<tauri::Wry> {
             library::library_participant_context,
             library::library_set_participant_context,
             library::library_sessions,
+            library::library_delete_local_sessions,
             library::library_session,
             library::library_create_session,
             library::library_update_session,

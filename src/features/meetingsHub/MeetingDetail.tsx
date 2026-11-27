@@ -1,3 +1,4 @@
+import { DeleteMeetings } from './DeleteMeetings';
 import { useMeetingContext } from './useMeetingContext';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -223,21 +224,24 @@ export function MeetingDetail({
           session={session}
           refresh={refetch}
           actions={
-            canRecord ? (
-              <Button
-                variant="primary"
-                icon={<Mic size={14} aria-hidden="true" />}
-                disabled={captureBusy || actions.busy}
-                onClick={actions.record}
-              >
-                {k('recordThis')}
-              </Button>
-            ) : live && session ? (
-              <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                <LiveBadge session={session} />
-                {k('controlsInStrip')}
-              </span>
-            ) : null
+            <>
+              {session && <DeleteMeetings sessions={[session]} detail />}
+              {canRecord ? (
+                <Button
+                  variant="primary"
+                  icon={<Mic size={14} aria-hidden="true" />}
+                  disabled={captureBusy || actions.busy}
+                  onClick={actions.record}
+                >
+                  {k('recordThis')}
+                </Button>
+              ) : live && session ? (
+                <span className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <LiveBadge session={session} />
+                  {k('controlsInStrip')}
+                </span>
+              ) : null}
+            </>
           }
         />
         <p className="mh-sub">
