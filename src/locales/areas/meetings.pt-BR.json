@@ -1,5 +1,12 @@
 {
   "meetingsHub": {
+    "deletion": {
+      "title": "Apagar reuniões locais",
+      "description": "Apagar definitivamente as reuniões selecionadas, suas gravações e transcrições? Notas pessoais, vozes cadastradas e eventos do Outlook são preservados.",
+      "cancel": "Cancelar",
+      "confirm": "Apagar ({{count}})",
+      "failed": "Não foi possível concluir a exclusão. Atualize a lista e confira se há gravação ou processamento em andamento."
+    },
     "title": "Reuniões",
     "new": "Nova",
     "importAudio": "Importar áudio",

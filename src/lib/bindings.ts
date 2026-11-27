@@ -400,6 +400,14 @@ async librarySessions() : Promise<Result<JsonValue, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+async libraryDeleteLocalSessions(ids: string[]) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_delete_local_sessions", { ids }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async librarySession(sessionId: string) : Promise<Result<JsonValue, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("library_session", { sessionId }) };

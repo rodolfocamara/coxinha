@@ -7,6 +7,7 @@ pub mod session;
 
 pub mod transcript_summary;
 
+mod delete;
 pub mod meeting_summary;
 pub use meeting_summary::{read_summary, StoredSummary};
 
@@ -151,12 +152,24 @@ impl Store {
             include_str!("profiles.sql"),
             DatabaseKind::Profiles,
         )?;
-        Ok(Self {
+        db.execute(
+            "ATTACH DATABASE ?1 AS private_profiles",
+            [root.join("private/profiles.db").to_string_lossy().as_ref()],
+        )?;
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS deleted_recording(id TEXT PRIMARY KEY)",
+            [],
+        )?;
+        let store = Self {
             db,
             profiles,
             root,
             _lock: lock,
-        })
+        };
+        if let Err(error) = store.clean_deleted_recordings() {
+            eprintln!("Pending meeting audio cleanup: {error}");
+        }
+        Ok(store)
     }
 
     pub fn create_meeting(&self, title: &str) -> Result<String> {
