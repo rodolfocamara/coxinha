@@ -5,6 +5,7 @@ pub(crate) mod data;
 mod meetings;
 pub(crate) mod paths;
 pub(crate) mod search;
+pub(crate) mod transcript;
 pub(crate) mod universal;
 mod write;
 
@@ -20,7 +21,7 @@ use serde_json::{json, Value};
 
 const HELP: &str = "Coxinha cli <command> [--vault DIR] [--data DIR]
   meetings [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--person TEXT] [--category NAME] [--query TEXT] [--limit N]
-  meeting <session-id> [--no-transcript]
+  meeting <session-id> [--no-transcript] [--grep 'a|b'] [--context N] [--from mm:ss] [--to mm:ss]
   search <text> [--limit N]
   activities [--query TEXT]
   add-file <meeting|activity> <id> <path>...
@@ -99,6 +100,32 @@ impl Library {
             .ok_or_else(|| format!("no meeting {id}"))
     }
 
+    /// Spec 0134: the latest successful run, else the live transcript.
+    pub(crate) fn transcript(
+        &self,
+        paths: &Paths,
+        session: &Session,
+    ) -> Option<transcript::Transcript> {
+        self.report(session)
+            .as_ref()
+            .and_then(transcript::from_report)
+            .or_else(|| transcript::from_live(&paths.library(), session.meeting_id.as_deref()?))
+    }
+
+    /// The error of the meeting's latest processing job, when it failed.
+    fn processing_error(&self, session: &Session) -> Option<String> {
+        let meeting = session.meeting_id.as_deref()?;
+        self.db
+            .query_row(
+                "SELECT state, error FROM job WHERE meeting_id=?1 ORDER BY rowid DESC LIMIT 1",
+                [meeting],
+                |r| Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?)),
+            )
+            .ok()
+            .filter(|(state, _)| state == "failed")
+            .map(|(_, error)| error.unwrap_or_else(|| "failed".into()))
+    }
+
     fn report(&self, session: &Session) -> Option<coxinha_core::processing::ProcessingReport> {
         let (meeting, profiles) = (session.meeting_id.as_deref()?, self.profiles.as_ref()?);
         coxinha_core::processing::latest_report(&self.db, profiles, meeting)
@@ -165,14 +192,19 @@ fn list_meetings(paths: &Paths, args: &Args) -> Result<Value, String> {
         query: args.flag("query").map(str::to_string),
     };
     let limit = args.limit(50)?;
-    let found: Vec<Summary> = library
+    let found: Vec<Value> = library
         .summaries(paths)
         .into_iter()
         .filter(|(summary, session)| {
             meetings::keep(summary, meetings::local_day(session), &filters)
         })
-        .map(|(summary, _)| summary)
         .take(limit)
+        .map(|(summary, session)| {
+            let mut value = local_summary(&summary);
+            value["durationMin"] = json!(meetings::duration_min(session));
+            value["transcriptSource"] = json!(library.transcript(paths, session).map(|t| t.source));
+            value
+        })
         .collect();
     Ok(json!({ "count": found.len(), "meetings": found }))
 }
@@ -185,7 +217,6 @@ fn meeting(paths: &Paths, args: &Args) -> Result<Value, String> {
         .into_iter()
         .find(|(_, s)| s.id == id)
         .ok_or_else(|| format!("no meeting {id}"))?;
-    let report = library.report(session);
     let files = files::list_readonly(&paths.vault, &item_of(session))?;
     let titles = data::notes(paths).unwrap_or_default();
     let linked: Vec<Value> = links::list(&paths.vault, Some(id), None)?
@@ -200,15 +231,35 @@ fn meeting(paths: &Paths, args: &Args) -> Result<Value, String> {
             })
         })
         .collect();
-    let transcript = (!args.switch("no-transcript"))
-        .then(|| report.as_ref().map(meetings::transcript))
-        .flatten();
+    let found = library.transcript(paths, session);
+    let window = transcript::Window {
+        terms: args
+            .flag("grep")
+            .map(transcript::Window::terms)
+            .unwrap_or_default(),
+        context: args.count("context", 0)?,
+        from_ms: args.flag("from").map(transcript::parse_clock).transpose()?,
+        to_ms: args.flag("to").map(transcript::parse_clock).transpose()?,
+    };
+    let (text, matched) = match (&found, args.switch("no-transcript")) {
+        (Some(t), false) if window.is_whole() => (Some(transcript::render(&t.lines)), None),
+        (Some(t), false) => {
+            let (text, hits) = transcript::select(&t.lines, &window);
+            (Some(text), (!window.terms.is_empty()).then_some(hits))
+        }
+        _ => (None, None),
+    };
     Ok(json!({
-        "meeting": summary,
+        "meeting": local_summary(&summary),
+        "durationMin": meetings::duration_min(session),
         "notes": meetings::note_text(paths, session),
         "summary": library.generated_summary(session),
-        "hasTranscript": meetings::has_report(&report),
-        "transcript": transcript,
+        "hasTranscript": found.is_some(),
+        "transcriptSource": found.as_ref().map(|t| t.source),
+        "transcriptLines": found.as_ref().map(|t| t.lines.len()),
+        "processingError": library.processing_error(session),
+        "transcript": text,
+        "matches": matched,
         "files": files,
         "activities": linked,
     }))
@@ -216,8 +267,31 @@ fn meeting(paths: &Paths, args: &Args) -> Result<Value, String> {
 
 fn search(paths: &Paths, args: &Args) -> Result<Value, String> {
     let query = args.arg(0, "search text")?;
-    let hits = search::search(paths, query, args.limit(20)?)?;
+    let hits: Vec<Value> = search::search(paths, query, args.limit(20)?)?
+        .into_iter()
+        .map(|hit| {
+            let mut value = json!(hit);
+            localize(&mut value);
+            value
+        })
+        .collect();
     Ok(json!({ "count": hits.len(), "results": hits }))
+}
+
+/// `startsAt` and `endsAt` in local time with the offset, for the CLI only:
+/// the app's universal search keeps the stored instants.
+fn localize(value: &mut Value) {
+    for key in ["startsAt", "endsAt"] {
+        if let Some(local) = value[key].as_str().and_then(meetings::local_time) {
+            value[key] = json!(local);
+        }
+    }
+}
+
+fn local_summary(summary: &Summary) -> Value {
+    let mut value = json!(summary);
+    localize(&mut value);
+    value
 }
 
 /// Meeting notes and daily notes are not activities.
