@@ -162,12 +162,11 @@ fn scan(
         let generated = library
             .generated_summary(session)
             .and_then(|v| v["markdown"].as_str().map(str::to_string));
-        let report = library.report(session);
-        let transcript = report.as_ref().map(meetings::transcript);
-        let lines = report
-            .as_ref()
-            .map(coxinha_core::processing::named_lines)
+        let lines = library
+            .transcript(paths, session)
+            .map(|t| t.lines)
             .unwrap_or_default();
+        let transcript = (!lines.is_empty()).then(|| super::transcript::render(&lines));
         let mut people = summary.participants.clone();
         people.extend(summary.organizer.clone());
         let mut found = matches(
