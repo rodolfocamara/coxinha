@@ -219,3 +219,4 @@ Pending decisions that block or shape the implementation.
 - [0132 — Fixes from the first Windows validation](0132-windows-validation-fixes.md) — in-progress
 - [0133 — Context menus](0133-context-menus.md) — implemented, native acceptance pending
 - [0134 — CLI reads the live transcript, filters lines, prints local time](0134-cli-live-transcript-and-grep.md) — in-progress
+- [0135 — Meetings up to eight hours get speaker separation](0135-long-meetings-processing.md) — in-progress
