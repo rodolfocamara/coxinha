@@ -165,7 +165,7 @@ pub fn processing_config(dir: &Path) -> anyhow::Result<serde_json::Value> {
         },
         "parameters": {
             "transcript": "live",
-            "maximum_duration_seconds": 7200,
+            "maximum_duration_seconds": coxinha_core::speech::MAX_DURATION_SECONDS,
             "embedding_family": "WeSpeaker/wespeaker-voxceleb-resnet34-LM",
             "embedding_revision": "f0c48c298fd835726c27956a5d617bad7115627e",
         }
