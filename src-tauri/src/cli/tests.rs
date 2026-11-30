@@ -392,3 +392,126 @@ fn shows_and_searches_the_generated_summary() {
     let found = f.run(&["search", "orcamento"]).unwrap();
     assert_eq!(found["results"][0]["matches"][0]["field"], "summary");
 }
+
+/// A recording whose processing failed, with only the live transcript (spec 0134).
+fn live_fixture() -> Fixture {
+    let f = fixture();
+    let meeting = "7c7c52be-2466-46fd-8633-ce53a4a879a3";
+    let library = Path::new(&f.data).join("meeting-library");
+    let db = Connection::open(library.join("meetings.db")).unwrap();
+    db.execute_batch(&format!(
+        "INSERT INTO meeting(id,title,created_at,capture_state) VALUES('{meeting}','Longa','2026-11-29 13:00:00','finished');
+         INSERT INTO session(id,title,starts_at,ends_at,status,origin,meeting_id)
+           VALUES('s3','Analise','2026-11-29T13:00:00Z','2026-11-29T15:15:00Z','planned','manual','{meeting}');
+         INSERT INTO job(id,meeting_id,identity_key,stage,input_json,state,error)
+           VALUES('j3','{meeting}','k3','local-processing','{{}}','failed','Track exceeds duration');"
+    ))
+    .unwrap();
+    let live = library.join("raw").join(meeting).join("outputs/live");
+    std::fs::create_dir_all(&live).unwrap();
+    let rows = [
+        ("Mic", 0, ""),
+        ("Mic", 114_000, "Como estão as coisas na Argentina, Miguel?"),
+        ("Output", 121_000, "Buenos Aires está quente"),
+        ("Output", 200_000, "a versão sobe de sexta para sábado"),
+        ("Mic", 3_700_000, "e o México?"),
+    ];
+    let body: String = rows
+        .iter()
+        .enumerate()
+        .map(|(i, (track, ms, text))| {
+            json!({ "track": track, "startFrame": i * 1000, "endFrame": i * 1000 + 999,
+                    "startMs": ms, "endMs": ms + 5000, "text": text })
+            .to_string()
+                + "\n"
+        })
+        .collect();
+    std::fs::write(live.join("transcript.jsonl"), body).unwrap();
+    f
+}
+
+#[test]
+fn falls_back_to_the_live_transcript_when_processing_failed() {
+    let f = live_fixture();
+    let detail = f.run(&["meeting", "s3"]).unwrap();
+    assert_eq!(detail["hasTranscript"], true);
+    assert_eq!(detail["transcriptSource"], "live");
+    assert_eq!(detail["transcriptLines"], 4);
+    assert_eq!(detail["processingError"], "Track exceeds duration");
+    assert_eq!(detail["durationMin"], 135);
+    let text = detail["transcript"].as_str().unwrap();
+    assert!(text.starts_with("[01:54] mic: Como estão as coisas na Argentina, Miguel?"));
+    assert!(text.ends_with("[61:40] mic: e o México?"));
+    let final_run = f.run(&["meeting", "s1", "--no-transcript"]).unwrap();
+    assert_eq!(final_run["transcriptSource"], "final");
+    assert!(final_run["processingError"].is_null());
+
+    let listed = f.run(&["meetings", "--query", "analise"]).unwrap();
+    assert_eq!(listed["meetings"][0]["transcriptSource"], "live");
+    assert_eq!(listed["meetings"][0]["durationMin"], 135);
+    let retro = f.run(&["meetings", "--query", "retro"]).unwrap();
+    assert!(retro["meetings"][0]["transcriptSource"].is_null());
+
+    let found = f.run(&["search", "buenos aires"]).unwrap();
+    assert_eq!(found["results"][0]["id"], "s3");
+    assert_eq!(found["results"][0]["matches"][0]["field"], "transcript");
+    assert_eq!(found["results"][0]["matches"][0]["atMs"], 121_000);
+}
+
+#[test]
+fn greps_terms_with_context_and_a_time_window() {
+    let f = live_fixture();
+    let one = f.run(&["meeting", "s3", "--grep", "mexico|SEXTA"]).unwrap();
+    assert_eq!(one["matches"], 2);
+    assert_eq!(
+        one["transcript"],
+        "[03:20] output: a versão sobe de sexta para sábado\n[61:40] mic: e o México?"
+    );
+    let around = f
+        .run(&["meeting", "s3", "--grep", "buenos", "--context", "1"])
+        .unwrap();
+    assert_eq!(around["transcript"].as_str().unwrap().lines().count(), 3);
+    let window = f
+        .run(&["meeting", "s3", "--from", "2:00", "--to", "1:00:00"])
+        .unwrap();
+    assert_eq!(
+        window["transcript"],
+        "[02:01] output: Buenos Aires está quente\n[03:20] output: a versão sobe de sexta para sábado"
+    );
+    assert!(window["matches"].is_null());
+    let gap = f
+        .run(&["meeting", "s3", "--grep", "argentina|mexico"])
+        .unwrap();
+    assert_eq!(
+        gap["transcript"],
+        "[01:54] mic: Como estão as coisas na Argentina, Miguel?\n…\n[61:40] mic: e o México?"
+    );
+    assert!(f.run(&["meeting", "s3", "--from", "1:99"]).is_err());
+    assert!(f.run(&["meeting", "s3", "--context", "x"]).is_err());
+}
+
+#[test]
+fn prints_times_in_local_time_with_the_offset() {
+    use chrono::TimeZone;
+    let f = fixture();
+    let listed = f.run(&["meetings", "--query", "atlas"]).unwrap();
+    let start = listed["meetings"][0]["startsAt"].as_str().unwrap();
+    let parsed = chrono::DateTime::parse_from_rfc3339(start).unwrap();
+    assert_eq!(
+        parsed.offset().local_minus_utc(),
+        chrono::Local
+            .from_utc_datetime(&parsed.naive_utc())
+            .offset()
+            .local_minus_utc()
+    );
+    assert_eq!(
+        parsed.with_timezone(&chrono::Utc).to_rfc3339(),
+        "2026-11-03T13:00:00+00:00"
+    );
+    let end = listed["meetings"][0]["endsAt"].as_str().unwrap();
+    assert!(chrono::DateTime::parse_from_rfc3339(end).is_ok());
+    let detail = f.run(&["meeting", "s1", "--no-transcript"]).unwrap();
+    assert_eq!(detail["meeting"]["startsAt"], start);
+    let found = f.run(&["search", "atlas"]).unwrap();
+    assert_eq!(found["results"][0]["startsAt"], start);
+}

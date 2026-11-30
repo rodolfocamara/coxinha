@@ -2,7 +2,6 @@
 use super::data::{self, CalendarEvent, Session};
 use crate::calendar::Candidate;
 use chrono::{DateTime, Local, NaiveDate, Utc};
-use coxinha_core::processing::ProcessingReport;
 use serde::Serialize;
 
 const MATCH_WINDOW_MINUTES: i64 = 30;
@@ -174,11 +173,6 @@ pub fn keep(summary: &Summary, day: Option<NaiveDate>, f: &Filters) -> bool {
     true
 }
 
-/// "[mm:ss] Name: text", corrections applied, names only when confirmed.
-pub fn transcript(report: &ProcessingReport) -> String {
-    coxinha_core::processing::named_transcript(report)
-}
-
 /// Up to `width` characters around the first match, on one line.
 pub fn snippet(text: &str, query: &str, width: usize) -> Option<String> {
     let folded: Vec<char> = fold(text).chars().collect();
@@ -205,8 +199,15 @@ pub fn snippet(text: &str, query: &str, width: usize) -> Option<String> {
     Some(out)
 }
 
-pub fn has_report(report: &Option<ProcessingReport>) -> bool {
-    report.as_ref().is_some_and(|r| !r.segments.is_empty())
+/// An instant as local RFC 3339 with the offset, e.g. `2026-11-29T10:00:00-03:00`.
+pub fn local_time(value: &str) -> Option<String> {
+    instant(value).map(|t| t.with_timezone(&Local).to_rfc3339())
+}
+
+/// Scheduled or recorded length in whole minutes, when both ends are known.
+pub fn duration_min(session: &Session) -> Option<i64> {
+    let end = session.ends_at.as_deref().and_then(instant)?;
+    Some((end - start(session)?).num_minutes()).filter(|m| *m >= 0)
 }
 
 pub fn note_text(paths: &super::paths::Paths, session: &Session) -> Option<String> {
