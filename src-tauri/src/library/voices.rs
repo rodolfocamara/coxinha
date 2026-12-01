@@ -24,6 +24,12 @@ pub(super) struct Voices {
     /// Meetings whose batch hit a storage error in this session.
     skipped: BTreeSet<String>,
 }
+impl Voices {
+    /// A verification hashes and decodes raw tracks off the actor.
+    pub(super) fn verifying(&self) -> bool {
+        self.verify.is_some()
+    }
+}
 
 pub(super) enum VoiceAction {
     Reject {

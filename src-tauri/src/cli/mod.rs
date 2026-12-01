@@ -1,6 +1,7 @@
 //! `Coxinha cli …` (spec 0106): JSON access to meetings for scripts and AI
 //! agents. Reads are read-only; writes go through the app's item rules.
 mod args;
+pub(crate) mod audio;
 pub(crate) mod data;
 mod meetings;
 pub(crate) mod paths;
@@ -9,6 +10,8 @@ pub(crate) mod transcript;
 pub(crate) mod universal;
 mod write;
 
+#[cfg(test)]
+mod audio_tests;
 #[cfg(test)]
 mod tests;
 
@@ -27,7 +30,9 @@ const HELP: &str = "Coxinha cli <command> [--vault DIR] [--data DIR]
   add-file <meeting|activity> <id> <path>...
   add-ref <meeting|activity> <id> <path-or-url> [--label TEXT]
   link <session-id> <note-id>
-  unlink <session-id> <note-id>";
+  unlink <session-id> <note-id>
+  audio <session-id>
+  keep-audio <session-id> [--off]";
 
 /// True when the process was started as `Coxinha cli …`.
 pub fn requested() -> bool {
@@ -70,6 +75,8 @@ pub fn run(raw: &[String]) -> Result<Value, String> {
         "search" => search(&paths, &args),
         "activities" => activities(&paths, &args),
         "add-file" | "add-ref" | "link" | "unlink" => write::run(&paths, &args),
+        "audio" => audio::audio(&paths, &args),
+        "keep-audio" => audio::keep(&paths, &args),
         other => Err(format!("unknown command {other}; run help")),
     }
 }

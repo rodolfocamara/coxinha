@@ -298,7 +298,15 @@
       },
       "heading": "Atalhos de teclado"
     },
-    "loading": "Carregando preferências…"
+    "loading": "Carregando preferências…",
+    "audioRetention": {
+      "title": "Apagar o áudio das reuniões automaticamente",
+      "hint": "O áudio gravado é apagado depois do prazo abaixo, contado a partir do processamento da reunião. Transcrição, notas e resumo continuam. Desligue para guardar todo o áudio.",
+      "days": "Dias de guarda do áudio",
+      "daysHint": "Entre {{min}} e {{max}} dias. Uma reunião marcada com \"Manter áudio\" nunca é apagada.",
+      "error": "Não foi possível salvar a configuração de áudio: {{error}}",
+      "loadError": "A retenção de áudio está indisponível: {{error}}"
+    }
   },
   "calendar": {
     "accountChanged": "A conta da conexão mudou. Desconecte e conecte novamente.",
@@ -702,7 +710,7 @@
     "copyPath": "Copiar caminho da pasta",
     "copied": "Caminho copiado",
     "copyFailed": "Não foi possível copiar. Selecione o caminho acima.",
-    "originals": "O áudio original permanece no computador. O tamanho não inclui modelos nem transcrições.",
+    "originals": "O tamanho conta só o áudio; modelos e transcrições ficam de fora.",
     "liveBytes": "Tamanho escrito em disco neste momento; o último bloco ainda pode estar aguardando confirmação de salvamento. Pausas não contam no áudio gravado.",
     "listen": "Ouvir reunião",
     "pause": "Pausar áudio da reunião",
@@ -740,5 +748,15 @@
   },
   "agenda": {
     "title": "Agenda"
+  },
+  "audioRetention": {
+    "keep": "Manter áudio",
+    "kept": "Áudio mantido até você desmarcar.",
+    "forever": "Áudio mantido: a remoção automática está desligada.",
+    "afterProcessing_one": "O áudio é apagado {{count}} dia depois do processamento.",
+    "afterProcessing_other": "O áudio é apagado {{count}} dias depois do processamento.",
+    "until": "Áudio guardado até {{date}}.",
+    "removed": "Áudio apagado em {{date}}, no fim do prazo de retenção. Transcrição e notas continuam.",
+    "error": "Não foi possível alterar: {{error}}"
   }
 }

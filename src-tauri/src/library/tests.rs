@@ -68,6 +68,7 @@ fn playback_rejects_symlink_to_private_file_even_with_valid_checksum() {
         error: None,
         finalization_failed: None,
         live: Default::default(),
+        retention: Default::default(),
         root: Default::default(),
         voices: Default::default(),
     };
@@ -232,6 +233,7 @@ fn failed_finalization_blocks_exit_until_matching_recovery() {
         error: None,
         finalization_failed: Some("unrecovered-recording".into()),
         live: Default::default(),
+        retention: Default::default(),
         root: Default::default(),
         voices: Default::default(),
     };
@@ -270,6 +272,7 @@ fn explicit_exit_after_failed_finalization_preserves_raw_and_next_start_recovery
         error: None,
         finalization_failed: Some(id.clone()),
         live: Default::default(),
+        retention: Default::default(),
         root: Default::default(),
         voices: Default::default(),
     };
