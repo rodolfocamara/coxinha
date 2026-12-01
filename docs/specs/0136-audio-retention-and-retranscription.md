@@ -100,6 +100,6 @@ deleted.
   (`library::retention` tests; Ajustes row in `AudioRetentionRows` tests)
 - [x] `audio` and `keep-audio` report and change the state while the app
   holds the library lock. (`cli::audio_tests`)
-- [ ] Windows are cut at the quietest point, silence is skipped and a
-  language outside the allowed list is never chosen. (`whisper` tests)
+- [x] Windows are cut at the quietest point, silence is skipped and a
+  language outside the allowed list is never chosen. (`retranscribe` tests; output format in `cli::retranscribe` tests)
 - [ ] Owner: the three Israel meetings re-transcribed with Hebrew text.
