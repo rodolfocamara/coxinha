@@ -74,13 +74,14 @@ deleted.
   `removedAt`).
 - `coxinha-cli keep-audio <session-id> [--off]`.
 - `coxinha-cli retranscribe <session-id> --model <ggml whisper> [--languages
-  pt,en,es,he | --language he] [--track mic|output|both] [--threads N]`:
+  pt,en,es,he | --language he] [--track mic|output|both] [--threads N] [--beam N]`:
   transcribes the raw tracks again with whisper.cpp and saves
   `retranscription-<languages>-<timestamp>.md` among the meeting's files.
   Each window of about 30 s, cut at the quietest moment, gets its own
   language: whisper's language detection restricted to `--languages`. One
   `--language` decodes everything in that language. Windows that are mostly
-  silence are skipped. Nothing is written to `meetings.db`.
+  silence are skipped. Decoding is greedy unless `--beam` asks for beam
+  search. Nothing is written to `meetings.db`.
 
 ## Acceptance criteria
 

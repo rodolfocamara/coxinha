@@ -96,12 +96,13 @@ mod engine {
     };
 
     /// `languages` with one entry decodes everything in it; with several,
-    /// each window takes the most probable of them.
+    /// each window takes the most probable of them. `beam` 1 is greedy.
     pub fn transcribe(
         model: &std::path::Path,
         samples: &[f32],
         languages: &[String],
         threads: usize,
+        beam: usize,
         mut progress: impl FnMut(usize, usize),
     ) -> Result<Vec<Segment>> {
         let mut known: Vec<&'static str> = Vec::new();
@@ -137,9 +138,13 @@ mod engine {
                 })
                 .context("no allowed language detected")?
             };
-            let mut params = FullParams::new(SamplingStrategy::BeamSearch {
-                beam_size: 5,
-                patience: -1.0,
+            let mut params = FullParams::new(if beam > 1 {
+                SamplingStrategy::BeamSearch {
+                    beam_size: i32::try_from(beam)?,
+                    patience: -1.0,
+                }
+            } else {
+                SamplingStrategy::Greedy { best_of: 1 }
             });
             params.set_language(Some(language));
             params.set_n_threads(i32::try_from(threads)?);
