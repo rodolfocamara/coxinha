@@ -35,7 +35,7 @@ const HELP: &str = "Coxinha cli <command> [--vault DIR] [--data DIR]
   unlink <session-id> <note-id>
   audio <session-id>
   keep-audio <session-id> [--off]
-  retranscribe <session-id> --model FILE [--languages pt,en,es,he | --language he] [--track mic|output|both] [--threads N]";
+  retranscribe <session-id> --model FILE [--languages pt,en,es,he | --language he] [--track mic|output|both] [--threads N] [--beam N]";
 
 /// True when the process was started as `Coxinha cli …`.
 pub fn requested() -> bool {

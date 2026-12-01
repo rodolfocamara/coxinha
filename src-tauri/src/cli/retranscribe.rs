@@ -36,6 +36,7 @@ pub fn run(paths: &Paths, args: &Args) -> Result<Value, String> {
         Some(_) => args.count("threads", 0)?.max(1),
         None => std::thread::available_parallelism().map_or(4, |n| n.get()),
     };
+    let beam = args.count("beam", 1)?.clamp(1, 8);
     let recording = audio::recording(paths, session)?;
     if coxinha_core::store::retention::removed(&paths.library(), &recording.id) {
         return Err(coxinha_core::store::retention::REMOVED.into());
@@ -51,7 +52,7 @@ pub fn run(paths: &Paths, args: &Args) -> Result<Value, String> {
         eprintln!("{id}: reading {}", path.display());
         let samples = coxinha_core::speech::track_16k(&path).map_err(|e| format!("{e:#}"))?;
         let segments =
-            retranscribe::transcribe(&model, &samples, &languages, threads, |done, all| {
+            retranscribe::transcribe(&model, &samples, &languages, threads, beam, |done, all| {
                 if done % 20 == 0 || done == all {
                     eprintln!("{id}: window {done}/{all}");
                 }
@@ -84,6 +85,7 @@ pub fn run(paths: &Paths, args: &Args) -> Result<Value, String> {
         "linesByLanguage": counts,
         "seconds": started.elapsed().as_secs(),
         "threads": threads,
+        "beam": beam,
     }))
 }
 
