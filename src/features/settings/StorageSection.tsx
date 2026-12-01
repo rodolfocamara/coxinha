@@ -11,6 +11,7 @@ import { useAppStore } from '../../lib/store';
 import { Alert, Badge, Button, Input } from '../../components/ui';
 import { SettingsRebuildError } from './SettingsRebuildError';
 import { SettingsCard, SettingsRow, SettingsSection } from './controls';
+import { AudioRetentionRows } from './AudioRetentionRows';
 
 type SaveState =
   | { kind: 'idle' }
@@ -219,6 +220,7 @@ export function StorageSection({
             ) : null
           }
         />
+        <AudioRetentionRows />
       </SettingsCard>
     </SettingsSection>
   );

@@ -39,6 +39,7 @@ file. Lean format (look at any existing ADR as a template).
 | 0023 | [Opt-in automatic recording of detected calls](./0023-opt-in-automatic-call-recording.md) | Accepted |
 | 0024 | [Meeting titles from a user-owned LLM over SSH](./0024-user-owned-llm-over-ssh-for-titles.md) | Accepted |
 | 0025 | [Closing the window hides Coxinha to the tray](./0025-close-hides-to-tray.md) | Accepted |
+| 0026 | [Raw meeting audio has a retention period](./0026-raw-audio-retention.md) | Accepted |
 
 ## Template
 
