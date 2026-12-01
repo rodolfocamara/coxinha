@@ -180,7 +180,15 @@
       "diagnosticError": "Diagnostics unavailable.",
       "vaultSwitch": "Folder switching is disabled: this version keeps its initial storage. Existing files remain in their current folder."
     },
-    "loading": "Loading preferences…"
+    "loading": "Loading preferences…",
+    "audioRetention": {
+      "title": "Remove meeting audio automatically",
+      "hint": "Recorded audio is deleted after the period below, counted from when the meeting is processed. Transcripts, notes and summaries stay. Turn off to keep all audio.",
+      "days": "Days to keep audio",
+      "daysHint": "Between {{min}} and {{max}} days. A meeting marked \"Keep audio\" is never removed.",
+      "error": "Could not save the audio setting: {{error}}",
+      "loadError": "Audio retention is unavailable: {{error}}"
+    }
   },
   "editor": {
     "loading": "Loading note…",
@@ -777,7 +785,7 @@
     "copyPath": "Copy folder path",
     "copied": "Path copied",
     "copyFailed": "Could not copy. Select the path above.",
-    "originals": "Original local audio is preserved. Sizes exclude models and transcripts.",
+    "originals": "Sizes are audio only; models and transcripts are not counted.",
     "liveBytes": "Size currently written to disk; the last block may still be awaiting a durable checkpoint. Pauses are excluded from recorded audio.",
     "listen": "Listen to meeting",
     "pause": "Pause meeting audio",
@@ -812,5 +820,15 @@
   },
   "recordingLayout": {
     "transport": "Recording actions"
+  },
+  "audioRetention": {
+    "keep": "Keep audio",
+    "kept": "Audio kept until you turn this off.",
+    "forever": "Audio is kept: automatic removal is off.",
+    "afterProcessing_one": "Audio is removed {{count}} day after processing.",
+    "afterProcessing_other": "Audio is removed {{count}} days after processing.",
+    "until": "Audio is kept until {{date}}.",
+    "removed": "Audio removed on {{date}}, after the retention period. Transcript and notes remain.",
+    "error": "Could not change: {{error}}"
   }
 }

@@ -123,8 +123,10 @@ pub fn run() {
             {
                 let settings = library::load_live_settings(app.handle());
                 let live = app.state::<library::Library>().inner().clone();
+                let retention = library::load_audio_retention(app.handle()).policy();
                 tauri::async_runtime::spawn(async move {
                     let _ = live.configure_live(settings).await;
+                    let _ = live.configure_retention(retention).await;
                 });
             }
             #[cfg(target_os = "linux")]
@@ -316,6 +318,9 @@ pub fn build_specta() -> tauri_specta::Builder<tauri::Wry> {
             auto_record::auto_record_keep,
             library::live_settings,
             library::set_live_settings,
+            library::audio_retention_settings,
+            library::set_audio_retention_settings,
+            library::library_keep_audio,
             library::library_calendar_matches,
             library::universal_search,
             library::library_resolve_calendar_match,

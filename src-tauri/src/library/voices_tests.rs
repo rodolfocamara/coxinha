@@ -68,6 +68,7 @@ fn worker(store: Store) -> Worker {
         error: None,
         finalization_failed: None,
         live: Default::default(),
+        retention: Default::default(),
         root: Default::default(),
         voices: Default::default(),
         resume: Default::default(),

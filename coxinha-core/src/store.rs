@@ -8,6 +8,8 @@ pub mod session;
 pub mod transcript_summary;
 
 pub mod meeting_summary;
+
+pub mod retention;
 pub use meeting_summary::{read_summary, StoredSummary};
 
 #[derive(Clone, Copy)]

@@ -4,7 +4,8 @@
 
 - **Hybrid truth (ADR-0018).** Notes remain Markdown with a rebuildable index.
   New meetings use immutable raw files/manifests plus canonical meetings.db;
-  private/profiles.db holds confirmed voices. Never delete these as cache.
+  private/profiles.db holds confirmed voices. Never delete these as cache;
+  processed audio tracks go only through the retention policy (ADR-0026).
 - **Knowledge vs Memory.** User-authored + unambiguous-derived data
   lives in *Knowledge* (the vault files + SQLite view). AI-derived
   facts / preferences / embeddings live in *Memory* — always
