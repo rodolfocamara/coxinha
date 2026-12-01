@@ -54,6 +54,7 @@ enum Action {
     LiveConfigure(live::LiveSettings),
     LivePause(bool),
     LiveResume(String),
+    Retention(retention::RetentionAction),
     Shutdown {
         allow_interrupted: bool,
     },
@@ -69,6 +70,7 @@ struct Worker {
     error: Option<String>,
     finalization_failed: Option<String>,
     live: live::LiveSlot,
+    retention: retention::RetentionSlot,
     root: PathBuf,
     voices: voices::Voices,
 }
@@ -107,6 +109,7 @@ impl Library {
                     error: None,
                     finalization_failed: None,
                     live: live_slot,
+                    retention: Default::default(),
                     root: worker_root,
                     voices: Default::default(),
                 };
@@ -284,6 +287,7 @@ impl Worker {
                 }
                 self.detail(&id)
             }
+            Action::Retention(action) => self.retention_action(action),
             action @ (Action::LiveConfigure(_) | Action::LivePause(_) | Action::LiveResume(_)) => {
                 self.live_action(action)
             }
@@ -299,6 +303,7 @@ impl Worker {
         self.pump_resume();
         self.pump_backlog();
         self.pump_voices();
+        self.pump_retention();
         #[cfg(target_os = "linux")]
         self.pump_capture();
     }
@@ -328,6 +333,8 @@ mod commands;
 mod note_deletion;
 pub(crate) mod photos;
 mod processing;
+mod retention;
+pub use retention::*;
 mod sessions;
 mod summaries;
 mod voices;

@@ -46,6 +46,11 @@ impl Drop for ComparisonTask {
         }
     }
 }
+impl CurationState {
+    pub(super) fn comparing(&self) -> bool {
+        self.task.is_some()
+    }
+}
 impl Worker {
     pub(super) fn dispatch(&mut self, request: Request) -> Option<ShutdownReply> {
         match request.action {

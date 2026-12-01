@@ -4,6 +4,7 @@ import { useBoundedPlayback } from './useBoundedPlayback';
 import { useJointPlayback } from './useJointPlayback';
 import { JointPlaybackControls } from './JointPlaybackControls';
 import { RecordingInformation } from './RecordingInformation';
+import { AudioRetention } from './AudioRetention';
 import { ProcessingPanel } from './ProcessingPanel';
 import {
   library,
@@ -122,6 +123,9 @@ export function RecordingDetail({
             status.processing?.meetingId === detail.meeting.id ? status.processing.phase : undefined
           }
         />
+      )}
+      {!compact && detail.retention && active?.meetingId !== detail.meeting.id && (
+        <AudioRetention meetingId={detail.meeting.id} retention={detail.retention} />
       )}
       <>
         {!compact && <p className="text-sm">{key(`state.${detail.meeting.captureState}`)}</p>}
