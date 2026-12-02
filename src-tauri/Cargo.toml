@@ -165,7 +165,7 @@ stt-tagarela-shared = ["stt-tagarela", "coxinha-core/stt-tagarela-shared"]
 # GPU acceleration (each engine picks what it needs)
 cuda = ["whisper-rs/cuda"]
 metal = ["whisper-rs/metal"]
-vulkan = ["whisper-rs/vulkan"]
+vulkan = ["whisper-rs/vulkan", "coxinha-core/gpu-vulkan"]
 
 # Local meeting CPU pipeline
 local-processing = ["stt-whisper", "coxinha-core/local-processing"]

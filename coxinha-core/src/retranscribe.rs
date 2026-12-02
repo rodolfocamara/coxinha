@@ -12,6 +12,8 @@ const MAX_SECONDS: usize = 30;
 /// Cuts are searched in the last part of each window.
 const SEARCH_SECONDS: usize = 8;
 const FRAME: usize = RATE / 10;
+/// Speech spans closer than this share a window.
+const GAP: usize = 2 * RATE;
 /// About -50 dBFS: below this a window is treated as silence and skipped,
 /// which also avoids whisper's invented sentences on empty audio.
 const SILENCE_RMS: f32 = 0.003;
@@ -83,99 +85,76 @@ pub fn parse_languages(list: &str) -> Result<Vec<String>> {
     Ok(codes)
 }
 
-#[cfg(feature = "stt-whisper")]
-pub use engine::transcribe;
-
-#[cfg(feature = "stt-whisper")]
-mod engine {
-    use super::*;
-    use anyhow::Context;
-    use whisper_rs::{
-        get_lang_id, get_lang_str, FullParams, SamplingStrategy, WhisperContext,
-        WhisperContextParameters,
-    };
-
-    /// `languages` with one entry decodes everything in it; with several,
-    /// each window takes the most probable of them. `beam` 1 is greedy.
-    pub fn transcribe(
-        model: &std::path::Path,
-        samples: &[f32],
-        languages: &[String],
-        threads: usize,
-        beam: usize,
-        mut progress: impl FnMut(usize, usize),
-    ) -> Result<Vec<Segment>> {
-        let mut known: Vec<&'static str> = Vec::new();
-        for code in languages {
-            let id =
-                get_lang_id(code).with_context(|| format!("whisper has no language {code}"))?;
-            known.push(get_lang_str(id).context("language id without a code")?);
+/// Speech spans (samples) into windows for one decoder pass each: spans
+/// closer than `GAP` join while the window stays under 30 s; a longer span is
+/// cut at its quietest frames.
+pub fn group(samples: &[f32], speech: &[(usize, usize)]) -> Vec<(usize, usize)> {
+    let mut out: Vec<(usize, usize)> = Vec::new();
+    for &(start, end) in speech {
+        let (start, end) = (start.min(samples.len()), end.min(samples.len()));
+        if start >= end {
+            continue;
         }
-        let mut options = WhisperContextParameters::default();
-        options.use_gpu(false);
-        let context = WhisperContext::new_with_params(
-            model.to_str().context("non UTF-8 model path")?,
-            options,
-        )?;
-        let mut state = context.create_state()?;
-        let threads = threads.max(1);
-        let bounds = windows(samples);
-        let mut segments = Vec::new();
-        for (index, (start, end)) in bounds.iter().copied().enumerate() {
-            progress(index, bounds.len());
-            let window = &samples[start..end];
-            if silent(window) {
+        if let Some(last) = out.last_mut() {
+            if start.saturating_sub(last.1) <= GAP && end - last.0 <= MAX_SECONDS * RATE {
+                last.1 = end;
                 continue;
             }
-            let language = if known.len() == 1 {
-                known[0]
-            } else {
-                state.pcm_to_mel(window, threads)?;
-                let (_, probabilities) = state.lang_detect(0, threads)?;
-                pick(&known, |code| {
-                    let id = usize::try_from(get_lang_id(code)?).ok()?;
-                    probabilities.get(id).copied()
-                })
-                .context("no allowed language detected")?
-            };
-            let mut params = FullParams::new(if beam > 1 {
-                SamplingStrategy::BeamSearch {
-                    beam_size: i32::try_from(beam)?,
-                    patience: -1.0,
-                }
-            } else {
-                SamplingStrategy::Greedy { best_of: 1 }
-            });
-            params.set_language(Some(language));
-            params.set_n_threads(i32::try_from(threads)?);
-            params.set_no_context(true);
-            params.set_suppress_blank(true);
-            params.set_print_progress(false);
-            params.set_print_realtime(false);
-            params.set_print_special(false);
-            params.set_print_timestamps(false);
-            state.full(params, window)?;
-            let offset = (start * 1000 / RATE) as u64;
-            let length = ((end - start) * 1000 / RATE) as u64;
-            for i in 0..state.full_n_segments() {
-                let segment = state.get_segment(i).context("missing whisper segment")?;
-                let text = segment.to_str_lossy()?.trim().to_owned();
-                let from = (segment.start_timestamp().max(0) as u64 * 10).min(length);
-                let to = (segment.end_timestamp().max(0) as u64 * 10).min(length);
-                if !text.is_empty() && from < to {
-                    segments.push(Segment {
-                        start_ms: offset + from,
-                        end_ms: offset + to,
-                        language: language.into(),
-                        text,
-                    });
-                }
-            }
         }
-        progress(bounds.len(), bounds.len());
-        Ok(segments)
+        if end - start <= MAX_SECONDS * RATE {
+            out.push((start, end));
+        } else {
+            out.extend(
+                windows(&samples[start..end])
+                    .into_iter()
+                    .map(|(a, b)| (start + a, start + b)),
+            );
+        }
     }
+    out
 }
+
+/// One window's outcome: decoded by the large model, or only labelled.
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
+pub struct Window {
+    pub start_ms: u64,
+    pub end_ms: u64,
+    pub language: String,
+    pub decoded: bool,
+}
+
+/// Lines of the live transcript, as (start_ms, end_ms, text) on the raw-track
+/// clock, merged with the decoded windows: a live line whose middle falls in
+/// a decoded window gives way to the decoded text.
+pub fn merge_live(
+    live: &[(u64, u64, String)],
+    windows: &[Window],
+    decoded: Vec<Segment>,
+) -> Vec<Segment> {
+    let replaced = |at: u64| {
+        windows
+            .iter()
+            .any(|w| w.decoded && w.start_ms <= at && at < w.end_ms)
+    };
+    let mut out: Vec<Segment> = live
+        .iter()
+        .filter(|(a, b, text)| !text.trim().is_empty() && !replaced((a + b) / 2))
+        .map(|(a, b, text)| Segment {
+            start_ms: *a,
+            end_ms: *b,
+            language: "live".into(),
+            text: text.trim().into(),
+        })
+        .chain(decoded)
+        .collect();
+    out.sort_by_key(|s| s.start_ms);
+    out
+}
+
+#[cfg(feature = "stt-whisper")]
+mod engine;
+#[cfg(feature = "stt-whisper")]
+pub use engine::{transcribe, Options, Outcome};
 
 #[cfg(test)]
 mod tests {
@@ -221,6 +200,55 @@ mod tests {
         };
         assert_eq!(pick(&["pt", "en", "es", "he"], probabilities), Some("he"));
         assert_eq!(pick(&["xx"], probabilities), None);
+    }
+
+    #[test]
+    fn speech_spans_join_into_windows_under_thirty_seconds() {
+        let samples = vec![0.1f32; 100 * RATE];
+        let s = |a: usize, b: usize| (a * RATE, b * RATE);
+        let grouped = group(&samples, &[s(0, 5), s(6, 10), s(20, 25), s(26, 80)]);
+        assert_eq!(grouped[0], s(0, 10), "a 1 s gap joins, a 10 s gap does not");
+        assert_eq!(grouped[1], s(20, 25));
+        assert!(grouped[2..]
+            .iter()
+            .all(|(a, b)| b - a <= MAX_SECONDS * RATE));
+        assert_eq!(grouped[2].0, 26 * RATE);
+        assert_eq!(grouped.last().unwrap().1, 80 * RATE);
+        assert!(group(&samples, &[(5, 5), (200 * RATE, 300 * RATE)]).is_empty());
+    }
+
+    #[test]
+    fn decoded_windows_replace_the_live_lines_under_them() {
+        let live = vec![
+            (0, 4_000, "bom dia".to_string()),
+            (10_000, 14_000, "Ich habe immer the integration".to_string()),
+            (31_000, 33_000, "  ".to_string()),
+            (40_000, 42_000, "then we go".to_string()),
+        ];
+        let windows = vec![
+            Window {
+                start_ms: 0,
+                end_ms: 5_000,
+                language: "pt".into(),
+                decoded: false,
+            },
+            Window {
+                start_ms: 9_000,
+                end_ms: 20_000,
+                language: "he".into(),
+                decoded: true,
+            },
+        ];
+        let decoded = vec![Segment {
+            start_ms: 9_500,
+            end_ms: 15_000,
+            language: "he".into(),
+            text: "שלום".into(),
+        }];
+        let merged = merge_live(&live, &windows, decoded);
+        let texts: Vec<&str> = merged.iter().map(|s| s.text.as_str()).collect();
+        assert_eq!(texts, vec!["bom dia", "שלום", "then we go"]);
+        assert_eq!(merged[0].language, "live");
     }
 
     #[test]
