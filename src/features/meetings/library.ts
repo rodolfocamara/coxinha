@@ -40,8 +40,19 @@ export type CaptureStatus = {
   /** Grows after each batch of voices remembered from confirmations (spec 0120). */
   voices?: { generation: number };
 };
+/** Spec 0136: unix seconds; null when it does not apply. */
+export type AudioRetention = {
+  enabled: boolean;
+  days: number;
+  keep: boolean;
+  processedSeenAt: number | null;
+  removeAfter: number | null;
+  removedAt: number | null;
+  removedBytes: number | null;
+};
 export type LibraryDetail = {
   storage?: RecordingStorage | null;
+  retention?: AudioRetention | null;
   meeting: LibraryMeeting;
   manifest: null | {
     version: number;
@@ -195,6 +206,8 @@ export const library = {
   stop: () => invoke<CaptureStatus>('library_stop'),
   detail: (meetingId: string) =>
     invoke<LibraryDetail>('library_detail', { meetingId }).then(acceptAudio),
+  keepAudio: (meetingId: string, keep: boolean) =>
+    invoke<null>('library_keep_audio', { meetingId, keep }),
   recover: (meetingId: string) =>
     invoke<LibraryDetail>('library_recover', { meetingId }).then(acceptAudio),
   processing: (meetingId: string, jobId?: string) =>

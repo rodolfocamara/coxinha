@@ -27,6 +27,7 @@ impl Worker {
                 "invalid manifest"
             );
             if self.processing.is_none()
+                && !coxinha_core::store::retention::removed(&self.store.root, id)
                 && matches!(m.state.as_str(), "finished" | "interrupted")
                 && m.tracks.iter().all(|t| t.sha256.is_some())
             {
@@ -40,7 +41,7 @@ impl Worker {
         }
         let storage = super::recording_storage::snapshot(&self.store.root, id, manifest.as_ref());
         Ok(
-            json!({"meeting":meeting,"manifest":manifest,"audio":audio,"storage":storage,"inference":if cfg!(feature="local-processing") {"local"} else {"unavailable"}}),
+            json!({"meeting":meeting,"manifest":manifest,"audio":audio,"storage":storage,"retention":self.retention_status(id),"inference":if cfg!(feature="local-processing") {"local"} else {"unavailable"}}),
         )
     }
 }
