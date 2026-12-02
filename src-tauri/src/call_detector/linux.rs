@@ -94,6 +94,9 @@ pub(super) fn classify(inputs: &[Value], outputs: &[Value]) -> Vec<Candidate> {
             if binary.len() > 256 {
                 continue;
             }
+            // After a package upgrade the running process reports "chrome (deleted)";
+            // it is still the same app, and its other stream may already say "chrome".
+            let binary = binary.strip_suffix(" (deleted)").unwrap_or(binary);
             let binary = binary
                 .rsplit('/')
                 .next()
@@ -143,6 +146,21 @@ mod tests {
     fn stream(binary: &str, pid: u32, role: &str) -> Value {
         json!({"corked":false,"properties":{"application.process.binary":binary,"application.process.id":pid.to_string(),"media.role":role}})
     }
+    #[test]
+    fn binary_replaced_on_disk_still_detects_as_the_same_app() {
+        let input = stream("chrome", 7, "");
+        let output = stream("chrome (deleted)", 7, "");
+        let found = classify(&[input], &[output]);
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].app_name, "Google Chrome");
+        assert_eq!(found[0].process_name, "chrome");
+        let teams = stream("/usr/bin/teams-for-linux (deleted)", 8, "");
+        assert_eq!(
+            classify(std::slice::from_ref(&teams), std::slice::from_ref(&teams))[0].app_name,
+            "Microsoft Teams"
+        );
+    }
+
     #[test]
     fn input_only_never_detects_even_with_communication_metadata() {
         for binary in ["teams-for-linux", "zoom", "chrome", "firefox"] {
