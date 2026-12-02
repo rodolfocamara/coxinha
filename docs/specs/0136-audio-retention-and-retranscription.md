@@ -73,15 +73,26 @@ deleted.
   the retention state (`keep`, `processedSeenAt`, `removeAfter`,
   `removedAt`).
 - `coxinha-cli keep-audio <session-id> [--off]`.
-- `coxinha-cli retranscribe <session-id> --model <ggml whisper> [--languages
-  pt,en,es,he | --language he] [--track mic|output|both] [--threads N] [--beam N]`:
-  transcribes the raw tracks again with whisper.cpp and saves
-  `retranscription-<languages>-<timestamp>.md` among the meeting's files.
-  Each window of about 30 s, cut at the quietest moment, gets its own
-  language: whisper's language detection restricted to `--languages`. One
-  `--language` decodes everything in that language. Windows that are mostly
-  silence are skipped. Decoding is greedy unless `--beam` asks for beam
-  search. Nothing is written to `meetings.db`.
+- `coxinha-cli retranscribe <session-id> --model <ggml whisper>
+  [--detect-model <small ggml>] [--vad-model <silero ggml>] [--languages
+  pt,en,es,he | --language he] [--decode he] [--track mic|output|both]
+  [--from h:mm:ss] [--to h:mm:ss] [--threads N] [--beam N] [--cpu]
+  [--gpu-device N] [--dry-run]`: transcribes the raw tracks again with
+  whisper.cpp and saves `retranscription-<languages>-<timestamp>.md` among
+  the meeting's files. Nothing is written to `meetings.db`.
+  - Windows: Silero VAD speech spans, joined while under 30 s; without
+    `--vad-model`, fixed cuts at the quietest frame minus silent windows.
+  - Language: per window, restricted to `--languages`, named by
+    `--detect-model` (whisper base is enough, research note 2026-12-01) so
+    the large encoder runs once per window; by the decoder without it.
+  - `--decode he`: only windows detected as Hebrew go to the large model
+    (the ivrit-ai fine-tune writes Portuguese in Hebrew letters, so it must
+    never see other languages); every other line comes from the live
+    transcript, marked `live`.
+  - GPU through Vulkan when the build has the `vulkan` feature, falling back
+    to the CPU; `--gpu-device` picks the discrete card on laptops that list
+    the integrated one first. `--dry-run` reports timing without saving.
+  - Decoding is greedy unless `--beam` asks for beam search.
 
 ## Acceptance criteria
 
@@ -101,6 +112,7 @@ deleted.
   (`library::retention` tests; Ajustes row in `AudioRetentionRows` tests)
 - [x] `audio` and `keep-audio` report and change the state while the app
   holds the library lock. (`cli::audio_tests`)
-- [x] Windows are cut at the quietest point, silence is skipped and a
-  language outside the allowed list is never chosen. (`retranscribe` tests; output format in `cli::retranscribe` tests)
+- [x] Windows are cut at the quietest point, speech spans join under 30 s,
+  silence is skipped, a language outside the allowed list is never chosen,
+  and decoded windows replace the live lines under them. (`retranscribe` tests; output format in `cli::retranscribe` tests)
 - [ ] Owner: the three Israel meetings re-transcribed with Hebrew text.
