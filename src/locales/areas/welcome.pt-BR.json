@@ -1,0 +1,29 @@
+{
+  "welcome": {
+    "title": "Bem-vindo ao Coxinha",
+    "lede": "O Coxinha grava suas reuniões, transcreve neste computador e guarda num lugar só o que vem a seguir. Três passos para começar, todos opcionais.",
+    "demoAlt": "Um tour curto: a agenda do dia, as reuniões da semana, o resumo de uma reunião e o quadro de atividades.",
+    "pause": "Pausar demonstração",
+    "play": "Ver demonstração",
+    "done": "feito",
+    "hide": "Esconder estas boas-vindas",
+    "week": {
+      "title": "Conte o que rolou na semana",
+      "hint": "Cole anotações ou escreva livremente; você revisa antes de salvar.",
+      "action": "Contar a semana",
+      "again": "Abrir de novo"
+    },
+    "outlook": {
+      "title": "Conecte o Outlook",
+      "hint": "Sua agenda e os convidados, depois de entrar no navegador.",
+      "waiting": "Termine o login no navegador que abriu.",
+      "action": "Conectar"
+    },
+    "record": {
+      "title": "Grave uma reunião",
+      "hint": "Ou aperte {{chord}} de qualquer lugar, mesmo com a janela escondida.",
+      "action": "Gravar agora",
+      "stop": "Parar gravação"
+    }
+  }
+}

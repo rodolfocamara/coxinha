@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useContextActions, copyContextText } from '../../components/ui/ContextMenu';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays, Plug, RefreshCw, RotateCw, Unplug, X } from 'lucide-react';
@@ -25,6 +26,8 @@ type Props = {
 export function OutlookConnectionCard({ connection, onOpenAgenda, titleId }: Props) {
   const { t } = useTranslation();
   const c = connection;
+  // Fields mount only on request so the default flow is just Connect (spec 0137).
+  const [advanced, setAdvanced] = useState(false);
   const { snapshot, busy } = c;
   const hasCache = Boolean(snapshot.account || snapshot.syncedAt || snapshot.events.length);
   const status = c.connected ? 'connected' : c.needsReconnect ? 'reconnect' : 'disconnected';
@@ -82,7 +85,7 @@ export function OutlookConnectionCard({ connection, onOpenAgenda, titleId }: Pro
             action={
               <Button
                 size="sm"
-                disabled={busy || !c.clientId.trim()}
+                disabled={busy}
                 onClick={c.connect}
                 icon={<Plug size={14} aria-hidden="true" />}
               >
@@ -101,32 +104,35 @@ export function OutlookConnectionCard({ connection, onOpenAgenda, titleId }: Pro
         {!c.connected && (
           <>
             <p className="text-ui text-muted-foreground">{t('outlook.setup')}</p>
-            {/* Collapsed unless the build supplied no client ID, which blocks Connect. */}
-            <details className="group space-y-4" open={!c.clientId.trim() || undefined}>
+            <details open={advanced} onToggle={(e) => setAdvanced(e.currentTarget.open)}>
               <summary className="cursor-pointer text-ui text-muted-foreground hover:text-foreground">
                 {t('outlook.advanced')}
               </summary>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <Field label={t('outlook.clientId')} required>
-                  <Input
-                    value={c.clientId}
-                    onChange={(e) => c.setClientId(e.target.value)}
-                    disabled={busy}
-                  />
-                </Field>
-                <Field label={t('outlook.tenant')}>
-                  <Input
-                    value={c.tenant}
-                    onChange={(e) => c.setTenant(e.target.value)}
-                    disabled={busy}
-                  />
-                </Field>
-              </div>
-              <p className="mt-3 text-xs text-muted-foreground">{t('outlook.permissions')}</p>
+              {advanced && (
+                <div className="mt-4 space-y-3">
+                  <p className="text-xs text-muted-foreground">{t('outlook.advancedHint')}</p>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field label={t('outlook.clientId')}>
+                      <Input
+                        value={c.clientId}
+                        placeholder={t('outlook.defaultPlaceholder')}
+                        onChange={(e) => c.setClientId(e.target.value)}
+                        disabled={busy}
+                      />
+                    </Field>
+                    <Field label={t('outlook.tenant')}>
+                      <Input
+                        value={c.tenant}
+                        placeholder={t('outlook.defaultPlaceholder')}
+                        onChange={(e) => c.setTenant(e.target.value)}
+                        disabled={busy}
+                      />
+                    </Field>
+                  </div>
+                  <p className="text-xs text-muted-foreground">{t('outlook.permissions')}</p>
+                </div>
+              )}
             </details>
-            {!c.clientId.trim() && (
-              <p className="text-xs text-muted-foreground">{t('outlook.clientIdMissing')}</p>
-            )}
           </>
         )}
         {busy && (
@@ -182,11 +188,11 @@ export function OutlookConnectionCard({ connection, onOpenAgenda, titleId }: Pro
         ) : (
           <Button
             variant="primary"
-            disabled={busy || !c.clientId.trim()}
+            disabled={busy}
             onClick={c.connect}
             icon={<Plug size={14} aria-hidden="true" />}
           >
-            {t('outlook.connect')}
+            {status === 'reconnect' ? t('outlook.reconnect') : t('outlook.connect')}
           </Button>
         )}
       </CardFooter>

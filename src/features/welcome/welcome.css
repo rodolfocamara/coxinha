@@ -1,0 +1,118 @@
+@layer theme, base, components, utilities;
+
+/* First-run welcome on Today (spec 0139): demo beside three steps, stacked
+   when the column is narrow. */
+@layer components {
+  .cx-welcome {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    margin: 0 0 0.875rem;
+    padding: 1rem;
+    border-radius: 12px;
+  }
+  /* Narrow: the steps first, so the actions are above the fold. */
+  @container (max-width: 53.75rem) {
+    .cx-welcome {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cx-welcome-body {
+      order: -1;
+    }
+    .cx-welcome-demo {
+      max-width: 30rem;
+    }
+  }
+  .cx-welcome-demo {
+    position: relative;
+    align-self: start;
+  }
+  .cx-welcome-demo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+  }
+  .cx-welcome-pause.cx-btn {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    background: color-mix(in oklch, var(--color-card) 85%, transparent);
+  }
+  .cx-welcome-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .cx-welcome-title {
+    margin: 0;
+    font: 600 1.25rem/1.3 var(--font-display);
+    letter-spacing: -0.015em;
+  }
+  .cx-welcome-lede {
+    margin: 0.375rem 0 0.875rem;
+    font-size: 0.875rem;
+    color: var(--color-muted-foreground);
+  }
+  .cx-welcome-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cx-welcome-step {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+  .cx-welcome-mark {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--color-border);
+  }
+  .cx-welcome-step[data-done] .cx-welcome-mark {
+    border-color: var(--color-success);
+    background: var(--color-success);
+    color: var(--color-card);
+  }
+  .cx-welcome-step-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .cx-welcome-step-title {
+    font-size: 0.875rem;
+    font-weight: 550;
+  }
+  .cx-welcome-step[data-done] .cx-welcome-step-title {
+    color: var(--color-muted-foreground);
+  }
+  .cx-welcome-step-hint {
+    font-size: 0.75rem;
+    color: var(--color-muted-foreground);
+  }
+  .cx-welcome-step-error {
+    font-size: 0.75rem;
+    color: var(--color-destructive);
+  }
+  .cx-welcome-step .cx-btn {
+    flex-shrink: 0;
+  }
+  /* The welcome's first step already offers the week. */
+  .cx-welcome + .cx-hoje-week {
+    display: none;
+  }
+  .cx-welcome-hide.cx-btn {
+    align-self: flex-start;
+    margin-top: auto;
+    padding-top: 0.75rem;
+  }
+}

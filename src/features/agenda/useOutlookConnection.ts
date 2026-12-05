@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { open } from '@tauri-apps/plugin-shell';
 import { calendar, emptyCalendar, onCalendarChanged, type CalendarSnapshot } from './calendar';
+import { effectiveOutlookApp, saveOutlookApp, savedOutlookApp } from './outlookApp';
 
 type Options = {
   /** Called after a connection or disconnection replaces the cached snapshot. */
@@ -30,16 +31,9 @@ export function useOutlookConnection({ onReset }: Options = {}) {
   const [needsReconnect, setNeedsReconnect] = useState(false);
   const [busy, setBusy] = useState(false);
   const [connecting, setConnecting] = useState(false);
-  // Build-time defaults let a local build target its own Entra app without committing tenant IDs.
-  const [clientId, setClientId] = useState(
-    () => localStorage.getItem('outlook.clientId') || import.meta.env.VITE_OUTLOOK_CLIENT_ID || ''
-  );
-  const [tenant, setTenant] = useState(
-    () =>
-      localStorage.getItem('outlook.tenant') ||
-      import.meta.env.VITE_OUTLOOK_TENANT ||
-      'organizations'
-  );
+  // Empty fields mean the built-in app registration (spec 0137).
+  const [clientId, setClientId] = useState(() => savedOutlookApp().clientId);
+  const [tenant, setTenant] = useState(() => savedOutlookApp().tenant);
   useEffect(() => {
     let active = true;
     calendar
@@ -78,11 +72,11 @@ export function useOutlookConnection({ onReset }: Options = {}) {
 
   function authorize(directoryPhotos: boolean) {
     void run(async () => {
-      localStorage.setItem('outlook.clientId', clientId.trim());
-      localStorage.setItem('outlook.tenant', tenant.trim());
+      saveOutlookApp({ clientId, tenant });
+      const app = effectiveOutlookApp({ clientId, tenant });
       const auth = directoryPhotos
-        ? await calendar.begin(clientId.trim(), tenant.trim(), true)
-        : await calendar.begin(clientId.trim(), tenant.trim());
+        ? await calendar.begin(app.clientId, app.tenant, true)
+        : await calendar.begin(app.clientId, app.tenant);
       if (!mounted.current) {
         await calendar.cancel(auth.id);
         return;
