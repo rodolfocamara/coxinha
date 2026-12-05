@@ -244,7 +244,7 @@ pub async fn calendar_complete(app: tauri::AppHandle, id: String) -> Result<Snap
                 stream.set_read_timeout(Some(std::time::Duration::from_secs(2))).map_err(|_|SAFE_ERROR)?;
                 let result=match receive_callback(&mut stream,&target,&state) { Some(result)=>result, None=>continue };
                 let _=stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nConnection: close\r\n\r\nReturn to Coxinha. You can close this window.");
-                if result.is_ok() || result.as_ref().is_err_and(|e| e == "calendar.cancelled" || e == "calendar.authorizationDenied") { return result; }
+                if result.is_ok() || result.as_ref().is_err_and(|e| matches!(e.as_str(), "calendar.cancelled" | "calendar.authorizationDenied" | "calendar.providerUnavailable")) { return result; }
             }
             std::thread::sleep(std::time::Duration::from_millis(100));
         }
