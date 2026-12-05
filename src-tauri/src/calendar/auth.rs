@@ -32,10 +32,10 @@ pub(super) fn callback(request: &str, redirect: &str, state: &str) -> Result<Str
         return Err(SAFE_ERROR.into());
     }
     if let Some((_, error)) = pairs.iter().find(|(key, _)| key == "error") {
-        return Err(if error == "access_denied" {
-            "calendar.cancelled"
-        } else {
-            "calendar.authorizationDenied"
+        return Err(match error.as_ref() {
+            "access_denied" => "calendar.cancelled",
+            "server_error" | "temporarily_unavailable" => "calendar.providerUnavailable",
+            _ => "calendar.authorizationDenied",
         }
         .into());
     }
