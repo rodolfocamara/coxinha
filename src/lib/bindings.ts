@@ -128,6 +128,47 @@ async boardExportRecovery(board: Board) : Promise<Result<string, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+async boardAgentsLoad() : Promise<Result<AgentStatus, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("board_agents_load") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Spec 0140 P3: the owner clears a suggestion; the note and the card stay.
+ */
+async boardAgentsClear(noteId: string) : Promise<Result<AgentStatus, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("board_agents_clear", { noteId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Opens the thread or the PR of an entry, checking the scheme again.
+ */
+async boardAgentsOpen(noteId: string, target: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("board_agents_open", { noteId, target }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Cheap change check for the open Workspace and Today (spec 0140 P3).
+ */
+async boardRevisions() : Promise<Result<Revisions, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("board_revisions") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async itemsList(item: ItemRef) : Promise<Result<ItemFiles, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("items_list", { item }) };
@@ -771,6 +812,25 @@ async setLiveSettings(settings: LiveSettings) : Promise<Result<LiveSettings, str
     else return { status: "error", error: e  as any };
 }
 },
+async audioRetentionSettings() : Promise<AudioRetentionSettings> {
+    return await TAURI_INVOKE("audio_retention_settings");
+},
+async setAudioRetentionSettings(settings: AudioRetentionSettings) : Promise<Result<AudioRetentionSettings, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_audio_retention_settings", { settings }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryKeepAudio(meetingId: string, keep: boolean) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_keep_audio", { meetingId, keep }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async libraryCalendarMatches() : Promise<Result<JsonValue, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("library_calendar_matches") };
@@ -1064,6 +1124,8 @@ transcriptionProgress: "transcription-progress"
 
 export type Accelerator = "cpu" | "cuda" | "directml" | "coreml"
 export type ActiveCall = { app_name: string; process_name: string; pid: number; is_browser: boolean; detected_at: string }
+export type AgentEntry = { status: string; agent?: string | null; thread?: string | null; threadTitle?: string | null; pr?: string | null; note?: string | null; updatedAt: string }
+export type AgentStatus = { version: number; revision: number; entries: Partial<{ [key in string]: AgentEntry }> }
 export type AppConfig = { vault_path: string;
 /**
  * BCP-47 language tag (e.g. "en", "pt-BR"). Empty means "use OS default".
@@ -1075,6 +1137,7 @@ export type AttendeeKind = "required" | "optional" | "resource"
  * response must never end up stored as a meeting's participant.
  */
 export type AttendeeResponse = { name: string; email: string | null; response: Response | null; kind: AttendeeKind | null }
+export type AudioRetentionSettings = { enabled: boolean; days: number }
 export type Authorization = { id: string; url: string }
 /**
  * The live capture and the calls it follows.
@@ -1215,6 +1278,7 @@ export type Response = "none" | "organizer" | "tentativelyAccepted" | "accepted"
 export type ResponseKind = "accept" | "tentative" | "decline"
 export type ResponseRequest = { kind: ResponseKind; scope: ResponseScope; comment?: string | null; notify: boolean; proposed?: ProposedSlot | null }
 export type ResponseScope = "occurrence" | "series"
+export type Revisions = { board: number; agents: number }
 /**
  * Routes the host can ask the frontend to navigate to. Kept as an
  * enum (not a string) so both sides share the same closed set — a

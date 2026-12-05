@@ -24,6 +24,8 @@ impl Db {
         let conn = Connection::open(path)?;
         conn.pragma_update(None, "journal_mode", "WAL")?;
         conn.pragma_update(None, "synchronous", "NORMAL")?;
+        // The CLI writes notes while the app runs (spec 0140); wait instead of failing.
+        conn.busy_timeout(std::time::Duration::from_secs(5))?;
         Self::migrate(&conn)?;
         Ok(Self {
             conn: Mutex::new(conn),
