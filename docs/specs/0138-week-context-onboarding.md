@@ -38,14 +38,12 @@ confirms.
 
 ### P1 When it appears
 
-- Automatically once, at startup, when the profile is empty: no notes, no
-  meeting sessions and no people. A connected calendar does not count as
-  content.
-- The app records that it offered the step in `week-context.json` in the
-  app data dir (`{ "offered": true }`) at the moment it opens it
-  automatically. A wiped profile loses the file too, so a fresh profile
-  sees the step again; a profile with content never does.
-- Afterwards it is reachable from Hoje ("Contar a semana"), from Ajustes ›
+- First run: the first step of the welcome on Hoje (spec 0139). The step
+  no longer opens by itself, so the first screen says what the app is.
+- The app records that the step was opened in `week-context.json` in the
+  app data dir (`{ "offered": true }`); the welcome shows the step as done
+  from then on. A wiped profile loses the file too.
+- It is also reachable from Hoje ("Contar a semana"), from Ajustes ›
   Armazenamento ("O que rolou na semana") and from the command palette.
 - The step is a page (`/week`), not a modal: the rail and every other page
   stay one click away. "Pular" returns to Hoje and saves nothing.
@@ -148,9 +146,7 @@ shows what is missing with "Tentar de novo" for the rest.
 
 ## Acceptance
 
-- [x] An empty profile opens on the step once; the flag is written when it
-      opens; a second start does not open it again.
-- [x] A profile with notes, sessions or people never opens it automatically.
+- [x] The welcome's first step opens it and writes the flag (spec 0139).
 - [x] "Pular" and "Descartar" save nothing and return to Hoje.
 - [x] Hoje, Ajustes › Armazenamento and the palette open the step.
 - [x] `.md`/`.txt` files are read; other types are refused with a message.
