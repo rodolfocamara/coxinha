@@ -3,7 +3,7 @@ import { effectiveOutlookApp, outlookDefaults, saveOutlookApp } from './outlookA
 
 const BUILT_IN = {
   clientId: 'ba200fe3-4202-4c1a-92a7-271f934f2521',
-  tenant: '4804a35c-1383-41f8-ab75-877fe8806d26',
+  tenant: 'organizations',
 };
 
 afterEach(() => localStorage.clear());
@@ -34,7 +34,7 @@ it('stores only values that differ from the default', () => {
   saveOutlookApp(BUILT_IN, BUILT_IN);
   expect(localStorage.getItem('outlook.clientId')).toBeNull();
   expect(localStorage.getItem('outlook.tenant')).toBeNull();
-  saveOutlookApp({ clientId: ' custom ', tenant: 'organizations' }, BUILT_IN);
+  saveOutlookApp({ clientId: ' custom ', tenant: 'common' }, BUILT_IN);
   expect(localStorage.getItem('outlook.clientId')).toBe('custom');
-  expect(localStorage.getItem('outlook.tenant')).toBe('organizations');
+  expect(localStorage.getItem('outlook.tenant')).toBe('common');
 });

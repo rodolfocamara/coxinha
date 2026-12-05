@@ -1,12 +1,11 @@
 /**
  * The Microsoft app registration Coxinha signs in with (spec 0137). A public
  * client using PKCE has no secret, so the client ID ships in the binary.
- * The registration is single-tenant, hence a directory ID instead of
- * `organizations`.
+ * The registration is multi-tenant, so any work or school account can sign in.
  */
 const BUILT_IN = {
   clientId: 'ba200fe3-4202-4c1a-92a7-271f934f2521',
-  tenant: '4804a35c-1383-41f8-ab75-877fe8806d26',
+  tenant: 'organizations',
 } as const;
 
 const CLIENT_KEY = 'outlook.clientId';
