@@ -149,11 +149,16 @@ fn malformed_socket_input_is_ignored_before_valid_callback() {
 }
 #[test]
 fn authorization_errors_are_distinct_and_sanitized() {
-    for error in ["invalid_client", "temporarily_unavailable", "server_error"] {
+    for (error, code) in [
+        ("invalid_client", "calendar.authorizationDenied"),
+        ("unauthorized_client", "calendar.authorizationDenied"),
+        ("temporarily_unavailable", "calendar.providerUnavailable"),
+        ("server_error", "calendar.providerUnavailable"),
+    ] {
         let request=format!("GET /callback?state=ok&error={error}&error_description=PRIVATE HTTP/1.1\r\nHost: localhost:1234\r\n");
         assert_eq!(
             callback(&request, "http://localhost:1234/callback", "ok").unwrap_err(),
-            "calendar.authorizationDenied"
+            code
         );
     }
 }

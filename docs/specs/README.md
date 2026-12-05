@@ -221,3 +221,4 @@ Pending decisions that block or shape the implementation.
 - [0134 — CLI reads the live transcript, filters lines, prints local time](0134-cli-live-transcript-and-grep.md) — in-progress
 - [0135 — Meetings up to eight hours get speaker separation](0135-long-meetings-processing.md) — in-progress
 - [0136 — Audio kept for a set time, then removed; re-transcription from it](0136-audio-retention-and-retranscription.md) — in-progress
+- [0137 — Connecting Outlook needs no setup](0137-outlook-connect-without-setup.md) — in-progress
