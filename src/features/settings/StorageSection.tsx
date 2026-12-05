@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FolderOpen, RefreshCw } from 'lucide-react';
+import { FolderOpen, ListTodo, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   commands,
@@ -9,6 +9,7 @@ import {
 } from '../../lib/bindings';
 import { useAppStore } from '../../lib/store';
 import { Alert, Badge, Button, Input } from '../../components/ui';
+import { openWeekContext } from '../weekContext/weekContext';
 import { SettingsRebuildError } from './SettingsRebuildError';
 import { SettingsCard, SettingsRow, SettingsSection } from './controls';
 import { AudioRetentionRows } from './AudioRetentionRows';
@@ -221,6 +222,17 @@ export function StorageSection({
           }
         />
         <AudioRetentionRows />
+        <SettingsRow
+          name="week-context"
+          icon={ListTodo}
+          title={t('weekContext.entry')}
+          description={t('weekContext.entryHint')}
+          control={
+            <Button size="sm" onClick={openWeekContext}>
+              {t('weekContext.open')}
+            </Button>
+          }
+        />
       </SettingsCard>
     </SettingsSection>
   );
