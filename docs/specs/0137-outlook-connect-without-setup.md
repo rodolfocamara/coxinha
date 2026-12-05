@@ -18,15 +18,19 @@ identity platform, public client applications), so it can ship in the binary.
 
 ## Non-goals
 
-- Changing the app registration. "Coxinha Desktop (calendar)" is
-  single-tenant (`AzureADMyOrg`), so the built-in tenant is
-  that directory's ID, not `organizations`. Accepting other organizations
-  needs a registration change and is a separate decision.
+- Personal Microsoft accounts (Outlook.com). The registration accepts work
+  and school accounts only.
+- Publisher verification. Until the registration has a verified publisher,
+  users in other organizations cannot consent themselves; an administrator
+  there has to approve Coxinha.
 - Moving the client ID to the Rust side. `calendar_begin` keeps validating
   whatever the frontend sends.
 
 ## Design
 
+- On 2026-12-05 the registration "Coxinha Desktop (calendar)" changed from
+  single-tenant (`AzureADMyOrg`) to multi-tenant
+  (`AzureADMultipleOrgs`), so the built-in tenant is `organizations`.
 - `src/features/agenda/outlookApp.ts` holds the built-in client ID and tenant.
   `VITE_OUTLOOK_CLIENT_ID` and `VITE_OUTLOOK_TENANT` at build time override
   them; an empty variable does not.

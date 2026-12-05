@@ -67,8 +67,10 @@ it('offers Sync, Disconnect and Open agenda once connected', async () => {
 
 const BUILT_IN = {
   clientId: 'ba200fe3-4202-4c1a-92a7-271f934f2521',
-  tenant: '00000000-0000-0000-0000-000000000000',
+  tenant: 'organizations',
 };
+
+const SAVED_TENANT = '00000000-0000-4000-8000-0000000000d1';
 
 function signIn() {
   vi.mocked(calendar.begin).mockResolvedValue({ id: 'attempt', url: 'https://login.example' });
@@ -95,13 +97,13 @@ it('keeps a client ID and tenant saved by an earlier version', async () => {
   vi.mocked(calendar.status).mockResolvedValue(emptyCalendar);
   const saved = '00000000-0000-4000-8000-0000000000c1';
   localStorage.setItem('outlook.clientId', saved);
-  localStorage.setItem('outlook.tenant', 'organizations');
+  localStorage.setItem('outlook.tenant', SAVED_TENANT);
   render(<IntegrationsSection />);
   await waitFor(() => expect(calendar.status).toHaveBeenCalledOnce());
   signIn();
-  await waitFor(() => expect(calendar.begin).toHaveBeenCalledWith(saved, 'organizations'));
+  await waitFor(() => expect(calendar.begin).toHaveBeenCalledWith(saved, SAVED_TENANT));
   expect(localStorage.getItem('outlook.clientId')).toBe(saved);
-  expect(localStorage.getItem('outlook.tenant')).toBe('organizations');
+  expect(localStorage.getItem('outlook.tenant')).toBe(SAVED_TENANT);
 });
 
 it('shows the client ID and tenant only after opening the advanced section', async () => {
