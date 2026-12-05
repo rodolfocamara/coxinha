@@ -19,7 +19,9 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
     "screenshots": "node tools/capture-screenshots.mjs",
     "screenshots:install": "playwright install chromium",
-    "audit:appearance": "node tools/ui-preview/audit-appearance.mjs"
+    "audit:appearance": "node tools/ui-preview/audit-appearance.mjs",
+    "ui:native": "tools/ui-native/session.sh",
+    "ui:native:tour": "node tools/ui-native/tour.mjs"
   },
   "dependencies": {
     "@blocknote/core": "^0.48.1",
