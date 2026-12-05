@@ -204,9 +204,9 @@
   "outlook": {
     "subtitle": "Seus próximos compromissos, com conexão explícita ao Outlook.",
     "connection": "Outlook",
-    "setup": "Configure o aplicativo público da sua instalação. Consulte docs/outlook-setup.md. Nenhuma conexão acontece antes de Conectar.",
+    "setup": "Clique em Conectar e entre com sua conta Microsoft de trabalho no navegador que abrir. Nada é enviado antes de você clicar em Conectar.",
     "clientId": "Application (client) ID",
-    "tenant": "Tenant ID ou organizations, common, consumers",
+    "tenant": "Tenant ID, ou organizations, common ou consumers",
     "permissions": "Calendars.ReadBasic, Calendars.ReadWrite (só para mudar as categorias de um evento), MailboxSettings.Read (cores das categorias), openid e offline_access. Tokens protegidos pelo cofre do sistema.",
     "connect": "Conectar Outlook",
     "sync": "Sincronizar agora",
@@ -233,13 +233,15 @@
     "statusDisconnected": "Não conectado",
     "statusReconnect": "Reconexão necessária",
     "account": "Conta {{account}}",
-    "advanced": "Configurações avançadas da conexão",
-    "clientIdMissing": "Preencha o Application (client) ID nas configurações avançadas da conexão para conectar.",
+    "advanced": "Usar outro registro de aplicativo da Microsoft",
     "openAgenda": "Abrir agenda",
     "configure": "Configurar",
     "connectInSettings": "Conectar nas Configurações",
     "notConnectedTitle": "Outlook não conectado",
-    "eventsHeading": "Próximos compromissos"
+    "eventsHeading": "Próximos compromissos",
+    "advancedHint": "Só é necessário se a sua organização registrou um aplicativo próprio para o Coxinha. Deixe os campos em branco para usar o padrão do Coxinha.",
+    "defaultPlaceholder": "Padrão do Coxinha",
+    "reconnect": "Reconectar Outlook"
   },
   "backlinks": {
     "unavailable": "Não foi possível carregar referências. Reabra a nota para tentar novamente.",
@@ -312,10 +314,10 @@
     "accountChanged": "A conta da conexão mudou. Desconecte e conecte novamente.",
     "cacheInvalid": "Cache inválido. Sincronize novamente.",
     "cacheRead": "Não foi possível ler a agenda local.",
-    "cancelled": "Conexão cancelada.",
-    "clientInvalid": "Informe um Application (client) ID válido.",
+    "cancelled": "O login foi cancelado e nada mudou. Clique em Conectar para tentar de novo.",
+    "clientInvalid": "O Application (client) ID em \"Usar outro registro de aplicativo da Microsoft\" não é válido. Apague o campo para usar o padrão do Coxinha.",
     "eventLimit": "A agenda excedeu o limite de eventos.",
-    "expired": "Conexão cancelada ou expirada.",
+    "expired": "O login não foi concluído em 3 minutos. Clique em Conectar para abrir o navegador de novo.",
     "failed": "Não foi possível concluir. Verifique a rede e tente novamente.",
     "pageLimit": "A agenda excedeu o limite de páginas.",
     "pagingInvalid": "Paginação inválida do Outlook.",
@@ -325,9 +327,9 @@
     "storeLocked": "Desbloqueie o cofre de credenciais do sistema.",
     "storeUnavailable": "Cofre do sistema indisponível.",
     "storeWrite": "Não foi possível salvar no cofre do sistema.",
-    "tenantInvalid": "Tenant inválido.",
+    "tenantInvalid": "O tenant em \"Usar outro registro de aplicativo da Microsoft\" não é válido. Apague o campo para usar o padrão do Coxinha.",
     "secretTooLong": "A credencial excede o limite seguro do cofre do Windows (2.560 bytes incluindo configuração). A conexão não foi salva. Não há alternativa em texto simples.",
-    "authorizationDenied": "O provedor recusou a autorização. Verifique a configuração e as permissões do aplicativo.",
+    "authorizationDenied": "A Microsoft não permitiu o login do Coxinha. Confira se usou sua conta de trabalho; se continuar, a sua organização pode precisar que um administrador aprove o Coxinha.",
     "candidateLimit": "A reunião aceita até 100 candidatos. Revise os candidatos existentes e escolha uma lista menor antes de adicionar convidados.",
     "categoriesReconnect": "O Outlook não permitiu mudar as categorias. Reconecte o Outlook para autorizar.",
     "categoriesInvalid": "Escolha no máximo 25 categorias.",
@@ -341,7 +343,8 @@
     "respondInvalid": "Confira a resposta e tente de novo.",
     "respondNoProposals": "O organizador não permite propor novo horário.",
     "photosConsent": "A Microsoft não concedeu a permissão das fotos. Sua organização pode exigir a aprovação de um administrador.",
-    "photosForbidden": "A Microsoft recusou o pedido de fotos. Sua organização pode restringi-lo. As fotos não serão pedidas de novo até você entrar novamente."
+    "photosForbidden": "A Microsoft recusou o pedido de fotos. Sua organização pode restringi-lo. As fotos não serão pedidas de novo até você entrar novamente.",
+    "providerUnavailable": "O login da Microsoft está indisponível no momento. Tente de novo em alguns minutos."
   },
   "sidebar": {
     "untitled": "Sem título"
