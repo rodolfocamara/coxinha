@@ -1,10 +1,12 @@
 //! `Coxinha cli …` (spec 0106): JSON access to meetings for scripts and AI
 //! agents. Reads are read-only; writes go through the app's item rules.
+mod activity;
 mod args;
 pub(crate) mod audio;
 pub(crate) mod data;
 mod meetings;
 pub(crate) mod paths;
+mod placement;
 #[cfg(feature = "stt-whisper")]
 mod retranscribe;
 pub(crate) mod search;
@@ -12,6 +14,8 @@ pub(crate) mod transcript;
 pub(crate) mod universal;
 mod write;
 
+#[cfg(test)]
+mod activity_tests;
 #[cfg(test)]
 mod audio_tests;
 #[cfg(test)]
@@ -29,6 +33,12 @@ const HELP: &str = "Coxinha cli <command> [--vault DIR] [--data DIR]
   meeting <session-id> [--no-transcript] [--grep 'a|b'] [--context N] [--from mm:ss] [--to mm:ss]
   search <text> [--limit N]
   activities [--query TEXT]
+  activity add <title> [--area NAME] [--body TEXT] [STATUS]
+  activity set <id> [--area NAME] [STATUS]
+  activity clear <id>
+      STATUS: --status todo|working|waiting|blocked|done --agent TEXT --thread t3-thread://…
+              --thread-title TEXT --pr https://… --note TEXT (an empty value clears a field)
+  board
   add-file <meeting|activity> <id> <path>...
   add-ref <meeting|activity> <id> <path-or-url> [--label TEXT]
   link <session-id> <note-id>
@@ -79,6 +89,8 @@ pub fn run(raw: &[String]) -> Result<Value, String> {
         "meeting" => meeting(&paths, &args),
         "search" => search(&paths, &args),
         "activities" => activities(&paths, &args),
+        "activity" => activity::run(&paths, &args),
+        "board" => activity::board(&paths),
         "add-file" | "add-ref" | "link" | "unlink" => write::run(&paths, &args),
         "audio" => audio::audio(&paths, &args),
         "keep-audio" => audio::keep(&paths, &args),
@@ -317,6 +329,7 @@ pub(crate) fn is_plain_note(path: &str) -> bool {
 
 fn activities(paths: &Paths, args: &Args) -> Result<Value, String> {
     let cards = data::board_cards(paths);
+    let status = activity::status_of(paths);
     let query = args.flag("query").map(meetings::fold);
     let found: Vec<Value> = data::notes(paths)?
         .into_iter()
@@ -332,6 +345,7 @@ fn activities(paths: &Paths, args: &Args) -> Result<Value, String> {
                 "title": n.title,
                 "path": n.path,
                 "onBoard": cards.contains(&n.id),
+                "status": status.get(&n.id),
             })
         })
         .collect();

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { LayoutGrid, Plus, RotateCw } from 'lucide-react';
 import { Alert, Button, EmptyState } from '../../components/ui';
 import { BoardCanvas } from '../board/BoardCanvas';
+import { useExternalBoardSync } from '../board/agentStatus';
 import { NotesDrawer } from './NotesDrawer';
 import { SideEditor } from './SideEditor';
 import { WorkspaceToolbar } from './WorkspaceToolbar';
@@ -23,6 +24,7 @@ export function WorkspaceRoute() {
   const { t } = useTranslation();
   const ws = useWorkspace();
   useShortcutScope('board');
+  useExternalBoardSync();
   const removal = useRemoveShortcut({
     selected: ws.item ?? null,
     remove: (item) => {

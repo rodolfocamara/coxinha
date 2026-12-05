@@ -17,6 +17,7 @@ import { boardSession } from './persistence';
 import { canLink, connect, progressColor, type Board, type BoardItem } from './model';
 import { edgeTypes, nodeTypes } from './BoardNodes';
 import { BoardZoom } from './BoardZoom';
+import { WaitingPanel } from './BoardAgents';
 import { boardEdges, boardNodes } from './boardFlow';
 import { boardDrag } from './boardDrag';
 import { boardGeometryChanges } from './boardGeometryChanges';
@@ -222,6 +223,7 @@ export function BoardCanvas({
       >
         <Background gap={22} size={1} color="var(--ws-dot)" />
         <BoardZoom />
+        <WaitingPanel board={board} notes={notes} />
         <MiniMap
           pannable
           zoomable

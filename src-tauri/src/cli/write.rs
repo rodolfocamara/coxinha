@@ -63,7 +63,7 @@ pub fn run(paths: &Paths, args: &Args) -> Result<Value, String> {
     }
 }
 
-fn activity(paths: &Paths, id: &str) -> Result<data::IndexedNote, String> {
+pub(super) fn activity(paths: &Paths, id: &str) -> Result<data::IndexedNote, String> {
     data::notes(paths)?
         .into_iter()
         .find(|n| n.id == id)
