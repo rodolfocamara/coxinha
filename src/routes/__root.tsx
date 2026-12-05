@@ -22,7 +22,6 @@ import { Shell } from '../components/Shell/Shell';
 import { quickCaptureTitle } from '../components/Shell/NavRail';
 import { CaptureController } from '../features/capture/CaptureController';
 import { toggleCapture } from '../features/capture/captureActions';
-import { WeekContextGate } from '../features/weekContext/WeekContextGate';
 import { OPEN_WEEK_EVENT, WEEK_ROUTE } from '../features/weekContext/weekContext';
 
 /**
@@ -125,7 +124,6 @@ export function RootLayout() {
     <>
       <CaptureController />
       <CallDetectionController />
-      <WeekContextGate />
       <div {...appContext} className="contents">
         <Shell>
           {startupFailed && (

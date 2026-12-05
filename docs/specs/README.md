@@ -223,3 +223,4 @@ Pending decisions that block or shape the implementation.
 - [0136 — Audio kept for a set time, then removed; re-transcription from it](0136-audio-retention-and-retranscription.md) — in-progress
 - [0137 — Connecting Outlook needs no setup](0137-outlook-connect-without-setup.md) — in-progress
 - [0138 — "What happened this week?": start with context](0138-week-context-onboarding.md) — in-progress
+- [0139 — First run: a welcome on Today, setup in one click per step](0139-first-run-welcome.md) — in-progress

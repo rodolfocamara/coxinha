@@ -18,6 +18,7 @@ import {
 import { NotesPanel, ReviewPanel } from './SidePanels';
 import { useBoardPreview, useCalendarSnapshot, useRecentNotes } from './useHojeData';
 import { WeekPanel, WorkspacePreview } from './WorkspacePreview';
+import { WelcomePanel } from '../welcome/WelcomePanel';
 import './hoje.css';
 
 /** Re-render each minute so the greeting, "next" and live rows stay current. */
@@ -67,6 +68,7 @@ export function HojeRoute() {
           sessions={sessionRows}
           pending={pending}
         />
+        <WelcomePanel sessions={sessions.data ?? null} onOutlookConnected={retryCalendar} />
         <div className="cx-hoje-week">
           <Button
             size="sm"
