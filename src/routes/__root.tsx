@@ -22,6 +22,8 @@ import { Shell } from '../components/Shell/Shell';
 import { quickCaptureTitle } from '../components/Shell/NavRail';
 import { CaptureController } from '../features/capture/CaptureController';
 import { toggleCapture } from '../features/capture/captureActions';
+import { WeekContextGate } from '../features/weekContext/WeekContextGate';
+import { OPEN_WEEK_EVENT, WEEK_ROUTE } from '../features/weekContext/weekContext';
 
 /**
  * Root layout (spec 0096): the persistent Shell (recorder strip + rail),
@@ -108,10 +110,13 @@ export function RootLayout() {
     void loadSystemChords();
     const openPalette = () => setPaletteOpen(true);
     const openMap = () => void navigate({ to: '/' });
+    const openWeek = () => void navigate({ to: WEEK_ROUTE });
     window.addEventListener('coxinha:open-map', openMap);
+    window.addEventListener(OPEN_WEEK_EVENT, openWeek);
     window.addEventListener(OPEN_PALETTE_EVENT, openPalette);
     return () => {
       window.removeEventListener(OPEN_PALETTE_EVENT, openPalette);
+      window.removeEventListener(OPEN_WEEK_EVENT, openWeek);
       window.removeEventListener('coxinha:open-map', openMap);
     };
   }, [navigate]);
@@ -120,6 +125,7 @@ export function RootLayout() {
     <>
       <CaptureController />
       <CallDetectionController />
+      <WeekContextGate />
       <div {...appContext} className="contents">
         <Shell>
           {startupFailed && (

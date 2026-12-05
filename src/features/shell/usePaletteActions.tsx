@@ -6,6 +6,7 @@ import {
   FileText,
   Keyboard,
   LayoutGrid,
+  ListTodo,
   Mic,
   Plus,
   Settings,
@@ -127,6 +128,13 @@ export function usePaletteActions({
         label: a('importAudio'),
         icon: icon(Upload),
         run: () => meetingsIntent('coxinha:import-audio'),
+      },
+      {
+        kind: 'action',
+        id: 'week-context',
+        label: t('weekContext.palette'),
+        icon: icon(ListTodo),
+        run: () => void navigate({ to: '/week' }),
       },
       {
         kind: 'action',

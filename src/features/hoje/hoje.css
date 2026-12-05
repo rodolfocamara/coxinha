@@ -24,6 +24,9 @@
     font-size: 0.875rem;
     color: var(--color-muted-foreground);
   }
+  .cx-hoje-week {
+    margin: -0.75rem 0 1rem;
+  }
   .cx-hoje-lede b {
     color: var(--color-foreground);
     font-weight: 550;

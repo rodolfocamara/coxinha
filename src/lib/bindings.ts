@@ -771,6 +771,25 @@ async setLiveSettings(settings: LiveSettings) : Promise<Result<LiveSettings, str
     else return { status: "error", error: e  as any };
 }
 },
+async audioRetentionSettings() : Promise<AudioRetentionSettings> {
+    return await TAURI_INVOKE("audio_retention_settings");
+},
+async setAudioRetentionSettings(settings: AudioRetentionSettings) : Promise<Result<AudioRetentionSettings, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_audio_retention_settings", { settings }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryKeepAudio(meetingId: string, keep: boolean) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_keep_audio", { meetingId, keep }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async libraryCalendarMatches() : Promise<Result<JsonValue, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("library_calendar_matches") };
@@ -904,6 +923,34 @@ async libraryMeetingSummary(meetingId: string) : Promise<Result<MeetingSummary |
 async librarySummarize(meetingId: string) : Promise<Result<MeetingSummary, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("library_summarize", { meetingId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async weekContextStatus() : Promise<Result<WeekContextStatus, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("week_context_status") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async weekContextMarkOffered() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("week_context_mark_offered") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Runs only when the title model is on; the frontend asks only after the
+ * person checked the option in this run.
+ */
+async weekContextModelExtract(text: string, today: string) : Promise<Result<ModelExtraction, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("week_context_model_extract", { text, today }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -1075,6 +1122,7 @@ export type AttendeeKind = "required" | "optional" | "resource"
  * response must never end up stored as a meeting's participant.
  */
 export type AttendeeResponse = { name: string; email: string | null; response: Response | null; kind: AttendeeKind | null }
+export type AudioRetentionSettings = { enabled: boolean; days: number }
 export type Authorization = { id: string; url: string }
 /**
  * The live capture and the calls it follows.
@@ -1170,6 +1218,12 @@ export type MeetingSignals = { sessionId: string; transcript: boolean; speakers:
  */
 generatedContent: boolean; mark: Mark | null }
 export type MeetingSummary = { markdown: string; generatedAt: string }
+export type ModelActivity = { title: string; owner: string | null;
+/**
+ * `YYYY-MM-DD`; anything else is dropped.
+ */
+due: string | null; context: string | null }
+export type ModelExtraction = { activities: ModelActivity[]; people: string[] }
 export type Navigate = { route: Route }
 export type Note = { id: string; title: string; path: string; tags: string[]; created_at: string; updated_at: string }
 export type NoteContent = { note: Note; markdown: string }
@@ -1290,6 +1344,15 @@ export type TranscriberConfig =
 export type Transcript = { meeting_id: string; language: string | null; segments: TranscriptSegment[] }
 export type TranscriptSegment = { start: number; end: number; text: string; speaker: string | null; confidence: number | null }
 export type TranscriptionProgress = { meeting_id: string; percent: number; message: string }
+export type WeekContextStatus = {
+/**
+ * The step already opened by itself once in this profile.
+ */
+offered: boolean;
+/**
+ * The title model's target while it is on; the step offers it per run.
+ */
+modelTarget: string | null }
 
 /** tauri-specta globals **/
 
