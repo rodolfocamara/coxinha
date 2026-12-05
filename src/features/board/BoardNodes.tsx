@@ -17,6 +17,7 @@ import { Check, FileText, Square, SquareCheck } from 'lucide-react';
 import { Button } from '../../components/ui';
 import { noteContentQueryOptions } from '../notes/noteQuery';
 import { checklist, excerpt } from '../workspace/workspaceModel';
+import { AgentChip } from './BoardAgents';
 import { BoardCardResizer } from './BoardCardResizer';
 import { containsChildren, type ChildBounds } from './resizeBounds';
 import type { BoardItem, Color } from './model';
@@ -75,6 +76,7 @@ export function CardNode({ data, selected }: NodeProps<Node<CardData>>) {
       <h3 className="ws-card-title">
         {data.missing ? t('workspace.card.missing') : data.title || t('workspace.untitled')}
       </h3>
+      {activity && <AgentChip noteId={data.noteId} />}
       {preview && <p className="ws-card-excerpt">{preview}</p>}
       {tasks.length > 0 && (
         <ul className="ws-card-tasks" aria-label={t('workspace.card.checklist')}>

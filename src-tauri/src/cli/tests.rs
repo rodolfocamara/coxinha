@@ -16,7 +16,7 @@ pub(super) struct Fixture {
 }
 
 impl Fixture {
-    fn run(&self, raw: &[&str]) -> Result<Value, String> {
+    pub(super) fn run(&self, raw: &[&str]) -> Result<Value, String> {
         let mut all = strings(raw);
         all.extend(strings(&["--vault", &self.vault, "--data", &self.data]));
         run(&all)

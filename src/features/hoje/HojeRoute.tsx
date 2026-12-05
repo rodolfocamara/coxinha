@@ -16,6 +16,7 @@ import { NotesPanel, ReviewPanel } from './SidePanels';
 import { useBoardPreview, useCalendarSnapshot, useRecentNotes } from './useHojeData';
 import { WeekPanel, WorkspacePreview } from './WorkspacePreview';
 import './hoje.css';
+import { useExternalBoardSync } from '../board/agentStatus';
 
 /** Re-render each minute so the greeting, "next" and live rows stay current. */
 function useNow() {
@@ -40,6 +41,7 @@ export function HojeRoute() {
   const [calendar, retryCalendar] = useCalendarSnapshot();
   const [board, retryBoard] = useBoardPreview();
   const notes = useRecentNotes();
+  useExternalBoardSync();
 
   const sessionRows = useMemo(() => sessions.data ?? [], [sessions.data]);
   const events = useMemo(() => (calendar.kind === 'ready' ? calendar.data.events : []), [calendar]);

@@ -155,6 +155,23 @@
     },
     "removed": "“{{title}}” saiu do quadro.",
     "undo": "Desfazer",
-    "trashed": "“{{title}}” foi para a lixeira."
+    "trashed": "“{{title}}” foi para a lixeira.",
+    "agent": {
+      "label": "Status do assistente: {{status}}. Sugestão do seu assistente.",
+      "status": {
+        "todo": "A fazer",
+        "working": "Em andamento",
+        "waiting": "Esperando você",
+        "blocked": "Bloqueado",
+        "done": "Concluído"
+      },
+      "thread": "Thread",
+      "openThread": "Abrir a thread {{title}} no T3 Code",
+      "openPr": "Abrir pull request",
+      "clear": "Limpar status do assistente",
+      "waiting_one": "{{count}} esperando você",
+      "waiting_other": "{{count}} esperando você",
+      "waitingHint": "Mostrar as atividades que esperam você"
+    }
   }
 }

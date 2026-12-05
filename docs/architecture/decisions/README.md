@@ -40,6 +40,7 @@ file. Lean format (look at any existing ADR as a template).
 | 0024 | [Meeting titles from a user-owned LLM over SSH](./0024-user-owned-llm-over-ssh-for-titles.md) | Accepted |
 | 0025 | [Closing the window hides Coxinha to the tray](./0025-close-hides-to-tray.md) | Accepted |
 | 0026 | [Raw meeting audio has a retention period](./0026-raw-audio-retention.md) | Accepted |
+| 0028 | [The assistant's status on the board is Memory; its cards are Knowledge](./0028-assistant-status-on-the-board.md) | Accepted |
 
 ## Template
 
