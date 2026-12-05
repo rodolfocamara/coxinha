@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 vi.mock('react-i18next', () => ({
@@ -65,6 +65,22 @@ describe('SettingsView — vault panel', () => {
 
     await waitFor(() => expect(screen.getByText('settings.vault.noObsidian')).toBeInTheDocument());
     expect(screen.getByText('C:/Users/me/coxinha')).toBeInTheDocument();
+  });
+
+  it('opens the week step from its storage row (spec 0138)', async () => {
+    getConfig.mockResolvedValue({ status: 'ok', data: BASE_CONFIG });
+    listObsidianVaults.mockResolvedValue({ status: 'ok', data: [] });
+    const opened = vi.fn();
+    window.addEventListener('coxinha:open-week', opened);
+    render(<SettingsView section="storage" />);
+    const row = await waitFor(() => {
+      const found = document.querySelector('[data-context-setting="week-context"]');
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+    fireEvent.click(within(row).getByRole('button'));
+    expect(opened).toHaveBeenCalledTimes(1);
+    window.removeEventListener('coxinha:open-week', opened);
   });
 
   it('lists detected vaults with switching disabled until storage supports migration', async () => {

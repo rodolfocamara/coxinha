@@ -17,6 +17,7 @@ import { MeetingsHubRoute } from './features/meetingsHub/MeetingsHubRoute';
 import { validateMeetingsSearch } from './features/meetingsHub/meetingsSearch';
 import { WorkspaceRoute } from './features/workspace/WorkspaceRoute';
 import { PeopleRoute, validatePeopleSearch } from './routes/PeopleRoute';
+import { WeekContextRoute } from './features/weekContext/WeekContextRoute';
 import { SettingsRoute } from './routes/SettingsRoute';
 import { settingsIndexRedirect, settingsPageRedirect } from './features/settings/settingsIndex';
 
@@ -129,6 +130,12 @@ const peopleRoute = createRoute({
   component: PeopleRoute,
 });
 
+const weekRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'week',
+  component: () => <WeekContextRoute />,
+});
+
 const legacyHomeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'home',
@@ -174,6 +181,7 @@ const baseChildren = [
   agendaRoute,
   calendarRoute,
   peopleRoute,
+  weekRoute,
   meetingsRoute.addChildren([meetingsIndexRoute, meetingDetailRoute]),
   settingsRoute.addChildren([settingsIndexRoute, settingsPageRoute]),
 ];

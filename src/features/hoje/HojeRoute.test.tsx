@@ -173,3 +173,14 @@ describe('Hoje agenda', () => {
     expect(await within(agenda).findByText('Bloco de foco')).toBeInTheDocument();
   });
 });
+
+describe('Hoje entry to the week step (spec 0138)', () => {
+  it('"Contar a semana" asks the shell to open the week step', async () => {
+    const opened = vi.fn();
+    window.addEventListener('coxinha:open-week', opened);
+    render(<HojeRoute />);
+    fireEvent.click(screen.getByRole('button', { name: 'Contar a semana' }));
+    expect(opened).toHaveBeenCalledTimes(1);
+    window.removeEventListener('coxinha:open-week', opened);
+  });
+});

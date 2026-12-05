@@ -42,6 +42,7 @@ mod speech_models;
 mod titles;
 mod transcriber;
 mod tray;
+mod week_context;
 mod window;
 
 use std::sync::Arc;
@@ -348,6 +349,9 @@ pub fn build_specta() -> tauri_specta::Builder<tauri::Wry> {
             titles::watch::library_dismiss_title_suggestion,
             summaries::library_meeting_summary,
             summaries::library_summarize,
+            week_context::week_context_status,
+            week_context::week_context_mark_offered,
+            week_context::week_context_model_extract,
             signals::library_meeting_signals,
             signals::library_set_meeting_mark,
             commands::save_attachment,

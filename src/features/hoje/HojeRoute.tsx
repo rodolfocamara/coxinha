@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { ListTodo } from 'lucide-react';
+import { Button } from '../../components/ui';
+import { openWeekContext } from '../weekContext/weekContext';
 import { useCaptureStore } from '../capture/captureStore';
 import { useSessions, type Session } from '../sessions/sessions';
 import { AgendaPanel } from './AgendaPanel';
@@ -64,6 +67,16 @@ export function HojeRoute() {
           sessions={sessionRows}
           pending={pending}
         />
+        <div className="cx-hoje-week">
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<ListTodo size={14} aria-hidden="true" />}
+            onClick={openWeekContext}
+          >
+            {t('weekContext.entry')}
+          </Button>
+        </div>
         <div className="cx-hoje-grid">
           <AgendaPanel
             rows={agenda}
