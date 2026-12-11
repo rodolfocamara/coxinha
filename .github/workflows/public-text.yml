@@ -28,12 +28,11 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           PUBLIC_TEXT_TERMS: ${{ secrets.PUBLIC_TEXT_TERMS }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-          TITLE: ${{ github.event.pull_request.title }}
-          BODY: ${{ github.event.pull_request.body }}
-          BRANCH: ${{ github.head_ref }}
+        # Read from the event file: step variables are printed in the public log,
+        # which would keep a copy of text later edited out.
         run: |
-          printf '%s\n%s\n%s\n' "$TITLE" "$BRANCH" "$BODY" > "$RUNNER_TEMP/pull-request.txt"
+          jq -r '.pull_request | .title, .head.ref, .body' "$GITHUB_EVENT_PATH" \
+            > "$RUNNER_TEMP/pull-request.txt"
+          range=$(jq -r '.pull_request | "\(.base.sha)..\(.head.sha)"' "$GITHUB_EVENT_PATH")
           python3 scripts/check_public_text.py \
-            --commits "$BASE..$HEAD" --text "$RUNNER_TEMP/pull-request.txt"
+            --commits "$range" --text "$RUNNER_TEMP/pull-request.txt"
