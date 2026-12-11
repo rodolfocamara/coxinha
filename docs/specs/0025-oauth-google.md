@@ -1,6 +1,5 @@
 # Spec 0025: Google Calendar/Tasks OAuth
 
-- **Status:** draft
 - **Phase:** F3
 - **Owner:** Rodolfo
 - **Depends on:** —

@@ -1,6 +1,5 @@
 # Spec 0030: Automatic embeddings
 
-- **Status:** draft
 - **Phase:** F4
 - **Owner:** Rodolfo
 - **Depends on:** spec 0005

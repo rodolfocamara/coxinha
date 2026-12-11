@@ -1,6 +1,5 @@
 # 0107 — Reuniões as the calendar
 
-Status: in-progress
 Phase: F1
 Date: 2026-11-03
 

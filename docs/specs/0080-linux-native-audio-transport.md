@@ -1,7 +1,5 @@
 # 0080: Linux native audio transport
 
-Status: bounded implementation; native WebKitGTK acceptance pending.
-
 ## Problem and scope
 
 WebKitGTK/GStreamer rejects native `asset://` media with `No URI handler

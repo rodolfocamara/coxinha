@@ -1,6 +1,5 @@
 # 0117 — Faces for people
 
-Status: in-progress (P1 done; P2 and P3 later)
 Phase: F1
 Date: 2026-11-03
 

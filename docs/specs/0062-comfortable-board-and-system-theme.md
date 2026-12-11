@@ -1,6 +1,6 @@
 # Spec 0062: Comfortable board and system theme
 
-Status: locally validated, 2026-10-24. Native desktop and user acceptance pending.
+Replaced by: 0084, 0096, 0125
 
 ## Scope
 

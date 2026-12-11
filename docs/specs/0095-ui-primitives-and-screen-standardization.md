@@ -1,6 +1,5 @@
 # Spec 0095: UI primitives and screen standardization
 
-- **Status:** in-progress
 - **Phase:** F2
 - **Owner:** Rodolfo
 - **Depends on:** DESIGN.md (`docs/research/ui-audit/DESIGN.md`), spec 0057

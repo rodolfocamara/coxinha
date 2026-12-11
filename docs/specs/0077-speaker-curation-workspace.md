@@ -1,7 +1,5 @@
 # 0077 — Session people and voices workspace
 
-Status: in-progress. Frontend only; browser, real audio and native acceptance belong to the parent. No commit, push, application launch, operator-data access, Rust, root dist or launcher changes.
-
 ## Why
 
 Speaker curation is buried inside transcript processing and a shared person selection can accidentally be applied to different voices. A session needs a focused workspace where a person can listen to one bounded excerpt, choose an identity independently and explicitly save or correct it.

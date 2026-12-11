@@ -5,8 +5,8 @@ Workflow, commits, and branches for Coxinha.
 ## Before opening a PR
 
 1. Is there a spec under `docs/specs/` covering the change? If not,
-   write it first. If the change fits an existing spec, update that
-   spec's status.
+   write it first. Specs carry no status: open work is an issue that
+   links its specs.
 2. Is it an architectural decision? Add or update an ADR under
    `docs/architecture/decisions/`.
 3. First time touching a layer (Rust or frontend)? Skim
@@ -53,6 +53,8 @@ the what).
 
 - Title mirrors the main commit (same Conventional-Commits format)
 - Body references the spec: `Ref: docs/specs/0001-notes.md`
+- `Closes #N` when it finishes an issue. GitHub closes it when the change
+  reaches `main`
 - The checklist in `.github/PULL_REQUEST_TEMPLATE.md` must pass
 - CI must be green before merge
 

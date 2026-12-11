@@ -1,6 +1,5 @@
 # Spec 0069: Stable note identity and lossless metadata
 
-- Status: in-progress; R6 independently reviewed, native acceptance pending
 - Phase: F1 foundation for 0068; no sessions or activity schema
 - Baseline: `target/activity-map-plan-20261024/baseline/manifest.json` and
   `baseline/source/` (tracked and untracked files, no WIP commit)

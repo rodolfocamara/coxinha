@@ -1,6 +1,6 @@
 # 0059 — Local post-meeting processing
 
-Status: implementing. Extends 0058 and ADR-0018; does not close hardware acceptance.
+Extends: 0058, ADR-0018
 
 ## Scope
 

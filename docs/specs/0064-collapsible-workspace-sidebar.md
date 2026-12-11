@@ -1,6 +1,6 @@
 # Spec 0064: Collapsible workspace sidebar
 
-- **Status:** in-progress
+- **Replaced by:** 0096
 - **Phase:** F1
 
 ## Intent and references

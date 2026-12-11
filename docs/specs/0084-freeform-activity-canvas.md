@@ -1,6 +1,5 @@
 # 0084 — Freeform activity canvas
 
-Status: done
 Phase: Desktop activity map
 
 ## Why

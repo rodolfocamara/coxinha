@@ -1,6 +1,5 @@
 # 0130 — Respond to invites
 
-Status: in-progress
 Phase: F1
 Date: 2026-11-04
 

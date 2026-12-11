@@ -1,6 +1,5 @@
 # Spec 0038: Embedded dictation (hold-to-talk STT anywhere)
 
-- **Status:** draft
 - **Phase:** F1.5
 - **Owner:** Rodolfo
 - **Depends on:** spec 0007 (recording pipeline), ADR-0008 (STT

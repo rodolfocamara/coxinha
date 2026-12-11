@@ -1,6 +1,5 @@
 # 0121 — Record while the previous meeting is processing
 
-Status: in-progress
 Phase: F1
 Date: 2026-11-03
 

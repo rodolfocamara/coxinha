@@ -1,6 +1,6 @@
 # 0076 — Opaque search dialog
 
-Status: styling implemented; 20 existing palette tests and scoped Prettier pass. Workspace typecheck is blocked by `ActivityBoard.tsx:360` (`void` callback versus `Promise<void>`). Parent browser acceptance and integration remain pending. Scope: bounded frontend styling on `feat/0058-meeting-library`, preserving the existing dirty working tree.
+Replaced by: 0096, 0122
 
 ## Intent
 

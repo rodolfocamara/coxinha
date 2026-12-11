@@ -1,6 +1,5 @@
 # Spec 0054 — Recording workspace (live transcript + AI notes)
 
-Status: draft (2026-04-21)
 Depends on: 0007 (recording), 0008 (transcription + diarization),
 0051 (AI assistant panel)
 Relates to: Page 6 of the Mix B Refined mockup

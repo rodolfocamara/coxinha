@@ -1,6 +1,5 @@
 # Spec 0020: Sync client + WebSocket
 
-- **Status:** draft
 - **Phase:** F2
 - **Owner:** Rodolfo
 - **Depends on:** spec 0019

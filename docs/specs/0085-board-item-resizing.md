@@ -1,6 +1,5 @@
 # 0085 — Board item resizing
 
-Status: done
 Phase: Desktop activity map
 
 ## Why

@@ -1,6 +1,5 @@
 # Spec 0071: Usable session workspace
 
-- Status: implemented and locally tested; independent review and parent integration pending.
 - Scope: first vertical increment of approved 0068 on 0069 R6 and 0070 R2.
 - Baseline: `target/session-workspace-20261024/baseline/manifest.json`, SHA256
   `60cf2fb72432d9f8e49b99109ea3f39ba1a7bb431c8e7f3d2ecdcc815f87b875`.

@@ -1,6 +1,5 @@
 # Spec 0040: Shared links for notes and diagrams
 
-- **Status:** draft
 - **Phase:** F3 (after sync F2 is live)
 - **Owner:** Rodolfo
 - **Depends on:** spec 0019 (backend), spec 0020 (sync client),

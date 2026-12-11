@@ -1,6 +1,5 @@
 # Spec 0066: Desktop window contract
 
-- **Status:** in-progress
 - **Phase:** F1
 - **Depends on:** [0063](./0063-integrated-window-chrome.md), [0064](./0064-collapsible-workspace-sidebar.md), [0065](./0065-dash-navigation-and-sana-content.md)
 

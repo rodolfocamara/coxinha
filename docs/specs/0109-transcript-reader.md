@@ -1,6 +1,5 @@
 # 0109 — Transcript reader
 
-Status: in-progress
 Phase: F1
 Date: 2026-11-03
 

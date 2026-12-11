@@ -1,6 +1,5 @@
 # 0082 — Default audio devices
 
-Status: implemented
 Phase: Desktop capture
 
 ## Why

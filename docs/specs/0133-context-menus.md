@@ -1,6 +1,5 @@
 # 0133 — Context menus
 
-Status: implemented, native acceptance pending
 Date: 2026-11-08
 
 ## Intent

@@ -1,6 +1,5 @@
 # 0097 — Automatic call recording, live transcript and meeting titles
 
-Status: in-progress (P1–P2 implemented; P3–P4 revised after design review, implementation in progress, off by default)
 Phase: F1
 Date: 2026-10-31
 

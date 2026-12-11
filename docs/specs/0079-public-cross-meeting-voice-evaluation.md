@@ -1,6 +1,6 @@
 # 0079: Public cross-meeting voice evaluation
 
-Status: evaluated with bounded real-public-data evidence; evaluation-only, no production policy.
+Scope: evaluation only, no production policy
 
 ## Scope
 

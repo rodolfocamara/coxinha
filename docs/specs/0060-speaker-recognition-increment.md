@@ -1,9 +1,6 @@
 # 0060 Local speaker recognition increment
 
-Status: implemented; local tests and independent review completed. Native user
-acceptance and validated recognition quality remain pending. Implements a bounded vertical increment of the
-[recognition plan](../plans/2026-10-19-speaker-recognition-and-calendar.md).
-Does not close physical capture, Windows, Graph OAuth or acoustic calibration.
+Plan: [speaker recognition](../plans/2026-10-19-speaker-recognition-and-calendar.md)
 
 ## Outcomes
 

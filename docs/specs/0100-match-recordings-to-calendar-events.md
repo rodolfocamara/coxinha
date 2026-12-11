@@ -1,6 +1,5 @@
 # 0100 — Match past recordings to calendar events
 
-Status: in-progress
 Phase: F1
 Date: 2026-11-02
 

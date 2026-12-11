@@ -1,6 +1,6 @@
 # Spec 0051: AI Assistant panel
 
-- **Status:** implemented (visual stub only — data wiring pending)
+- **Dropped:** 0096 removed the panel it describes
 - **Phase:** F2 (stub) · F4 (data when spec 0030 embeddings land)
 - **Owner:** Rodolfo
 - **Depends on:** spec 0049 (semantic link suggestions), spec

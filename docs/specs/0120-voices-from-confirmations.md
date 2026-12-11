@@ -1,6 +1,5 @@
 # 0120 — Voices from confirmations, and noise kept out of naming
 
-Status: in-progress
 Phase: F1
 Date: 2026-11-03
 

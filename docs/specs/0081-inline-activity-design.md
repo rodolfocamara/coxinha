@@ -1,6 +1,5 @@
 # 0081 — Inline activities and consistent desktop controls
 
-Status: implemented
 Phase: desktop refinement
 Why: Native select menus break the theme; selected areas cover activities; detached editing interrupts spatial context; settings and repeated headers consume useful space.
 Non-goals: automatic task extraction, provider sync, voice changes, data deletion, note format changes, unrelated window/lifecycle changes.

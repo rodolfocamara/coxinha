@@ -1,6 +1,5 @@
 # 0114 — Notice when a detected call ends
 
-Status: in-progress
 Phase: F1
 Date: 2026-11-03
 

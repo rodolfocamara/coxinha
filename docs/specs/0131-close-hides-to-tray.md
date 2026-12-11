@@ -1,6 +1,5 @@
 # 0131 — Close hides to the tray
 
-Status: in-progress
 Phase: F1
 Date: 2026-11-08
 

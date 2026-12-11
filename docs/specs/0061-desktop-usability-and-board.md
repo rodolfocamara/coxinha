@@ -1,6 +1,6 @@
 # Spec 0061: Usable desktop, activity board, and Outlook agenda
 
-Status: implemented and locally validated, 2026-10-23; native desktop, Windows, hardware and live OAuth acceptance pending. User explicitly replaces the old close-to-tray behavior.
+Partly replaced by: 0131 (closing the window hides it to the tray)
 
 ## Scope and acceptance
 

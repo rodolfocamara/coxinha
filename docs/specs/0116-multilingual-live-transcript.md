@@ -1,6 +1,5 @@
 # 0116 — Multilingual live transcript
 
-Status: in-progress
 Phase: F1
 Date: 2026-11-03
 

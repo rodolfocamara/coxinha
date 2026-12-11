@@ -1,6 +1,5 @@
 # Spec 0063: Integrated window chrome
 
-- **Status:** in-progress
 - **Phase:** F1
 
 ## Intent

@@ -1,6 +1,6 @@
 # Spec 0072: Dated meeting navigation and transcript calendar
 
-- Status: in progress.
+- Replaced by: 0104, 0107
 - Phase: local desktop meeting workspace usability.
 - Why: the flat session list obscures dates and transcription coverage, and the
   activity map needs an explicit navigation item.
