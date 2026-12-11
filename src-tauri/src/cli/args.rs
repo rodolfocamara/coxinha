@@ -64,6 +64,15 @@ impl Args {
                 .ok_or_else(|| "--limit must be a positive number".into()),
         }
     }
+    /// A non-negative count, `default` when absent.
+    pub fn count(&self, name: &str, default: usize) -> Result<usize, String> {
+        match self.flag(name) {
+            None => Ok(default),
+            Some(v) => v
+                .parse::<usize>()
+                .map_err(|_| format!("--{name} must be a number")),
+        }
+    }
     pub fn date(&self, name: &str) -> Result<Option<chrono::NaiveDate>, String> {
         self.flag(name)
             .map(|v| {

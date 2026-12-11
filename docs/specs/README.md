@@ -215,3 +215,5 @@ Pending decisions that block or shape the implementation.
 - [0128 — One keyboard shortcut system](0128-keyboard-shortcuts.md) — done
 - [0129 — Settings as pages: one section per route, grouped sidebar, find a setting](0129-settings-pages.md) — in-progress
 - [0130 — Respond to invites](0130-respond-to-invites.md) — in-progress
+- [0134 — CLI reads the live transcript, filters lines, prints local time](0134-cli-live-transcript-and-grep.md) — in-progress
+- [0135 — Meetings up to eight hours get speaker separation](0135-long-meetings-processing.md) — in-progress

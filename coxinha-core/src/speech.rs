@@ -14,6 +14,15 @@ use crate::processing::{
 };
 use anyhow::{ensure, Context, Result};
 
+/// Spec 0135: a track is held in memory at 16 kHz (about 230 MB per hour), so
+/// eight hours stays under 2 GB per track; a working day fits.
+pub const MAX_DURATION_SECONDS: u64 = 8 * 3600;
+/// A track longer than the configured `maximum_duration_seconds`.
+pub const TOO_LONG: &str = "Track exceeds configured bounded-memory duration";
+/// The message before spec 0135, which also covered empty tracks.
+pub const TOO_LONG_BEFORE_0135: &str =
+    "Track is empty or exceeds configured bounded-memory duration";
+
 #[derive(Default)]
 pub struct LocalSpeechEngine;
 impl ProcessingEngine for LocalSpeechEngine {
@@ -103,8 +112,8 @@ impl ProcessingEngine for LocalSpeechEngine {
             .and_then(|v| v.as_u64())
             .unwrap_or(1800);
         ensure!(
-            (1..=7200).contains(&max_seconds),
-            "maximum_duration_seconds must be 1..7200"
+            (1..=MAX_DURATION_SECONDS).contains(&max_seconds),
+            "maximum_duration_seconds must be 1..{MAX_DURATION_SECONDS}"
         );
         for track in &input.tracks {
             control.check()?;

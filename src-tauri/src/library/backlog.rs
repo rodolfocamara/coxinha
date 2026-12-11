@@ -54,6 +54,16 @@ fn last_yielded(jobs: &[Value]) -> bool {
     })
 }
 
+/// Spec 0135: an automatic run refused by the two-hour cap that came before
+/// it is owed its speaker separation. A retry that fails again reports the
+/// new messages, so each meeting is retried once.
+fn last_refused_as_too_long(jobs: &[Value]) -> bool {
+    jobs.first().is_some_and(|job| {
+        job["state"] == "failed"
+            && job["error"].as_str() == Some(coxinha_core::speech::TOO_LONG_BEFORE_0135)
+    })
+}
+
 fn eligible(root: &std::path::Path, meeting: &str) -> bool {
     use coxinha_core::capture::{CommittedTrack, Track};
     // Imported or broken recordings have no committed checkpoint to resume.
@@ -130,7 +140,7 @@ impl Worker {
                     || self
                         .store
                         .meeting_processing_jobs(m)
-                        .is_ok_and(|jobs| last_yielded(&jobs))
+                        .is_ok_and(|jobs| last_yielded(&jobs) || last_refused_as_too_long(&jobs))
             })
             .cloned()
             .collect();
@@ -181,6 +191,23 @@ impl Worker {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn retries_only_runs_refused_by_the_old_duration_cap() {
+        let job = |state: &str, error: &str| serde_json::json!({ "state": state, "error": error });
+        let old = coxinha_core::speech::TOO_LONG_BEFORE_0135;
+        assert!(last_refused_as_too_long(&[job("failed", old)]));
+        assert!(!last_refused_as_too_long(&[
+            job("failed", coxinha_core::speech::TOO_LONG),
+            job("failed", old),
+        ]));
+        assert!(!last_refused_as_too_long(&[job(
+            "failed",
+            "Track is empty"
+        )]));
+        assert!(!last_refused_as_too_long(&[job("succeeded", old)]));
+        assert!(!last_refused_as_too_long(&[]));
+    }
 
     #[test]
     fn picks_the_newest_incomplete_recording_and_never_a_skipped_one() {

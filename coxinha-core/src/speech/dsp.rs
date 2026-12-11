@@ -26,9 +26,11 @@ pub(super) fn normalize_controlled(
         "Raw track must be PCM16 mono 48kHz"
     );
     let count = reader.duration() as usize;
+    ensure!(count > 0, "Track is empty");
     ensure!(
-        count > 0 && count as u64 <= max_seconds * 48000,
-        "Track is empty or exceeds configured bounded-memory duration"
+        count as u64 <= max_seconds * 48000,
+        "{}",
+        crate::speech::TOO_LONG
     );
     let taps = kernel();
     let mut source = reader.samples::<i16>();
