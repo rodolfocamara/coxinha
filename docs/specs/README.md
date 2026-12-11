@@ -18,6 +18,8 @@ either the spec needs writing or the PR is out of scope.
   initial consolidation; going forward, new specs append, and a
   rejected feature keeps its slot with `status: rejected`.
 - Phase declared in the header (F1, F1.5, F2, F3, F4)
+- **Public text.** "Why" states the problem in general terms. No real names,
+  companies, meetings or dates of real events.
 - Small specs over giant ones. Past ~200 lines, split into sub-specs.
 
 ## Status
