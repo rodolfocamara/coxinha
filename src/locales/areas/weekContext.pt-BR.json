@@ -1,0 +1,83 @@
+{
+  "weekContext": {
+    "title": "O que rolou na sua semana?",
+    "lede": "Conte, cole suas notas ou anexe arquivos. O Coxinha organiza em atividades, pessoas e uma nota da semana, e você revisa antes de salvar.",
+    "skip": "Pular",
+    "organize": "Organizar",
+    "organizing": "Organizando…",
+    "entry": "Contar a semana",
+    "entryHint": "Traga pendências, pessoas e notas de um texto ou arquivo.",
+    "open": "Abrir",
+    "palette": "O que rolou na semana",
+    "text": {
+      "label": "Sua semana",
+      "hint": "Texto corrido, listas, tabelas em Markdown. Datas como 07/12, sexta ou amanhã viram prazo.",
+      "placeholder": "Ex.: Reunião com a Ana sobre o painel; ela ficou de mandar os números até sexta.\n- [ ] Revisar o contrato do fornecedor"
+    },
+    "file": {
+      "attach": "Anexar arquivo",
+      "formats": "Aceita {{formats}}, até 1 MB cada.",
+      "heading": "Arquivo: {{name}}",
+      "type": "{{name}}: formato não suportado. Use .md, .markdown ou .txt.",
+      "size": "{{name}}: maior que 1 MB."
+    },
+    "model": {
+      "use": "Usar o modelo em {{target}} para entender o texto corrido",
+      "privacy": "O texto vai para esse computador pelo SSH, só nesta vez.",
+      "failed": "O modelo não respondeu; a lista abaixo veio só da leitura local."
+    },
+    "review": {
+      "lede": "Revise o que foi encontrado. Só o que estiver marcado é salvo.",
+      "activities_one": "{{count}} atividade",
+      "activities_other": "{{count}} atividades",
+      "people_one": "{{count}} pessoa",
+      "people_other": "{{count}} pessoas",
+      "note": "Nota da semana",
+      "noteTitle": "Título da nota",
+      "keepOriginal": "Guardar o texto original na nota",
+      "noActivities": "Nenhuma atividade encontrada.",
+      "noPeople": "Nenhuma pessoa encontrada.",
+      "noContext": "Sem reunião ou assunto",
+      "groupCount_one": "({{count}})",
+      "groupCount_other": "({{count}})",
+      "all": "Incluir todas",
+      "none": "Nenhuma",
+      "include": "Incluir: {{title}}",
+      "includePerson": "Incluir pessoa: {{name}}",
+      "title": "Título",
+      "owner": "Dono",
+      "ownerPlaceholder": "Dono",
+      "due": "Prazo",
+      "meeting": "Reunião",
+      "noMeeting": "Sem reunião",
+      "personName": "Nome",
+      "existing": "já cadastrada",
+      "fromModel": "do modelo"
+    },
+    "discard": "Descartar",
+    "back": "Voltar",
+    "save_one": "Salvar {{count}} item",
+    "save_other": "Salvar {{count}} itens",
+    "saving": "Salvando…",
+    "saveFailed": "Parte não foi salva. O que já foi salvo fica; tente de novo para o resto.",
+    "weekTitle": "Semana de {{start}} a {{end}}",
+    "areaLabel": "Semana de {{start}}",
+    "consent": "Citada por você no relato da semana",
+    "note": {
+      "owner": "Dono",
+      "due": "Prazo",
+      "meeting": "Reunião",
+      "from": "Do relato da semana: {{title}}",
+      "activities": "Atividades",
+      "people": "Pessoas",
+      "original": "Texto original"
+    },
+    "done": {
+      "lede": "Pronto. Tudo está no Workspace e em Pessoas.",
+      "summary": "Salvas {{activities}} atividades, {{people}} pessoas novas e {{links}} ligações a reuniões, mais a nota da semana.",
+      "people": "Ver pessoas",
+      "workspace": "Abrir o Workspace",
+      "home": "Ir para Hoje"
+    }
+  }
+}

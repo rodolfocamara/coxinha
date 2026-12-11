@@ -32,6 +32,17 @@ file. Lean format (look at any existing ADR as a template).
 | 0014 | [Audio toolkit ported from Handy](./0014-audio-toolkit-from-handy.md) | Accepted |
 | 0015 | [Layered architecture — Knowledge vs Memory](./0015-layered-knowledge-memory.md) | Accepted |
 
+| 0018 | [Biblioteca local e identidade confirmada](./0018-meeting-library-and-identity.md) | Accepted |
+
+| 0021 | [Separate durable capture from local incremental inference](./0021-local-incremental-asr.md) | Accepted |
+| 0022 | [Reconcile orphan captures when the library opens](./0022-orphan-capture-reconciliation.md) | Accepted |
+| 0023 | [Opt-in automatic recording of detected calls](./0023-opt-in-automatic-call-recording.md) | Accepted |
+| 0024 | [Meeting titles from a user-owned LLM over SSH](./0024-user-owned-llm-over-ssh-for-titles.md) | Accepted |
+| 0025 | [Closing the window hides Coxinha to the tray](./0025-close-hides-to-tray.md) | Accepted |
+| 0026 | [Raw meeting audio has a retention period](./0026-raw-audio-retention.md) | Accepted |
+| 0027 | [Week context may use the user-owned LLM, per run](./0027-week-context-through-the-owned-llm.md) | Accepted |
+| 0028 | [The assistant's status on the board is Memory; its cards are Knowledge](./0028-assistant-status-on-the-board.md) | Accepted |
+
 ## Template
 
 ```md

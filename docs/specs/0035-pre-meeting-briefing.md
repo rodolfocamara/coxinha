@@ -1,6 +1,5 @@
 # Spec 0035: Pre-meeting briefing
 
-- **Status:** draft
 - **Phase:** F4
 - **Owner:** Rodolfo
 - **Depends on:** spec 0024, spec 0032, spec 0034

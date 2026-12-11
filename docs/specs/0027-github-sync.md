@@ -1,6 +1,5 @@
 # Spec 0027: GitHub PRs/issues sync
 
-- **Status:** draft
 - **Phase:** F3
 - **Owner:** Rodolfo
 - **Depends on:** —

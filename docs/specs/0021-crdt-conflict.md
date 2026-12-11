@@ -1,6 +1,5 @@
 # Spec 0021: Conflict resolution (CRDT)
 
-- **Status:** draft
 - **Phase:** F2
 - **Owner:** Rodolfo
 - **Depends on:** spec 0020

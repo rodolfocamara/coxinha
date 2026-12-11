@@ -4,17 +4,11 @@
 
 ## Why
 
-<!-- Context: what problem it solves or what feature it adds. -->
+<!-- The problem in general terms, without the real case behind it. -->
 
 ## How to test
 
 <!-- Steps for reviewers to validate. -->
-
-## Report
-
-<!-- Link the HTML report added under docs/reports/ for this PR. -->
-
-Report: `docs/reports/YYYY-MM-DD-<slug>.html`
 
 ## Checklist
 
@@ -27,4 +21,4 @@ Report: `docs/reports/YYYY-MM-DD-<slug>.html`
 - [ ] New feature: does a spec exist under `docs/specs/`?
 - [ ] Architectural change: did I add or update an ADR under `docs/architecture/decisions/`?
 - [ ] Broke the IPC API: did I run `pnpm tauri dev` to regenerate `bindings.ts`?
-- [ ] **Report under `docs/reports/` generated and linked above** (panels per `CONTRIBUTING.md` — Home, Changes, Tests, Perf, Quality, Deferred, Coverage, Security)
+- [ ] No real names, companies, meetings, hosts or paths in files, screenshots, commits or this text (`scripts/check_public_text.py`)

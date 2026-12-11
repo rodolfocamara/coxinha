@@ -1,6 +1,5 @@
 # Spec 0036: Auto-tag + auto-link for new notes
 
-- **Status:** draft
 - **Phase:** F4
 - **Owner:** Rodolfo
 - **Depends on:** spec 0030, spec 0032

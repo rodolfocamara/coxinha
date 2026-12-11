@@ -1,6 +1,5 @@
 # Spec 0003: Cold-start and load benchmarks
 
-- **Status:** draft
 - **Phase:** F1
 - **Owner:** Rodolfo
 - **Depends on:** spec 0002 (testing baseline)

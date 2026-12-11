@@ -1,5 +1,8 @@
 # Reports
 
+> Reports are no longer required or committed with a PR. The pull request
+> says what changed and how it was tested. This folder keeps the old ones.
+
 One HTML file per PR that's about to ship. Each report is the
 **single artefact** a reviewer should look at to answer "is this
 PR safe to merge?" — everything that matters (what changed, what
