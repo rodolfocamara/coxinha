@@ -27,6 +27,26 @@
   UI smoke as appropriate. No spec lands in `main` with a green
   acceptance checklist but an empty test file.
 
+## This repo is public
+
+Everything here is public for good: files, screenshots, commit messages, branch
+names, issues, and pull request titles and bodies.
+
+- Never write real people, employers, clients, projects, meetings, calendar
+  entries, transcripts, hosts, IPs or home paths. This includes evidence from
+  the owner's own use.
+- Specs, issues and PRs describe the behaviour, not the episode behind it:
+  "Hebrew speech is lost in meetings that mix languages", not which meetings.
+- A real case becomes a synthetic fixture that reproduces it. Screenshots come
+  from `tools/ui-preview`, never from a real profile.
+- The private side of a case lives as a draft item in the owner's private
+  GitHub Project. Never convert a draft into an issue: write a new, clean one.
+- Checks against real data run only on the owner's machine. In the PR, say what
+  was checked and the result, nothing else.
+- Before opening or editing a PR or issue, put the title and body in a file and
+  run `python3 scripts/check_public_text.py --text <file>`. It only knows listed
+  terms, so also reread the text for new names.
+
 ## Process
 
 - A new feature is born from a written spec **before** any code.

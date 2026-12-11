@@ -1,0 +1,39 @@
+name: Public text
+
+# Catches private names before review. `edited` is here because a pull request
+# body can change without a push. The check runs after the text is public, so
+# run scripts/check_public_text.py locally first.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  public-text:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: python3 -m unittest discover -s scripts -p 'test_check_public_text.py'
+      - name: Files
+        env:
+          PUBLIC_TEXT_TERMS: ${{ secrets.PUBLIC_TEXT_TERMS }}
+        run: python3 scripts/check_public_text.py --tree
+      - name: Commits, title, body and branch
+        if: github.event_name == 'pull_request'
+        env:
+          PUBLIC_TEXT_TERMS: ${{ secrets.PUBLIC_TEXT_TERMS }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          printf '%s\n%s\n%s\n' "$TITLE" "$BRANCH" "$BODY" > "$RUNNER_TEMP/pull-request.txt"
+          python3 scripts/check_public_text.py \
+            --commits "$BASE..$HEAD" --text "$RUNNER_TEMP/pull-request.txt"
