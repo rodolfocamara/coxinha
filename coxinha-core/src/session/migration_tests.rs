@@ -16,7 +16,7 @@ pub(super) struct OldSnapshot {
 }
 pub(super) fn old_snapshot(path: &Path) -> Result<OldSnapshot> {
     let db = Connection::open(path)?;
-    let mut q = db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_master WHERE tbl_name NOT IN ('session','personal_note_intent','processing_publication','meeting_summary','voice_enrollment','voice_memory_off','person_photo','directory_photo_state') ORDER BY type,name")?;
+    let mut q = db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_master WHERE tbl_name NOT IN ('session','personal_note_intent','processing_publication','meeting_summary','voice_enrollment','voice_memory_off','person_photo','directory_photo_state','deleted_recording') ORDER BY type,name")?;
     let schema: Vec<(String, String, String, Option<String>)> = q
         .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?
         .collect::<rusqlite::Result<Vec<_>>>()?;

@@ -61,7 +61,7 @@ pub(super) fn snapshot(path: &Path, skip_session: bool) -> Result<String> {
         if skip_session
             && matches!(
                 table.as_str(),
-                "session" | "personal_note_intent" | "meeting_summary"
+                "session" | "personal_note_intent" | "meeting_summary" | "deleted_recording"
             )
         {
             continue;

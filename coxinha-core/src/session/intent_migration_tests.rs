@@ -3,7 +3,7 @@ use rusqlite::{types::Value, Connection};
 use std::collections::BTreeMap;
 fn snapshot(path: &std::path::Path) -> Result<BTreeMap<String, Vec<Vec<Value>>>> {
     let db = Connection::open(path)?;
-    let mut query=db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT IN ('personal_note_intent','meeting_summary') ORDER BY name")?;
+    let mut query=db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT IN ('personal_note_intent','meeting_summary','deleted_recording') ORDER BY name")?;
     let tables = query
         .query_map([], |r| r.get::<_, String>(0))?
         .collect::<rusqlite::Result<Vec<_>>>()?;
