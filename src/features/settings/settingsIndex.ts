@@ -81,6 +81,13 @@ export const SETTINGS_ROWS: readonly SettingsRowEntry[] = [
     'settings.vault.rebuildDescription',
     'rebuild-heading'
   ),
+  row(
+    'storage',
+    'audio-retention',
+    'settings.audioRetention.title',
+    'settings.audioRetention.hint'
+  ),
+  row('storage', 'audio-retention-days', 'settings.audioRetention.days'),
   row('diagnostics', 'diagnostics', `${P}.diagnostics.title`),
 ];
 

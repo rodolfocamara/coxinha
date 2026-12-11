@@ -66,6 +66,7 @@ fn private_curation_actions_preserve_old_confirm_and_revoke_commands() -> anyhow
         error: None,
         finalization_failed: None,
         live: Default::default(),
+        retention: Default::default(),
         root: Default::default(),
         voices: Default::default(),
         #[cfg(target_os = "linux")]

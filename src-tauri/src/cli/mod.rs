@@ -1,14 +1,19 @@
 //! `Coxinha cli …` (spec 0106): JSON access to meetings for scripts and AI
 //! agents. Reads are read-only; writes go through the app's item rules.
 mod args;
+pub(crate) mod audio;
 pub(crate) mod data;
 mod meetings;
 pub(crate) mod paths;
+#[cfg(feature = "stt-whisper")]
+mod retranscribe;
 pub(crate) mod search;
 pub(crate) mod transcript;
 pub(crate) mod universal;
 mod write;
 
+#[cfg(test)]
+mod audio_tests;
 #[cfg(test)]
 mod tests;
 
@@ -27,7 +32,12 @@ const HELP: &str = "Coxinha cli <command> [--vault DIR] [--data DIR]
   add-file <meeting|activity> <id> <path>...
   add-ref <meeting|activity> <id> <path-or-url> [--label TEXT]
   link <session-id> <note-id>
-  unlink <session-id> <note-id>";
+  unlink <session-id> <note-id>
+  audio <session-id>
+  keep-audio <session-id> [--off]
+  retranscribe <session-id> --model FILE [--detect-model FILE] [--vad-model FILE]
+      [--languages pt,en,es,he | --language he] [--decode he] [--track mic|output|both]
+      [--from h:mm:ss] [--to h:mm:ss] [--threads N] [--beam N] [--cpu] [--gpu-device N] [--dry-run]";
 
 /// True when the process was started as `Coxinha cli …`.
 pub fn requested() -> bool {
@@ -70,6 +80,12 @@ pub fn run(raw: &[String]) -> Result<Value, String> {
         "search" => search(&paths, &args),
         "activities" => activities(&paths, &args),
         "add-file" | "add-ref" | "link" | "unlink" => write::run(&paths, &args),
+        "audio" => audio::audio(&paths, &args),
+        "keep-audio" => audio::keep(&paths, &args),
+        #[cfg(feature = "stt-whisper")]
+        "retranscribe" => retranscribe::run(&paths, &args),
+        #[cfg(not(feature = "stt-whisper"))]
+        "retranscribe" => Err("this build has no whisper engine (feature stt-whisper)".into()),
         other => Err(format!("unknown command {other}; run help")),
     }
 }

@@ -113,6 +113,9 @@ impl Store {
         }
         let manifest: crate::capture::CaptureManifest = serde_json::from_reader(File::open(path)?)?;
         ensure!(manifest.meeting == meeting, "manifest meeting mismatch");
+        if crate::store::retention::removed(&self.root, meeting) {
+            return Ok(());
+        }
         manifest.verified_tracks(&self.root)?;
         Ok(())
     }

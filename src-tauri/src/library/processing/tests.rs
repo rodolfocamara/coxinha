@@ -8,6 +8,7 @@ pub(super) fn worker(store: Store) -> Worker {
         error: None,
         finalization_failed: None,
         live: Default::default(),
+        retention: Default::default(),
         root: Default::default(),
         voices: Default::default(),
         #[cfg(target_os = "linux")]

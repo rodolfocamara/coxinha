@@ -30,6 +30,11 @@ impl CaptureManifest {
     pub fn verified_tracks(&self, root: &Path) -> Result<Vec<PathBuf>> {
         uuid::Uuid::parse_str(&self.meeting)?;
         ensure!(
+            !crate::store::retention::removed(root, &self.meeting),
+            "{}",
+            crate::store::retention::REMOVED
+        );
+        ensure!(
             matches!(self.state.as_str(), "finished" | "interrupted"),
             "raw source is not closed"
         );

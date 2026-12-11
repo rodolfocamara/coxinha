@@ -5,6 +5,7 @@ pub mod identity;
 pub mod jobs;
 pub mod live;
 pub mod processing;
+pub mod retranscribe;
 pub mod speech;
 pub mod store;
 #[cfg(feature = "stt-whisper")]

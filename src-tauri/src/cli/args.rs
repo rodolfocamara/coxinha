@@ -9,7 +9,7 @@ pub struct Args {
 }
 
 /// Flags that take no value.
-const SWITCHES: [&str; 2] = ["no-transcript", "help"];
+const SWITCHES: [&str; 5] = ["no-transcript", "help", "off", "cpu", "dry-run"];
 
 pub fn parse(raw: &[String]) -> Result<Args, String> {
     let mut args = Args::default();

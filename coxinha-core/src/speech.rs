@@ -23,6 +23,11 @@ pub const TOO_LONG: &str = "Track exceeds configured bounded-memory duration";
 pub const TOO_LONG_BEFORE_0135: &str =
     "Track is empty or exceeds configured bounded-memory duration";
 
+/// A raw 48 kHz track as 16 kHz samples, for re-transcription (spec 0136).
+pub fn track_16k(path: &std::path::Path) -> Result<Vec<f32>> {
+    dsp::normalize_controlled(path, MAX_DURATION_SECONDS, &ProcessingControl::default())
+}
+
 #[derive(Default)]
 pub struct LocalSpeechEngine;
 impl ProcessingEngine for LocalSpeechEngine {
