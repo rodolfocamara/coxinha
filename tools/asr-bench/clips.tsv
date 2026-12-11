@@ -1,0 +1,10 @@
+# name	expected	meeting_id	track	start_s	dur_s
+# expected: dominant spoken languages, '+' marks a switch inside the clip.
+he_1	he	7cef2ab7-5f2d-4e82-8b19-6da0a80a81eb	output	2471	60
+he_en_2	he+en	7cef2ab7-5f2d-4e82-8b19-6da0a80a81eb	output	2575	90
+en_he_3	en+he	7cef2ab7-5f2d-4e82-8b19-6da0a80a81eb	mix	2940	60
+en_1	en	7cef2ab7-5f2d-4e82-8b19-6da0a80a81eb	output	71	70
+en_es_switch	en+es	8787a897-b2d7-4635-a643-a2cba86b27bd	output	930	75
+es_1	es	8787a897-b2d7-4635-a643-a2cba86b27bd	output	1005	60
+pt_1	pt	0ac42579-855d-4030-a997-ecb26aa1fc8e	mic	118	60
+pt_he_switch	pt+he	0ac42579-855d-4030-a997-ecb26aa1fc8e	mix	5910	80
