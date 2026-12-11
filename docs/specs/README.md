@@ -224,3 +224,4 @@ Pending decisions that block or shape the implementation.
 - [0137 — Connecting Outlook needs no setup](0137-outlook-connect-without-setup.md) — in-progress
 - [0138 — "What happened this week?": start with context](0138-week-context-onboarding.md) — in-progress
 - [0139 — First run: a welcome on Today, setup in one click per step](0139-first-run-welcome.md) — in-progress
+- [0140 — The assistant puts activities on the board and says who works on each](0140-board-agent-threads.md) — done

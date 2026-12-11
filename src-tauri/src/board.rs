@@ -132,7 +132,7 @@ fn validate(board: &Board) -> Result<(), String> {
     }
     Ok(())
 }
-fn read(path: &Path) -> Result<Board, String> {
+pub(crate) fn read(path: &Path) -> Result<Board, String> {
     if fs::metadata(path)
         .map(|m| m.len() > 8_000_000)
         .unwrap_or(false)
@@ -152,7 +152,7 @@ fn read(path: &Path) -> Result<Board, String> {
         Err(_) => Err("cannot read board".into()),
     }
 }
-fn save(root: &Path, mut board: Board) -> Result<Board, String> {
+pub(crate) fn save(root: &Path, mut board: Board) -> Result<Board, String> {
     validate(&board)?;
     let dir = root.join(".coxinha");
     fs::create_dir_all(&dir).map_err(|_| "cannot create board directory")?;

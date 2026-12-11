@@ -128,6 +128,47 @@ async boardExportRecovery(board: Board) : Promise<Result<string, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+async boardAgentsLoad() : Promise<Result<AgentStatus, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("board_agents_load") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Spec 0140 P3: the owner clears a suggestion; the note and the card stay.
+ */
+async boardAgentsClear(noteId: string) : Promise<Result<AgentStatus, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("board_agents_clear", { noteId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Opens the thread or the PR of an entry, checking the scheme again.
+ */
+async boardAgentsOpen(noteId: string, target: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("board_agents_open", { noteId, target }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Cheap change check for the open Workspace and Today (spec 0140 P3).
+ */
+async boardRevisions() : Promise<Result<Revisions, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("board_revisions") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async itemsList(item: ItemRef) : Promise<Result<ItemFiles, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("items_list", { item }) };
@@ -1111,6 +1152,8 @@ transcriptionProgress: "transcription-progress"
 
 export type Accelerator = "cpu" | "cuda" | "directml" | "coreml"
 export type ActiveCall = { app_name: string; process_name: string; pid: number; is_browser: boolean; detected_at: string }
+export type AgentEntry = { status: string; agent?: string | null; thread?: string | null; threadTitle?: string | null; pr?: string | null; note?: string | null; updatedAt: string }
+export type AgentStatus = { version: number; revision: number; entries: Partial<{ [key in string]: AgentEntry }> }
 export type AppConfig = { vault_path: string;
 /**
  * BCP-47 language tag (e.g. "en", "pt-BR"). Empty means "use OS default".
@@ -1269,6 +1312,7 @@ export type Response = "none" | "organizer" | "tentativelyAccepted" | "accepted"
 export type ResponseKind = "accept" | "tentative" | "decline"
 export type ResponseRequest = { kind: ResponseKind; scope: ResponseScope; comment?: string | null; notify: boolean; proposed?: ProposedSlot | null }
 export type ResponseScope = "occurrence" | "series"
+export type Revisions = { board: number; agents: number }
 /**
  * Routes the host can ask the frontend to navigate to. Kept as an
  * enum (not a string) so both sides share the same closed set — a

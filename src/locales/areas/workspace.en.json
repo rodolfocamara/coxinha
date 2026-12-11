@@ -155,6 +155,23 @@
     },
     "removed": "“{{title}}” left the board.",
     "undo": "Undo",
-    "trashed": "“{{title}}” went to the trash."
+    "trashed": "“{{title}}” went to the trash.",
+    "agent": {
+      "label": "Assistant status: {{status}}. A suggestion from your assistant.",
+      "status": {
+        "todo": "To do",
+        "working": "Working",
+        "waiting": "Waiting on you",
+        "blocked": "Blocked",
+        "done": "Done"
+      },
+      "thread": "Thread",
+      "openThread": "Open thread {{title}} in T3 Code",
+      "openPr": "Open pull request",
+      "clear": "Clear assistant status",
+      "waiting_one": "{{count}} waiting on you",
+      "waiting_other": "{{count}} waiting on you",
+      "waitingHint": "Show the activities waiting on you"
+    }
   }
 }

@@ -41,6 +41,7 @@ file. Lean format (look at any existing ADR as a template).
 | 0025 | [Closing the window hides Coxinha to the tray](./0025-close-hides-to-tray.md) | Accepted |
 | 0026 | [Raw meeting audio has a retention period](./0026-raw-audio-retention.md) | Accepted |
 | 0027 | [Week context may use the user-owned LLM, per run](./0027-week-context-through-the-owned-llm.md) | Accepted |
+| 0028 | [The assistant's status on the board is Memory; its cards are Knowledge](./0028-assistant-status-on-the-board.md) | Accepted |
 
 ## Template
 

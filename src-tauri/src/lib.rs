@@ -15,6 +15,7 @@ mod app_paths;
 mod audio_toolkit;
 mod auto_record;
 mod board;
+mod board_agents;
 mod calendar;
 mod call_detector;
 mod cli;
@@ -250,6 +251,10 @@ pub fn build_specta() -> tauri_specta::Builder<tauri::Wry> {
             board::board_load,
             board::board_save,
             board::board_export_recovery,
+            board_agents::board_agents_load,
+            board_agents::board_agents_clear,
+            board_agents::board_agents_open,
+            board_agents::board_revisions,
             items::items_list,
             items::items_include,
             items::items_reference,
