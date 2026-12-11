@@ -1,6 +1,5 @@
 # 0099 — Speech models without setup and automatic speaker separation
 
-Status: in-progress (P1–P4 implemented; owner's library being reprocessed)
 Phase: F1
 Date: 2026-11-02
 

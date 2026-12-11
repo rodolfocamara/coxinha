@@ -1,6 +1,5 @@
 # Spec 0005: Notes, daily notes, and search
 
-- **Status:** in-progress
 - **Phase:** F1
 - **Owner:** Rodolfo
 - **Depends on:** spec 0002 (testing baseline)

@@ -1,8 +1,5 @@
 # Spec 0002: Testing & reliability baseline
 
-- **Status:** done (core baseline — see "Shipped" below; perf +
-  CI Windows matrix rolling in as follow-ups under their own
-  specs)
 - **Phase:** F1
 - **Owner:** Rodolfo
 - **Depends on:** —

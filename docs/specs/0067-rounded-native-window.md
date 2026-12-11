@@ -1,6 +1,5 @@
 # Spec 0067: Rounded native window
 
-- **Status:** in-progress
 - **Phase:** F1
 - **Depends on:** [0066](./0066-desktop-window-contract.md)
 

@@ -1,6 +1,5 @@
 # 0140 — The board shows which agent works on each activity
 
-Status: done
 Phase: F1
 Date: 2026-12-05
 

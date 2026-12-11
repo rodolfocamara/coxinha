@@ -1,6 +1,5 @@
 # 0101 — Offline speaker clustering and per-word attribution
 
-Status: in-progress (implemented and accepted on the owner's library; awaiting merge)
 Phase: F1
 Date: 2026-11-02
 

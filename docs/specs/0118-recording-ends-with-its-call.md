@@ -1,6 +1,5 @@
 # 0118 — A recording ends with its call
 
-Status: in-progress
 Phase: F1
 Date: 2026-11-03
 

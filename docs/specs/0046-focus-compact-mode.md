@@ -1,6 +1,6 @@
 # Spec 0046: Focus / compact mode (Quick Capture ↔ Full shell)
 
-- **Status:** draft
+- **Dropped:** 0096 replaced the shell it changes
 - **Phase:** F1
 - **Owner:** Rodolfo
 - **Depends on:** spec 0039 (router), spec 0042 (empty-state

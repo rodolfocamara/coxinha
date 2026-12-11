@@ -1,6 +1,5 @@
 # 0128 — One keyboard shortcut system
 
-Status: done
 Phase: F1
 Date: 2026-11-04
 

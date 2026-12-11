@@ -1,6 +1,5 @@
 # 0091 — Recording transparency and joint playback
 
-Status: in-progress
 Phase: F1
 Date: 2026-10-26
 

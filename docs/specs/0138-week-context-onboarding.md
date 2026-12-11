@@ -1,6 +1,5 @@
 # 0138 — "What happened this week?": start with context
 
-Status: in-progress
 Phase: F1
 Date: 2026-12-05
 

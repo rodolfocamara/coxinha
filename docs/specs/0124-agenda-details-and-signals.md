@@ -1,6 +1,5 @@
 # 0124 — Agenda details and meeting signals
 
-Status: in-progress
 Phase: F1
 Date: 2026-11-03
 

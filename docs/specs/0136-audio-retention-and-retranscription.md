@@ -1,6 +1,5 @@
 # 0136 — Audio kept for a set time, then removed; re-transcription from it
 
-Status: in-progress
 Phase: F1
 Date: 2026-12-01
 

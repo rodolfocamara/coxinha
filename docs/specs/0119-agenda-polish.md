@@ -1,6 +1,5 @@
 # 0119 — Agenda polish: repairs without the view, recordings in view, Outlook's colours and time zones
 
-Status: in-progress
 Phase: F1
 Date: 2026-11-03
 

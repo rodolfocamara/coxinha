@@ -1,6 +1,5 @@
 # 0125 — Appearance: theme, colours, font size and language
 
-Status: in-progress
 Phase: F1
 Date: 2026-11-03
 

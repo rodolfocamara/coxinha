@@ -1,6 +1,6 @@
 # Spec 0048: Calendar integration (Agenda + OS calendar)
 
-- **Status:** draft
+- **Replaced by:** 0104, 0107, 0115, 0137
 - **Meeting-library scope update (2026-10-19):** The
   [speaker recognition and calendar plan](../plans/2026-10-19-speaker-recognition-and-calendar.md)
   revises this draft for the meeting library: Microsoft first, explicit sync,

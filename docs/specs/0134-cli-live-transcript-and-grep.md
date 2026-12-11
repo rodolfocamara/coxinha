@@ -1,6 +1,5 @@
 # 0134 — CLI reads the live transcript, filters lines, prints local time
 
-Status: in-progress
 Phase: F1
 Date: 2026-11-29
 

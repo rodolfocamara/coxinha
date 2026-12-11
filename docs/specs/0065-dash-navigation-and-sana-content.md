@@ -1,6 +1,6 @@
 # Spec 0065: Dash navigation and Sana content
 
-- **Status:** in-progress
+- **Replaced by:** 0096
 - **Phase:** F1
 - **Depends on:** [0062](./0062-comfortable-board-and-system-theme.md), [0063](./0063-integrated-window-chrome.md), [0064](./0064-collapsible-workspace-sidebar.md)
 

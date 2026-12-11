@@ -1,6 +1,5 @@
 # 0139 — First run: a welcome on Today, setup in one click per step
 
-Status: in-progress
 Phase: F1
 Date: 2026-12-05
 

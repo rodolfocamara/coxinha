@@ -1,6 +1,7 @@
 # 0075 — Board editing and quiet session navigation
 
-Status: implemented; frontend checks passed. Parent-owned independent review, browser geometry/interaction acceptance, native integration and installation remain pending. Phase: desktop usability. Scope: frontend only, based on HEAD `86d146af40583a388fcdff467e4f9f024ec5db01` and the existing dirty working tree.
+Replaced by: 0096, 0112
+Phase: desktop usability
 
 ## Intent
 

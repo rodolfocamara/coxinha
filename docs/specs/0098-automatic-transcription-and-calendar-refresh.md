@@ -1,6 +1,5 @@
 # 0098 — Automatic transcription of recordings, calendar refresh and icon pass
 
-Status: in-progress (P1–P4 implemented; the owner's backlog is running)
 Phase: F1
 Date: 2026-11-02
 

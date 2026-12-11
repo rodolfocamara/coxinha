@@ -1,6 +1,5 @@
 # 0129 — Settings as pages: one section per route, grouped sidebar, find a setting
 
-Status: in-progress
 Phase: F1
 Date: 2026-11-04
 

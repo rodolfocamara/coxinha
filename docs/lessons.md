@@ -523,8 +523,7 @@ Tauri tokio runtime.
 (e.g., `ShortcutsConfig`) before wrapping it in `Arc<Mutex>`, or
 use `tauri::async_runtime::spawn` with a channel.
 
-**Reference:** spec 0006 (app shell: tray + global shortcuts), bug listed in
-[status.md](./status.md).
+**Reference:** spec 0006 (app shell: tray + global shortcuts).
 
 ---
 

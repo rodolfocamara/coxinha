@@ -6,7 +6,7 @@
 > Regras anteriores conflitantes permanecem abaixo como histórico, sem vigência.
 
 
-- **Status:** draft
+- **Replaced by:** 0059, 0097, 0098, 0099, 0101, 0108
 - **Phase:** F1
 - **Owner:** Rodolfo
 - **Depends on:** spec 0007 (recording + call detection)

@@ -1,6 +1,5 @@
 # Spec 0058: Biblioteca local de reuniões e memória de vozes
 
-- Status: em implementação, fundação e interface de captura Linux; não concluída
 - Data: 2026-10-17
 - ADR: [0018](../architecture/decisions/0018-meeting-library-and-identity.md)
 - Plano: [biblioteca](../plans/2026-10-17-meeting-library.md)

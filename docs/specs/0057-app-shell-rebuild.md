@@ -6,7 +6,7 @@
 > Regras anteriores conflitantes permanecem abaixo como histórico, sem vigência.
 
 
-**Status:** draft
+Replaced by: 0096
 **Supersedes part of:** [0052 Mix B Refined shell](./0052-mix-b-refined-shell.md)
 **Depends on / references:** [0006 App shell](./0006-app-shell.md), [0043 Command palette](./0043-command-palette.md), [0008 Meeting pipeline](./0008-meeting-pipeline.md), [0015 Vault import](./0015-vault-import.md)
 

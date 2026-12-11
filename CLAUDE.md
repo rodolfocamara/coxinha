@@ -16,13 +16,13 @@
 - **Meetings first.** Independent library; note blocks are optional references.
 - **Zero network in F1.** No sync, OAuth, analytics, or auto-update
   without explicit user opt-in.
-- **Save and close (ADR-0020).** Window close and tray Quit immediately save/finalize and exit without a routine confirmation. Failures remain recoverable in a centered app dialog; discard requires an explicit warning. Minimize to tray is explicit.
+- **Save and close (ADR-0020, ADR-0025).** Closing the window hides it to the tray, and everything keeps running. Only tray Quit saves, finalizes and exits, without a routine confirmation. Failures remain recoverable in a centered app dialog; discard requires an explicit warning.
 - **Plain Markdown.** No proprietary note schema; any Markdown editor
   must open the vault.
 - **i18n + a11y from day one.** No hardcoded UI strings; every
   interactive element is keyboard reachable and screen-reader
   friendly.
-- **Specs ship with tests.** A spec is `done` only when its
+- **Specs ship with tests.** A spec is built only when its
   acceptance criteria are covered by tests — unit, integration, or
   UI smoke as appropriate. No spec lands in `main` with a green
   acceptance checklist but an empty test file.
@@ -50,6 +50,9 @@ names, issues, and pull request titles and bodies.
 ## Process
 
 - A new feature is born from a written spec **before** any code.
+- State lives in GitHub issues, never in the spec. Open work has an issue that
+  links its specs. Open one with `gh issue create --project Projetos`, so that it
+  shows on the owner's board, and put `Closes #N` in the PR that finishes it.
 - Architectural decisions become ADRs.
 - Code, commit, and PR conventions live elsewhere — consult them when
   editing or opening a PR, not preemptively.

@@ -1,6 +1,5 @@
 # 0086 — Quiet activity nodes and direct recording consent
 
-Status: done
 Phase: Desktop usability
 
 ## Why

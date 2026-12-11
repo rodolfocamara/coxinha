@@ -1,6 +1,5 @@
 # 0087 — Meeting boundaries and reversible sessions
 
-Status: in-progress
 Phase: F1
 Date: 2026-10-26
 

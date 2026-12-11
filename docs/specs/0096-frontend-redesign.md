@@ -1,6 +1,5 @@
 # Spec 0096: Frontend redesign (Hoje, Reuniões, Workspace, one recorder)
 
-- **Status:** in-progress (R1 implemented, native acceptance pending)
 - **Phase:** F2
 - **Owner:** Rodolfo
 - **Depends on:** spec 0095 (UI primitives), ADR 0022 (orphan capture

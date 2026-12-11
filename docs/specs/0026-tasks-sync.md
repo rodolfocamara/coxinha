@@ -1,6 +1,5 @@
 # Spec 0026: MS Todo / Google Tasks sync
 
-- **Status:** draft
 - **Phase:** F3
 - **Owner:** Rodolfo
 - **Depends on:** spec 0024, spec 0025

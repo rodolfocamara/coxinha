@@ -1,6 +1,5 @@
 # 0115 — One agenda: each meeting once, recordings at their real time
 
-Status: in-progress
 Phase: F1
 Date: 2026-11-03
 

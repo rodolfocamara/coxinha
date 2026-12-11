@@ -1,6 +1,5 @@
 # 0106 — Meetings CLI and a Claude Code skill
 
-Status: in-progress
 Phase: F1
 Date: 2026-11-03
 

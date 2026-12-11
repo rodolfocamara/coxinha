@@ -1,6 +1,5 @@
 # Spec 0070: Local session foundation
 
-- Status: implemented in core; independent review and parent integration pending
 - Phase: bounded foundation for user-approved 0068, after 0069 R6
 - Source pin: HEAD `86d146af40583a388fcdff467e4f9f024ec5db01` plus dirty
   module snapshot `target/session-foundation-20261024/baseline/manifest.json`.

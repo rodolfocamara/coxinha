@@ -1,6 +1,5 @@
 # Spec 0068: Meeting sessions and activity map
 
-- **Status:** in-progress
 - **Phase:** F1
 - **Depends on:** 0058, 0059, 0060, 0061, 0064, 0065
 

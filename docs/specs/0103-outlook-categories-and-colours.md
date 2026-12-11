@@ -1,6 +1,5 @@
 # 0103 — Outlook categories and colours
 
-Status: in-progress
 Phase: F1
 Date: 2026-11-02
 

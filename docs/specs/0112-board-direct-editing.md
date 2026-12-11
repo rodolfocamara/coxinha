@@ -1,6 +1,5 @@
 # 0112 — Board: rename, resize, delete and checklists on the canvas
 
-Status: in-progress
 Phase: F1
 Date: 2026-11-03
 

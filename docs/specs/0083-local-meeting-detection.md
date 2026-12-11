@@ -1,6 +1,5 @@
 # 0083 — Local meeting detection
 
-Status: implemented (real-call acceptance pending)
 Phase: Desktop capture
 
 ## Why

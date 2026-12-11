@@ -5,7 +5,6 @@
 > permanece separado; esta fatia não o converte nem declara esta spec concluída.
 
 
-- **Status:** draft
 - **Phase:** F1
 - **Owner:** Rodolfo
 - **Depends on:** spec 0005 (notes)

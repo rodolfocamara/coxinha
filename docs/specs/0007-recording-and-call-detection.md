@@ -6,7 +6,6 @@
 > Regras anteriores conflitantes permanecem abaixo como histórico, sem vigência.
 
 
-- **Status:** draft
 - **Phase:** F1
 - **Owner:** Rodolfo
 - **Depends on:** spec 0002 (testing baseline), spec 0003 (cold-start benchmarks)

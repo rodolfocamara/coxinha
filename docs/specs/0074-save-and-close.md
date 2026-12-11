@@ -1,7 +1,5 @@
 # Spec 0074: Save and close without routine confirmation
 
-- Status: implemented; automated/library and isolated browser checks passed.
-  Parent-owned native Linux integration and Windows acceptance remain pending.
 - Phase: desktop usability and durable lifecycle.
 - Why: the user explicitly requested direct close after saving and reported the
   native confirmation appearing far from the application on Linux.

@@ -1,6 +1,5 @@
 # 0137 — Connecting Outlook needs no setup
 
-Status: in-progress
 Phase: F1
 Date: 2026-12-05
 

@@ -1,6 +1,5 @@
 # 0090 — Recoverable processing publication
 
-Status: in-progress
 Phase: F1
 Date: 2026-10-26
 

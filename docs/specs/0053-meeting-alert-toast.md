@@ -1,6 +1,5 @@
 # Spec 0053 — Meeting-alert toast (2-minute heads-up)
 
-Status: draft (2026-04-21)
 Depends on: 0007 (recording), 0008 (transcription), a future
 calendar-ingest spec
 Relates to: Page 5 of the Mix B Refined mockup

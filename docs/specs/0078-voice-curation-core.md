@@ -1,7 +1,5 @@
 # 0078: Bounded private voice curation core and IPC
 
-Status: implementation in progress. Additive increment; no frontend ownership.
-
 ## Intent and boundaries
 
 A human can confirm an identity independently, enroll selected structurally eligible

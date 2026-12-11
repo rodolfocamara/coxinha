@@ -1,6 +1,5 @@
 # 0132 — Fixes from the first Windows validation
 
-Status: in-progress
 Phase: F1
 Date: 2026-11-08
 

@@ -1,6 +1,5 @@
 # Spec 0073: Linux desktop identity
 
-- Status: in-progress
 - Phase: F1
 
 ## Scope and acceptance

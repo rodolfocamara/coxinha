@@ -1,6 +1,5 @@
 # Spec 0022: Read-mostly web UI
 
-- **Status:** draft
 - **Phase:** F2
 - **Owner:** Rodolfo
 - **Depends on:** spec 0019

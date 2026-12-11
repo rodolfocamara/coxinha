@@ -1,6 +1,5 @@
 # 0102 — Name speakers from the meeting's invitees
 
-Status: in-progress
 Phase: F1
 Date: 2026-11-02
 
