@@ -88,6 +88,7 @@ export const SETTINGS_ROWS: readonly SettingsRowEntry[] = [
     'settings.audioRetention.hint'
   ),
   row('storage', 'audio-retention-days', 'settings.audioRetention.days'),
+  row('storage', 'week-context', 'weekContext.entry', 'weekContext.entryHint'),
   row('diagnostics', 'diagnostics', `${P}.diagnostics.title`),
 ];
 

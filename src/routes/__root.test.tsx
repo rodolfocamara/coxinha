@@ -80,6 +80,14 @@ it('returns to Hoje when asked to open the map, without starting capture', async
   expect(mocks.navigate).toHaveBeenCalledWith({ to: '/' });
   expect(mocks.start).not.toHaveBeenCalled();
 });
+it('opens the week step when Hoje or Ajustes ask for it (spec 0138)', async () => {
+  mocks.navigate.mockClear();
+  render(<RootLayout />);
+  await act(async () => {
+    window.dispatchEvent(new Event('coxinha:open-week'));
+  });
+  expect(mocks.navigate).toHaveBeenCalledWith({ to: '/week' });
+});
 it('opens one search palette from Ctrl+K, Cmd+K and the shell search bar (spec 0122)', async () => {
   render(
     <>

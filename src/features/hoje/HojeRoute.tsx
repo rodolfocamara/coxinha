@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { ListTodo } from 'lucide-react';
+import { Button } from '../../components/ui';
+import { openWeekContext } from '../weekContext/weekContext';
 import { useCaptureStore } from '../capture/captureStore';
 import { useSessions, type Session } from '../sessions/sessions';
 import { AgendaPanel } from './AgendaPanel';
@@ -15,6 +18,7 @@ import {
 import { NotesPanel, ReviewPanel } from './SidePanels';
 import { useBoardPreview, useCalendarSnapshot, useRecentNotes } from './useHojeData';
 import { WeekPanel, WorkspacePreview } from './WorkspacePreview';
+import { WelcomePanel } from '../welcome/WelcomePanel';
 import './hoje.css';
 
 /** Re-render each minute so the greeting, "next" and live rows stay current. */
@@ -64,6 +68,17 @@ export function HojeRoute() {
           sessions={sessionRows}
           pending={pending}
         />
+        <WelcomePanel sessions={sessions.data ?? null} onOutlookConnected={retryCalendar} />
+        <div className="cx-hoje-week">
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<ListTodo size={14} aria-hidden="true" />}
+            onClick={openWeekContext}
+          >
+            {t('weekContext.entry')}
+          </Button>
+        </div>
         <div className="cx-hoje-grid">
           <AgendaPanel
             rows={agenda}
