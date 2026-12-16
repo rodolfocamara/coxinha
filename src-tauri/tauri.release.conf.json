@@ -7,7 +7,7 @@
     },
     "linux": {
       "deb": {
-        "depends": ["libopenblas0"]
+        "depends": ["libopenblas0", "libvulkan1"]
       }
     }
   }

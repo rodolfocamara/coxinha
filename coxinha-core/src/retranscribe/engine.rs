@@ -35,23 +35,14 @@ pub struct Outcome {
     pub gpu: bool,
 }
 
-fn context(path: &Path, gpu: bool, device: Option<i32>) -> Result<(WhisperContext, bool)> {
+fn context(path: &Path, device: Option<i32>) -> Result<WhisperContext> {
     let path = path.to_str().context("non UTF-8 model path")?;
-    let open = |gpu: bool| {
-        let mut options = WhisperContextParameters::default();
-        options.use_gpu(gpu);
-        if let Some(device) = device {
-            options.gpu_device(device);
-        }
-        WhisperContext::new_with_params(path, options)
-    };
-    if gpu {
-        match open(true) {
-            Ok(c) => return Ok((c, true)),
-            Err(e) => eprintln!("GPU unavailable ({e:?}); using the CPU"),
-        }
+    let mut options = WhisperContextParameters::default();
+    options.use_gpu(device.is_some());
+    if let Some(index) = device {
+        options.gpu_device(index);
     }
-    Ok((open(false)?, false))
+    Ok(WhisperContext::new_with_params(path, options)?)
 }
 
 fn speech(options: &Options, samples: &[f32]) -> Result<Vec<(usize, usize)>> {
@@ -101,16 +92,43 @@ pub fn transcribe(
     samples: &[f32],
     mut progress: impl FnMut(usize, usize),
 ) -> Result<Outcome> {
+    #[cfg(feature = "gpu-vulkan")]
+    let device = if options.gpu && crate::accelerator::enabled() {
+        options
+            .gpu_device
+            .or_else(crate::accelerator::whisper_device)
+    } else {
+        None
+    };
+    // Preserve the existing device choice for other GPU builds.
+    #[cfg(not(feature = "gpu-vulkan"))]
+    let device = (options.gpu
+        && WhisperContextParameters::default().use_gpu
+        && crate::accelerator::enabled())
+    .then_some(options.gpu_device.unwrap_or(0));
+    crate::speech::with_cpu_fallback(
+        device,
+        &crate::processing::ProcessingControl::default(),
+        |device| decode_track(options, samples, device, &mut progress),
+    )
+}
+
+fn decode_track(
+    options: &Options,
+    samples: &[f32],
+    device: Option<i32>,
+    progress: &mut impl FnMut(usize, usize),
+) -> Result<Outcome> {
     let mut known: Vec<&'static str> = Vec::new();
     for code in options.languages {
         let id = get_lang_id(code).with_context(|| format!("whisper has no language {code}"))?;
         known.push(get_lang_str(id).context("language id without a code")?);
     }
     let threads = options.threads.max(1);
-    let (decoder, gpu) = context(options.model, options.gpu, options.gpu_device)?;
+    let decoder = context(options.model, device)?;
     let mut decoding = decoder.create_state()?;
     let detector = match options.detect_model {
-        Some(path) => Some(context(path, options.gpu, options.gpu_device)?.0),
+        Some(path) => Some(context(path, device)?),
         None => None,
     };
     let mut detecting = match &detector {
@@ -121,7 +139,7 @@ pub fn transcribe(
     let mut outcome = Outcome {
         segments: Vec::new(),
         windows: Vec::new(),
-        gpu,
+        gpu: device.is_some(),
     };
     for (index, (start, end)) in bounds.iter().copied().enumerate() {
         progress(index, bounds.len());

@@ -1,4 +1,4 @@
-//! Explicitly configured, offline CPU inference. Anonymous clustering is experimental.
+//! Explicitly configured, offline inference. Anonymous clustering is experimental.
 #[cfg(feature = "stt-whisper")]
 mod abort;
 #[cfg(feature = "diarization-onnx")]
@@ -181,9 +181,45 @@ fn transcribe(
     result: &mut ProcessingResult,
     control: &ProcessingControl,
 ) -> Result<()> {
+    let segments = with_cpu_fallback(crate::accelerator::whisper_device(), control, |device| {
+        decode(model, samples, track, control, device)
+    })?;
+    result.segments.extend(segments);
+    Ok(())
+}
+
+#[cfg(feature = "stt-whisper")]
+pub(crate) fn with_cpu_fallback<T>(
+    device: Option<i32>,
+    control: &ProcessingControl,
+    mut run: impl FnMut(Option<i32>) -> Result<T>,
+) -> Result<T> {
+    control.check()?;
+    if let Some(index) = device {
+        if let Ok(output) = run(Some(index)) {
+            return Ok(output);
+        }
+        control.check()?;
+        eprintln!("Whisper GPU attempt failed, retrying on CPU");
+    }
+    run(None)
+}
+
+#[cfg(feature = "stt-whisper")]
+fn decode(
+    model: &std::path::Path,
+    samples: &[f32],
+    track: &str,
+    control: &ProcessingControl,
+    device: Option<i32>,
+) -> Result<Vec<TranscriptSegment>> {
     use whisper_rs::{FullParams, SamplingStrategy, WhisperContext, WhisperContextParameters};
+    let mut segments = Vec::new();
     let mut options = WhisperContextParameters::default();
-    options.use_gpu(false);
+    options.use_gpu(device.is_some());
+    if let Some(index) = device {
+        options.gpu_device(index);
+    }
     let context =
         WhisperContext::new_with_params(model.to_str().context("Non UTF-8 model path")?, options)?;
     control.check()?;
@@ -204,7 +240,7 @@ fn transcribe(
         let end = (segment.end_timestamp().max(0) as u64 * 10).min(duration);
         let text = segment.to_str()?.trim().to_owned();
         if start < end && !text.is_empty() {
-            result.segments.push(TranscriptSegment {
+            segments.push(TranscriptSegment {
                 id: uuid::Uuid::new_v4().to_string(),
                 track: track.into(),
                 start_ms: start,
@@ -214,5 +250,41 @@ fn transcribe(
             });
         }
     }
-    Ok(())
+    Ok(segments)
+}
+
+#[cfg(all(test, feature = "stt-whisper"))]
+mod tests {
+    use super::*;
+    #[test]
+    fn failed_gpu_attempt_retries_once_without_partial_output() -> Result<()> {
+        let mut attempts = Vec::new();
+        let words = with_cpu_fallback(Some(1), &ProcessingControl::default(), |device| {
+            attempts.push(device);
+            ensure!(device.is_none(), "device lost");
+            Ok(vec!["complete"])
+        })?;
+        assert_eq!(attempts, [Some(1), None]);
+        assert_eq!(words, ["complete"]);
+        Ok(())
+    }
+
+    #[test]
+    fn cancellation_stops_fallback_and_cpu_failure_is_final() {
+        let control = ProcessingControl::default();
+        let err = with_cpu_fallback::<()>(Some(0), &control, |device| {
+            assert!(device.is_some());
+            control.cancel();
+            anyhow::bail!("aborted")
+        })
+        .unwrap_err();
+        assert!(err.is::<crate::processing::ProcessingCancelled>());
+        let mut attempts = 0;
+        with_cpu_fallback::<()>(None, &ProcessingControl::default(), |_| {
+            attempts += 1;
+            anyhow::bail!("CPU failed")
+        })
+        .unwrap_err();
+        assert_eq!(attempts, 1);
+    }
 }

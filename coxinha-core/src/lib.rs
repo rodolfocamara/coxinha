@@ -1,4 +1,6 @@
 //! Local meeting domain. No desktop runtime or implicit network access.
+#[cfg(feature = "stt-whisper")]
+mod accelerator;
 pub mod artifacts;
 pub mod capture;
 pub mod identity;
