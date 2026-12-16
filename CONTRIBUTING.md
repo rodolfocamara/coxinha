@@ -65,11 +65,14 @@ the what).
 
 ## Native release validation
 
-For a directly built desktop binary, embed the frontend explicitly:
+For a directly built Linux desktop binary, embed the frontend explicitly.
+The Linux release script enables Vulkan for local speech. See
+[0144](docs/specs/0144-local-gpu-transcription.md) for prerequisites, CPU
+builds and synthetic tests. Omit `vulkan` below for a portable build.
 
 ```sh
 pnpm build
-cargo build -p coxinha --bin coxinha --release --features 'local-processing stt-tagarela-shared tauri/custom-protocol'
+cargo build -p coxinha --bin coxinha --release --features 'local-processing stt-tagarela-shared vulkan tauri/custom-protocol'
 ```
 
 Launch the candidate in an isolated profile and inspect a screenshot of its

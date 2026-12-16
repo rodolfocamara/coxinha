@@ -14,6 +14,7 @@ Usage: python scripts/build_release.py [--platform linux|windows]
        [--features "..."] [-- extra tauri build args]
 """
 import argparse
+import json
 import pathlib
 import shutil
 import subprocess
@@ -29,26 +30,26 @@ def run(*args: str) -> None:
     subprocess.run(args, cwd=ROOT, check=True, shell=sys.platform == "win32")
 
 
-def native_libraries(platform: str) -> list[pathlib.Path]:
-    """The transcribe.cpp libraries from the newest release build, if any."""
-    outs = sorted(
-        (ROOT / "target" / "release" / "build").glob("transcribe-cpp-sys-*/out"),
-        key=lambda out: out.stat().st_mtime,
-        reverse=True,
-    )
-    for out in outs:
-        if platform == "windows":
-            found = sorted({p for d in ("bin", "lib") for p in (out / d).glob("*.dll")})
-        else:
-            # `libX.so` points at the soname file (`libX.so.0`) the loader asks for.
-            found = sorted(
-                link.parent / link.readlink().name
-                for link in (out / "lib").glob("lib*.so")
-                if link.is_symlink()
-            )
-        if found:
-            return found
-    return []
+def build_binary(features: str) -> pathlib.Path | None:
+    # Cargo reports the exact native output even on cache hits. A newer
+    # directory can belong to a different build (CPU vs Vulkan).
+    cmd = ["cargo", "build", "--release", "-p", "coxinha", "--features",
+           features, "--message-format=json-render-diagnostics"]
+    build = subprocess.run(cmd, cwd=ROOT, check=True, stdout=subprocess.PIPE)
+    for line in build.stdout.splitlines():
+        event = json.loads(line)
+        if (event["reason"] == "build-script-executed"
+                and "transcribe-cpp-sys" in event["package_id"]):
+            return pathlib.Path(event["out_dir"])
+    return None
+
+
+def native_libraries(platform: str, out: pathlib.Path) -> list[pathlib.Path]:
+    if platform == "windows":
+        return sorted({p for d in ("bin", "lib") for p in (out / d).glob("*.dll")})
+    # Use the soname the dynamic loader requests.
+    return sorted(link.parent / link.readlink().name
+                  for link in (out / "lib").glob("lib*.so") if link.is_symlink())
 
 
 def vc_runtime() -> list[pathlib.Path]:
@@ -68,10 +69,16 @@ def vc_runtime() -> list[pathlib.Path]:
     sys.exit("Visual C++ runtime not found in the Visual Studio redist folder")
 
 
-def collect(platform: str) -> None:
+def collect(platform: str, out: pathlib.Path | None, features: str) -> None:
+    requested = set(features.replace(",", " ").split())
+    libraries = native_libraries(platform, out) if out else []
+    if requested.intersection({"full-release", "stt-tagarela-shared"}):
+        if not any("transcribe" in p.name for p in libraries):
+            sys.exit("Missing shared transcription library")
+        if "vulkan" in requested and not any("ggml-vulkan" in p.name for p in libraries):
+            sys.exit("Missing Vulkan speech backend")
     shutil.rmtree(NATIVE, ignore_errors=True)
     NATIVE.mkdir(parents=True)
-    libraries = native_libraries(platform)
     if platform == "windows":
         libraries += vc_runtime()
     for library in libraries:
@@ -88,15 +95,15 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     default = "windows" if sys.platform == "win32" else "linux"
     parser.add_argument("--platform", choices=["linux", "windows"], default=default)
-    parser.add_argument("--features", default=DEFAULT_FEATURES)
+    parser.add_argument("--features")
     parser.add_argument("tauri_args", nargs="*")
     args = parser.parse_args()
     run(sys.executable, "scripts/fetch_speech_models.py", "--platform", args.platform)
     run("pnpm", "build")
     # Match Tauri's release features so this binary embeds dist/ too.
-    features = f"{args.features} tauri/custom-protocol".strip()
-    run("cargo", "build", "--release", "-p", "coxinha", "--features", features)
-    collect(args.platform)
+    defaults = DEFAULT_FEATURES + (" vulkan" if args.platform == "linux" else "")
+    features = f"{args.features if args.features is not None else defaults} tauri/custom-protocol".strip()
+    collect(args.platform, build_binary(features), features)
     run(
         "pnpm", "tauri", "build",
         "--features", features,

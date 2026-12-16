@@ -24,8 +24,8 @@ default = []
 local-processing = ["stt-whisper", "diarization-onnx"]
 diarization-onnx = ["dep:pyannote-rs", "dep:ort"]
 stt-whisper = ["dep:whisper-rs"]
-# whisper.cpp on the GPU through Vulkan; the CPU stays the fallback.
-gpu-vulkan = ["stt-whisper", "whisper-rs/vulkan"]
+# Vulkan for Whisper and, when selected, transcribe.cpp. CPU remains available.
+gpu-vulkan = ["stt-whisper", "whisper-rs/vulkan", "whisper-rs/raw-api", "transcribe-cpp?/vulkan"]
 stt-tagarela = ["dep:transcribe-cpp"]
 # transcribe.cpp as a shared library: its ggml cannot be linked statically
 # next to whisper-rs, whose static ggml defines the same symbols.
