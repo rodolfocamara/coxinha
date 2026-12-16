@@ -182,7 +182,10 @@
     padding-left: 0.875rem;
     border-bottom: 1px solid var(--color-border);
     font-size: 0.75rem;
-    overflow: clip;
+    z-index: 1;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: grab;
     view-transition-name: shell-strip;
   }
   .cx-brand-lockup {
@@ -285,39 +288,43 @@
     background: var(--color-primary);
     animation: cx-indeterminate 1.6s ease-in-out infinite;
   }
-  .cx-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    height: 1.5rem;
-    max-width: clamp(8rem, 24vw, 18rem);
-    min-width: 0;
-    flex-shrink: 1;
-    padding: 0 0.375rem 0 0.5rem;
-    border: 1px solid var(--color-border);
-    border-radius: 6px;
-    background: var(--color-secondary);
-    color: var(--color-foreground);
-    font-size: 0.75rem;
-    font-weight: 500;
+  .cx-strip button:enabled {
     cursor: pointer;
-    transition:
-      background-color var(--m-instant),
-      border-color var(--m-instant),
-      transform var(--m-instant) var(--e-out);
   }
-  .cx-chip:hover {
-    background: color-mix(in oklab, var(--color-foreground) 12%, transparent);
-    border-color: color-mix(in oklab, var(--color-foreground) 20%, transparent);
+  .cx-strip button:disabled {
+    cursor: not-allowed;
   }
-  .cx-chip:active {
-    transform: scale(0.96);
+  .cx-strip :is([data-no-drag], [role='menu']) {
+    cursor: auto;
+    -webkit-user-select: text;
+    user-select: text;
   }
-  .cx-chip > span {
+  .cx-strip-info {
+    padding-inline: 0.375rem;
+    overflow: hidden;
+  }
+  .cx-strip-info > :is(b, .cx-strip-muted, .text-warning) {
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
-    min-width: 0;
+  }
+  .cx-strip-info > :is(svg, .tabular-nums, .cx-live-dot, .cx-levels) {
+    flex-shrink: 0;
+  }
+  .cx-strip-actions {
+    flex-shrink: 0;
+    min-width: min-content;
+  }
+  .cx-strip-actions .cx-btn[data-variant='ghost'] {
+    border-color: var(--color-border);
+  }
+  @media (max-width: 960px) {
+    .cx-strip,
+    .cx-strip-actions {
+      gap: 0.375rem;
+    }
+    .cx-strip .cx-brand-name {
+      display: none;
+    }
   }
 
   /* Read-only live marker for lists and headers. */
@@ -389,15 +396,5 @@
     padding: 0;
     justify-content: center;
     flex-shrink: 0;
-  }
-  .cx-searchbar[data-compact] .cx-searchbar-label,
-  .cx-searchbar[data-compact] .cx-kbd {
-    display: none;
-  }
-
-  @media (max-width: 860px) {
-    .cx-searchbar .cx-kbd {
-      display: none;
-    }
   }
 }

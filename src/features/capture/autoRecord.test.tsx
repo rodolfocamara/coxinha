@@ -17,8 +17,9 @@ vi.mock('@tauri-apps/api/window', () => ({
   getCurrentWindow: () => ({ show: vi.fn(), unminimize: vi.fn(), setFocus: vi.fn() }),
 }));
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }));
-vi.mock('../../components/AppShell/WindowChrome', () => ({
-  WindowChrome: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+vi.mock(import('../../components/AppShell/WindowChrome'), async (original) => ({
+  ...(await original()),
+  WindowChrome: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 vi.mock('../sessions/sessions', async () => {
   const { create } = await import('zustand');

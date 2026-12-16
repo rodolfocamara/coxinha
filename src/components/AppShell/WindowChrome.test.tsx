@@ -20,7 +20,7 @@ const bridge = vi.hoisted(() => ({
 }));
 vi.mock('@tauri-apps/api/core', () => ({ isTauri: () => bridge.native }));
 vi.mock('@tauri-apps/api/window', () => ({ getCurrentWindow: () => bridge }));
-import { WindowChrome } from './WindowChrome';
+import { WindowChrome, WindowTitleBar } from './WindowChrome';
 import { ShellFrame } from '../Shell/Shell';
 import { useWindowChrome } from './useWindowChrome';
 import { renderHook } from '@testing-library/react';
@@ -227,4 +227,39 @@ it('drags from the recorder strip blank area, isolates controls and reports drag
   expect(bridge.onResized).toHaveBeenCalledOnce();
   view.unmount();
   expect(bridge.stop).toHaveBeenCalledOnce();
+});
+
+it('leaves form fields, popovers and disabled controls inside the title bar alone', () => {
+  render(
+    <ShellFrame
+      strip={
+        <WindowTitleBar>
+          <button disabled>
+            <span>Disabled action</span>
+          </button>
+          <input aria-label="Edit title" />
+          <div data-no-drag="">
+            <p>Meeting details</p>
+          </div>
+          <div role="menu">
+            <span>Meeting choices</span>
+          </div>
+        </WindowTitleBar>
+      }
+      nav={null}
+    >
+      Body
+    </ShellFrame>
+  );
+  for (const target of [
+    screen.getByText('Disabled action'),
+    screen.getByRole('textbox'),
+    screen.getByText('Meeting details'),
+    screen.getByText('Meeting choices'),
+  ]) {
+    expect(fireEvent.mouseDown(target, { button: 0, detail: 1 })).toBe(true);
+    fireEvent.mouseDown(target, { button: 0, detail: 2 });
+  }
+  expect(bridge.startDragging).not.toHaveBeenCalled();
+  expect(bridge.toggleMaximize).not.toHaveBeenCalled();
 });

@@ -108,7 +108,7 @@ export function RecordTarget({
           <ChevronDown size={13} aria-hidden="true" />
         </button>
       </span>
-      <span className="cx-strip-muted min-w-0 truncate" data-testid="record-target">
+      <span className="cx-strip-muted min-w-0 max-w-[18vw] truncate" data-testid="record-target">
         {target ? `${target.title} · ${when(target)}` : t('recorder.target.solo')}
       </span>
       {open && (

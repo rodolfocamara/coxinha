@@ -21,10 +21,14 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
       title={`${t('search.bar')} (${shortcut})`}
     >
       <Search size={14} aria-hidden="true" />
-      <span className="cx-searchbar-label">{t('search.bar')}</span>
-      <kbd className="cx-kbd" aria-hidden="true">
-        {shortcut}
-      </kbd>
+      {!compact && (
+        <>
+          <span className="cx-searchbar-label">{t('search.bar')}</span>
+          <kbd className="cx-kbd" aria-hidden="true">
+            {shortcut}
+          </kbd>
+        </>
+      )}
     </button>
   );
 }

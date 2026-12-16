@@ -1,6 +1,6 @@
 import { useContextActions } from '../../components/ui/ContextMenu';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { BellOff, Info, Phone, Square } from 'lucide-react';
+import { BellOff, Eye, Info, Square } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/ui';
 import type { ActiveCall } from '../../lib/bindings';
@@ -83,8 +83,6 @@ export function DetectedCall({ call }: { call: ActiveCall }) {
   ]);
   return (
     <div {...context} className="contents">
-      <Phone size={14} aria-hidden="true" />
-      <b role="status">{t('recorder.detected', { app: call.app_name })}</b>
       <RecordTarget
         events={invitations.events}
         target={event ?? null}
@@ -117,7 +115,10 @@ export function DetectedCall({ call }: { call: ActiveCall }) {
         </span>
       )}
       {details && (
-        <div className="cx-glass absolute left-3 top-[calc(var(--shell-strip-height)+6px)] z-40 w-[26.25rem] max-w-[calc(100vw-6rem)] rounded-md p-4 shadow-xl">
+        <div
+          data-no-drag=""
+          className="cx-glass absolute right-3 top-[calc(var(--shell-strip-height)+6px)] z-40 w-[26.25rem] max-w-[calc(100vw-6rem)] rounded-md p-4 shadow-xl"
+        >
           <MeetingDetails
             title={title}
             setTitle={setTitle}
@@ -128,6 +129,20 @@ export function DetectedCall({ call }: { call: ActiveCall }) {
         </div>
       )}
     </div>
+  );
+}
+
+export function AutoStopCountdown({ stopAt }: { stopAt: number }) {
+  const { t } = useTranslation();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <span className="cx-strip-muted tabular-nums">
+      {t('recorder.autoStopIn', { time: formatElapsed(stopAt - now + 999) })}
+    </span>
   );
 }
 
@@ -142,11 +157,6 @@ export function AutoStopNotice({
   busy: boolean;
 }) {
   const { t } = useTranslation();
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 500);
-    return () => clearInterval(timer);
-  }, []);
   const context = useContextActions(() => [
     {
       id: `${app}:${stopAt}:auto-stop:stop`,
@@ -163,11 +173,6 @@ export function AutoStopNotice({
   ]);
   return (
     <div {...context} className="contents">
-      <Phone size={14} aria-hidden="true" />
-      <b role="alert">{t('recorder.callEnded', { app })}</b>
-      <span className="cx-strip-muted tabular-nums">
-        {t('recorder.autoStopIn', { time: formatElapsed(stopAt - now + 999) })}
-      </span>
       <Button
         size="xs"
         variant="primary"
@@ -216,6 +221,22 @@ export function LiveToggle({ meetingId }: { meetingId: string }) {
       }
     >
       {t(paused ? 'recorder.liveResume' : 'recorder.livePause')}
+    </Button>
+  );
+}
+
+export function OpenMeetingButton({ title, onOpen }: { title: string; onOpen: () => void }) {
+  const { t } = useTranslation();
+  const label = t('recorder.openMeeting');
+  return (
+    <Button
+      size="xs"
+      title={label}
+      aria-label={`${label}: ${title}`}
+      onClick={onOpen}
+      icon={<Eye size={14} aria-hidden="true" />}
+    >
+      <span className="hidden lg:inline">{label}</span>
     </Button>
   );
 }
