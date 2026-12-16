@@ -164,8 +164,9 @@ actions (import audio, transcribe again, open folder). "Nova reunião" and
 Start with the full canvas. The Notes button opens search, notes off the
 board and the board outline. Selecting or placing an item dismisses the list.
 Escape dismisses the top layer first. The editor floats on the right and can
-use the opposite side to avoid hiding the selected card. Keep pan, zoom and
-the minimap available. Preserve the note/activity switch, progress, area,
+use the opposite side to avoid hiding the selected card. Keep the compact
+editor above the bottom controls. The minimap stays in the bottom right
+and zoom stays in the bottom left. Preserve the note/activity switch, progress, area,
 dependencies and checklist conversion.
 
 ### P6 Pessoas, Ajustes, cleanup

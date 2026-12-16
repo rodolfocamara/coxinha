@@ -113,9 +113,22 @@ export const workspaceProbes = {
   },
   'board.open': async (t) => {
     const page = await onBoard(t);
+    const minimap = page.locator('.ws-minimap');
+    const before = await minimap.boundingBox();
     await page.locator('.react-flow__node-card').first().focus();
     await t.press(page);
     await idle(page);
-    t.check('opens the focused card', (await page.locator('.ws-editor').count()) === 1);
+    const editor = await page.locator('.ws-editor').boundingBox();
+    const map = await minimap.boundingBox();
+    const board = await page.locator('.ws-canvas').boundingBox();
+    t.check('opens the focused card', !!editor);
+    t.check(
+      'keeps the minimap in the bottom right below the editor',
+      !!(before && map && board && editor &&
+        before.x === map.x && before.y === map.y &&
+        board.x + board.width - map.x - map.width < 24 &&
+        board.y + board.height - map.y - map.height < 24 &&
+        editor.y + editor.height < map.y)
+    );
   },
 };

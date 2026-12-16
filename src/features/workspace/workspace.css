@@ -3,7 +3,7 @@
 @layer components {
   .ws-root {
     --ws-inset: clamp(0.875rem, 1.75cqw, 1.5rem);
-    --ws-editor-width: clamp(20rem, 40cqw, 24rem);
+    --ws-minimap-height: 72px;
     container-type: inline-size;
     position: relative;
     isolation: isolate;
@@ -223,21 +223,15 @@
   /* Float inside the board without changing its geometry. */
   .ws-editor {
     z-index: 2;
-    inset: 4.25rem var(--ws-inset) var(--ws-inset) auto;
-    width: min(var(--ws-editor-width), 100% - 2 * var(--ws-inset));
-    max-height: 44rem;
+    inset: 4.25rem var(--ws-inset) calc(var(--ws-minimap-height) + 32px) auto;
+    width: min(clamp(18.5rem, 32cqw, 20rem), 100% - 2 * var(--ws-inset));
+    max-height: 35rem;
     margin-block: auto;
     view-transition-name: ws-editor;
   }
   .ws-editor[data-side='left'] {
     left: var(--ws-inset);
     right: auto;
-  }
-  .ws-root:has(.ws-editor[data-side='left']) .ws-zoom {
-    translate: calc(var(--ws-editor-width) + var(--ws-inset)) 0;
-  }
-  .ws-root:has(.ws-editor[data-side='right']) .ws-minimap {
-    translate: calc(-1 * (var(--ws-editor-width) + var(--ws-inset))) 0;
   }
   .ws-editor[data-expanded] {
     inset: var(--ws-inset);
@@ -248,7 +242,7 @@
     display: flex;
     gap: 0.5rem;
     align-items: center;
-    padding: 0.625rem 0.75rem 0.625rem 0.875rem;
+    padding: 0.5rem 0.625rem 0.5rem 0.75rem;
     border-bottom: 1px solid var(--color-border);
   }
   .ws-editor-kind {
@@ -260,7 +254,7 @@
     flex: 1;
     min-height: 0;
     overflow: auto;
-    padding: 0.875rem 1rem 1.5rem;
+    padding: 0.75rem 0.75rem 1rem;
   }
   .ws-editor[data-expanded] .ws-editor-inner {
     max-width: 48.75rem;
@@ -405,7 +399,7 @@
     color: var(--color-foreground);
   }
 
-  /* The note text in a 360px column: compact headings, room for the side menu.
+  /* Compact headings leave room for the side menu.
      `!important` because BlockNote's stylesheet is unlayered. */
   .ws-editor .bn-editor {
     padding-inline: 1.375rem 0.25rem !important;
