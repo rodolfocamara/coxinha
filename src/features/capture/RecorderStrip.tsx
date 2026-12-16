@@ -1,10 +1,10 @@
 import { useContextActions, copyContextText } from '../../components/ui/ContextMenu';
 import { useNavigate } from '@tanstack/react-router';
-import { AlertTriangle, ChevronRight, Eye, Pause, Phone, Play, Square, X } from 'lucide-react';
+import { AlertTriangle, Eye, Pause, Phone, PhoneOff, Play, Square, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import brandMark from '../../assets/coxinha-mark.svg';
 import { Button } from '../../components/ui';
-import { WindowChrome } from '../../components/AppShell/WindowChrome';
+import { WindowChrome, WindowTitleBar } from '../../components/AppShell/WindowChrome';
 import type { ActiveCall } from '../../lib/bindings';
 import { sameCallProcess } from '../detection/detectionState';
 import { sessionListCache } from '../sessions/sessions';
@@ -22,8 +22,10 @@ import { acknowledgeCallEnded, useAutoRecord, useAutoStop, useEndedWithCall } fr
 import { BackgroundLine, EndedWithCall, RecordButton, useBackgroundWork } from './BackgroundWork';
 import {
   AutoStopNotice,
+  AutoStopCountdown,
   DetectedCall,
   LiveToggle,
+  OpenMeetingButton,
   Levels,
   formatElapsed,
   useChanged,
@@ -74,17 +76,6 @@ export function RecorderStrip() {
   const openMeeting = sessionId
     ? () => void navigate({ to: '/meetings/$sessionId', params: { sessionId } })
     : undefined;
-  const titleChip = (
-    <button
-      type="button"
-      className="cx-chip"
-      onClick={openMeeting ?? (() => void navigate({ to: '/meetings' }))}
-      title={t('recorder.openMeeting')}
-    >
-      <span>{title}</span>
-      <ChevronRight size={13} aria-hidden="true" />
-    </button>
-  );
   const stopButton = (
     <Button
       size="xs"
@@ -161,6 +152,15 @@ export function RecorderStrip() {
       key: 'auto-stop',
       tone: 'attention',
       content: (
+        <>
+          <Phone size={14} aria-hidden="true" />
+          <b role="alert">
+            {t('recorder.callEnded', { app: autoStop.binding.calls[0]?.app_name ?? '' })}
+          </b>
+          <AutoStopCountdown stopAt={autoStop.stopAt} />
+        </>
+      ),
+      actions: (
         <AutoStopNotice
           app={autoStop.binding.calls[0]?.app_name ?? ''}
           stopAt={autoStop.stopAt}
@@ -214,7 +214,9 @@ export function RecorderStrip() {
               time: formatElapsed(active.elapsedMs),
             })}
           </b>
-          {titleChip}
+          <span className="cx-strip-muted truncate" title={title}>
+            {title}
+          </span>
           <Levels mic={active.mic.peak} output={active.output.peak} paused={active.paused} />
           {direct.receipt?.metadataFailed && (
             <span className="text-warning">{t('recorder.metadataFailed')}</span>
@@ -224,6 +226,10 @@ export function RecorderStrip() {
       ),
       actions: (
         <>
+          <OpenMeetingButton
+            title={title}
+            onOpen={openMeeting ?? (() => void navigate({ to: '/meetings' }))}
+          />
           <LiveToggle meetingId={active.meetingId} />
           <Button
             size="xs"
@@ -250,10 +256,12 @@ export function RecorderStrip() {
       tone: 'attention',
       content: (
         <>
-          <DetectedCall call={pendingCall} />
+          <Phone size={14} aria-hidden="true" />
+          <b role="status">{t('recorder.detected', { app: pendingCall.app_name })}</b>
           {background}
         </>
       ),
+      actions: <DetectedCall call={pendingCall} />,
     };
   } else if (error) {
     view = {
@@ -299,11 +307,20 @@ export function RecorderStrip() {
       tone: 'idle',
       content: (
         <>
-          <EndedWithCall app={ended.app} onOpen={open} />
+          <PhoneOff size={14} aria-hidden="true" />
+          <b role="status">{t('recorder.endedWithCall')}</b>
+          <span className="cx-strip-muted truncate">
+            {t('recorder.endedWithCallBody', { app: ended.app })}
+          </span>
           {background}
         </>
       ),
-      actions: <RecordButton />,
+      actions: (
+        <>
+          <EndedWithCall onOpen={open} />
+          <RecordButton />
+        </>
+      ),
     };
   } else {
     view = {
@@ -345,7 +362,7 @@ export function RecorderStrip() {
   const changed = useChanged(view.key);
   const failureText = failure && failure !== 'status' ? t(`recorder.failure.${failure}`) : null;
   return (
-    <header
+    <WindowTitleBar
       {...context}
       className="cx-strip"
       data-tone={view.tone}
@@ -353,25 +370,31 @@ export function RecorderStrip() {
       aria-label={t('recorder.label')}
     >
       <div className="cx-brand-lockup">
-        <img src={brandMark} alt="" className="cx-brand-logo" aria-hidden="true" />
+        <img
+          draggable={false}
+          src={brandMark}
+          alt=""
+          className="cx-brand-logo"
+          aria-hidden="true"
+        />
         <span className="cx-brand-name">{t('brand.name')}</span>
       </div>
       {view.content && (
-        <div className="cx-strip-part" key={view.key}>
+        <div className="cx-strip-part cx-strip-info" key={view.key}>
           {view.content}
         </div>
       )}
       {failureText && (
-        <span role="alert" className="cx-strip-part text-live">
+        <span role="alert" className="cx-strip-part truncate text-live">
           {failureText}
         </span>
       )}
-      <SearchBar compact={!!active} />
       <WindowChrome>
-        <div className="cx-strip-part" key={`${view.key}:actions`}>
+        <SearchBar compact={view.key !== 'idle'} />
+        <div className="cx-strip-part cx-strip-actions" key={`${view.key}:actions`}>
           {view.actions}
         </div>
       </WindowChrome>
-    </header>
+    </WindowTitleBar>
   );
 }

@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { invoke } from '@tauri-apps/api/core';
+import { WindowChromeProvider } from '../../components/AppShell/WindowChrome';
 import i18n from '../../lib/i18n';
 import type { ActiveCall } from '../../lib/bindings';
 import { useDirectCapture } from '../detection/directCapture';
@@ -22,6 +23,11 @@ const { navigate, createSession, library, windowBridge } = vi.hoisted(() => ({
     sources: vi.fn(),
   },
   windowBridge: {
+    isMaximized: vi.fn(async () => false),
+    isFullscreen: vi.fn(async () => false),
+    onResized: vi.fn(async () => () => {}),
+    startDragging: vi.fn(async () => {}),
+    toggleMaximize: vi.fn(async () => {}),
     show: vi.fn(async () => undefined),
     unminimize: vi.fn(async () => undefined),
     setFocus: vi.fn(async () => undefined),
@@ -30,9 +36,6 @@ const { navigate, createSession, library, windowBridge } = vi.hoisted(() => ({
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn(), isTauri: () => true }));
 vi.mock('@tauri-apps/api/window', () => ({ getCurrentWindow: () => windowBridge }));
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }));
-vi.mock('../../components/AppShell/WindowChrome', () => ({
-  WindowChrome: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-}));
 vi.mock('../sessions/sessions', async () => {
   const { create } = await import('zustand');
   return {
@@ -116,6 +119,10 @@ it('detection and dismissal never start capture; dismissal survives remount', ()
   acceptDetectionStatus(detection, false);
   const view = render(<RecorderStrip />);
   expect(screen.getByRole('status')).toHaveTextContent('Call in Microsoft Teams');
+  const gap = screen.getByTestId('window-drag-region');
+  for (const button of screen.getAllByRole('button')) {
+    expect(gap.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  }
   fireEvent.click(screen.getByRole('button', { name: 'Ignore' }));
   expect(screen.queryByText('Call in Microsoft Teams')).toBeNull();
   view.unmount();
@@ -314,4 +321,44 @@ it('says when the call went silent, and keeps recording on request', async () =>
   );
   fireEvent.click(screen.getByRole('button', { name: 'Keep recording' }));
   await waitFor(() => expect(useAutoRecord.getState().status?.prompt).toBeNull());
+});
+
+it('drags labels and gaps but keeps the meeting and all controls independently clickable', async () => {
+  useCaptureStore.setState({
+    status: live(),
+    liveSession: { sessionId: 's1', title: 'Design review' },
+  });
+  const { container } = render(
+    <WindowChromeProvider>
+      <RecorderStrip />
+    </WindowChromeProvider>
+  );
+  const title = screen.getByText('Design review');
+  const gap = screen.getByTestId('window-drag-region');
+  expect(container.querySelector('.cx-searchbar kbd')).toBeNull();
+  expect(container.querySelector('.cx-brand-logo')).toHaveAttribute('draggable', 'false');
+  const press = { button: 0, detail: 1 };
+  for (const target of [
+    screen.getByText('Coxinha'),
+    screen.getByRole('status'),
+    title,
+    gap,
+    container.querySelector('header')!,
+  ]) {
+    expect(fireEvent.mouseDown(target, press)).toBe(false);
+  }
+  fireEvent.mouseDown(title, { button: 2, detail: 1 });
+  fireEvent.mouseDown(title, { button: 0, detail: 2 });
+  for (const button of screen.getAllByRole('button')) {
+    expect(gap.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.mouseDown(button.querySelector('svg') ?? button, press);
+  }
+  expect(windowBridge.startDragging).toHaveBeenCalledTimes(5);
+  expect(windowBridge.toggleMaximize).toHaveBeenCalledOnce();
+  expect(navigate).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: /Design review/ }));
+  expect(navigate).toHaveBeenCalledWith({
+    to: '/meetings/$sessionId',
+    params: { sessionId: 's1' },
+  });
 });

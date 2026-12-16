@@ -12,9 +12,11 @@ separate OS decoration. Keep browser previews usable without native controls.
 - The main Tauri window is undecorated and remains resizable.
 - ChromeCap retains navigation context and action slots. Spec 0065 presents a
   single page once and preserves real multiple open tabs.
-- Only explicit blank flexible regions in the content and brand headers start
-  native dragging through one shared WindowChrome provider; double-clicking
-  that region toggles maximization. Interactive content never starts dragging.
+- The recorder strip (spec 0096) starts native dragging over the brand, status,
+  meeting title and gaps through the shared WindowChrome provider. A double
+  click toggles maximization. The strip keeps its copy-title context action.
+  Search, meeting actions and window buttons sit on the right. Controls,
+  fields and popovers never start a drag.
 - Accessible, translated minimize, maximize/restore and close buttons use the
   current Tauri window API. Close calls `close()` so ADR-0019 confirmation and
   pending-save handling retain ownership of exit.

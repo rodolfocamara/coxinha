@@ -1,4 +1,4 @@
-import { Mic, PhoneOff, X } from 'lucide-react';
+import { Mic, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/ui';
 import { formatChord, useSystemChord } from '../../lib/shortcuts';
@@ -58,13 +58,10 @@ export function RecordButton() {
 }
 
 /** Spec 0118 P3: the capture stopped on its own with its call. */
-export function EndedWithCall({ app, onOpen }: { app: string; onOpen?: () => void }) {
+export function EndedWithCall({ onOpen }: { onOpen?: () => void }) {
   const { t } = useTranslation();
   return (
     <>
-      <PhoneOff size={14} aria-hidden="true" />
-      <b role="status">{t('recorder.endedWithCall')}</b>
-      <span className="cx-strip-muted">{t('recorder.endedWithCallBody', { app })}</span>
       {onOpen && (
         <Button size="xs" variant="ghost" onClick={onOpen}>
           {t('recorder.openMeeting')}
