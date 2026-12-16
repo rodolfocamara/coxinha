@@ -39,8 +39,8 @@ doubles as the window title bar (drag region and window buttons).
 | `/` | Hoje (home) | `/home` (dead), board as start screen |
 | `/meetings` | Reuniões: list + detail + inspector; tabs "Próximas e recentes", "A revisar", "Mês" | `/calendar`, `/agenda`, `/meetings` (library), sidebar session list |
 | `/meetings/$sessionId` | Same screen with the meeting selected | `/sessions/$sessionId` |
-| `/workspace` | Workspace: notes drawer + canvas + side editor | `/` board, `/notes` |
-| `/workspace/$noteId` | Workspace with that note open in the side editor | `/notes/$noteId` |
+| `/workspace` | Workspace: canvas with on-demand notes and a floating editor | `/` board, `/notes` |
+| `/workspace/$noteId` | Workspace with that note open in the floating editor | `/notes/$noteId` |
 | `/people` | Pessoas: list + detail with voice samples | `/people` |
 | `/settings` | Ajustes: section list + content | `/settings` |
 
@@ -68,12 +68,13 @@ working. The right side panel, chrome tabs and breadcrumb are removed.
    A checklist line can become a new activity linked to its source note.
    Links join two note-backed items when at least one side is an activity
    (`board.rs`); demoting keeps a link while its other side is an activity.
-4. **Notes off the board are visible.** The Workspace drawer lists notes no
+4. **Notes on demand.** The Notes button opens a searchable list of notes no
    board item references (meeting notes, shortcut notes, palette notes) under
    "Fora do quadro", with "Colocar no quadro". Meeting notes stay off the
    board until the user places them.
-5. **One editor.** Notes open in the Workspace side editor (360px) next to the
-   canvas, with an "open full width" mode. The inline canvas editor and the
+5. **One editor.** Notes open in a floating editor inset from the canvas edges,
+   with an explicit full-width mode. The canvas keeps its size and zoom. Pan
+   only enough to reveal a card when neither side fits. The inline editor and the
    separate note route are removed.
 6. **People totals come from the backend.** `library_voice_profiles_page`
    adds `activeSamples` and `sampleMeetings` per person (same "active" rule
@@ -109,7 +110,7 @@ before accepting input.
 Required motions: Hoje → Workspace zoom from the preview (shared element per
 card, View Transitions API) and its reverse; meeting title morph from Hoje;
 sliding rail/tab/segmented indicators; recorder strip sweep and live dot pop;
-editor slide-in; note placed from the drawer flies to its spot; checklist line
+editor fade-in; note placed from the drawer flies to its spot; checklist line
 flies out as a new card and its link draws in; new transcript lines rise.
 Without View Transitions support or with `prefers-reduced-motion`, state
 changes apply instantly with no error.
@@ -160,9 +161,12 @@ actions (import audio, transcribe again, open folder). "Nova reunião" and
 
 ### P5 Workspace
 
-Notes drawer (search, "Fora do quadro", "No quadro"), canvas with areas,
-activity and note cards, side editor with the Nota/Atividade switch,
-progress, area, dependencies and checklist → activity.
+Start with the full canvas. The Notes button opens search, notes off the
+board and the board outline. Selecting or placing an item dismisses the list.
+Escape dismisses the top layer first. The editor floats on the right and can
+use the opposite side to avoid hiding the selected card. Keep pan, zoom and
+the minimap available. Preserve the note/activity switch, progress, area,
+dependencies and checklist conversion.
 
 ### P6 Pessoas, Ajustes, cleanup
 

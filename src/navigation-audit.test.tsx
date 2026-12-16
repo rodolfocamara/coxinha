@@ -10,7 +10,7 @@ import { resetBoardSessionForTests } from './features/board/persistence';
 import { createBackend, fakeEditor, type Backend } from './features/workspace/testing';
 
 // Spec 0096: notes live in the Workspace. Legacy `/notes` links redirect, a
-// note opens in the side editor, and unreadable notes keep the shell usable.
+// note opens in the floating editor, and unreadable notes keep the shell usable.
 const mocks = vi.hoisted(() => ({ invoke: vi.fn() }));
 vi.mock('./routes/__root', () => ({ RootLayout: () => <Outlet /> }));
 vi.mock('@tauri-apps/api/core', () => ({
@@ -76,11 +76,13 @@ it('redirects the legacy notes index to the Workspace board', async () => {
   const router = setup('/notes');
   await waitFor(() => expect(router.state.location.pathname).toBe('/workspace'));
   expect(await screen.findByTestId('node-c-api')).toBeInTheDocument();
+  expect(screen.queryByRole('list', { name: 'Notes off the board' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Notes · 2 off the board' }));
   expect(screen.getByRole('list', { name: 'Notes off the board' })).toBeInTheDocument();
   expect(screen.queryByTestId('note-editor')).toBeNull();
 });
 
-it('opens a legacy note link in the side editor without placing it on the board', async () => {
+it('opens a legacy note link in the floating editor without placing it on the board', async () => {
   const router = setup('/notes/n-quick');
   await waitFor(() => expect(router.state.location.pathname).toBe('/workspace/n-quick'));
   expect(await screen.findByTestId('note-editor')).toHaveAttribute('data-note-id', 'n-quick');

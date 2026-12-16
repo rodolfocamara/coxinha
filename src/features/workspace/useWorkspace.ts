@@ -58,7 +58,7 @@ export function useWorkspace() {
   const session = useBoardSession();
   const board = session.board;
   const [sel, setSel] = useState<Selection>({ itemId: null, noteId: routeNoteId ?? null });
-  const viewport = useBoardViewport(!!board && !session.loadError, sel.itemId);
+  const notesButton = useRef<HTMLButtonElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [fx, setFx] = useState<{ pop: string | null; edge: string | null }>({
@@ -84,8 +84,10 @@ export function useWorkspace() {
   // through the URL. Opening a note from there is an explicit gesture: put the caret in it.
   const routeSeen = useRef(false);
   useEffect(() => {
+    setDrawerOpen(false);
     const external = !routeSeen.current || routeNoteId !== sel.noteId;
     routeSeen.current = true;
+    if (!routeNoteId) setExpanded(false);
     if (routeNoteId && external) setFocusRequest(editorFocusRequest());
     setSel((current) =>
       (routeNoteId ?? null) === current.noteId
@@ -109,6 +111,7 @@ export function useWorkspace() {
     : item
       ? resolveNote(notes, item)
       : undefined;
+  const viewport = useBoardViewport(!!board && !session.loadError, item?.id ?? null);
   const editorOpen = !!(sel.noteId || item);
 
   const title = (i: BoardItem) =>
@@ -137,12 +140,14 @@ export function useWorkspace() {
   };
   const rememberFocus = () => {
     if (!editorOpen && document.activeElement instanceof HTMLElement)
-      returnFocus.current = document.activeElement;
+      returnFocus.current = drawerOpen ? notesButton.current : document.activeElement;
   };
 
   function select(next: BoardItem) {
     const noteId = resolveNote(notes, next)?.id ?? null;
+    setDrawerOpen(false);
     if (item?.id === next.id && sel.noteId === noteId) return;
+    viewport.release();
     rememberFocus();
     local(() => setSel({ itemId: next.id, noteId }), noteId);
   }
@@ -155,11 +160,16 @@ export function useWorkspace() {
   }
 
   function openNote(noteId: string) {
+    viewport.release();
     rememberFocus();
-    local(() => setSel({ itemId: null, noteId }), noteId);
+    local(() => {
+      setDrawerOpen(false);
+      setSel({ itemId: null, noteId });
+    }, noteId);
   }
 
   function close() {
+    viewport.release();
     local(() => {
       setSel({ itemId: null, noteId: null });
       setExpanded(false);
@@ -179,8 +189,11 @@ export function useWorkspace() {
       ? centerOf(point)
       : viewport.creationPosition(CARD_SIZE.width, CARD_SIZE.height);
     const at = freeSpot(current, preferred, CARD_SIZE);
+    viewport.release();
+    rememberFocus();
     nameForTransition(source, `card-${id}`);
     local(() => {
+      setDrawerOpen(false);
       unname(source);
       boardSession.update(addItem(current, noteItem(id, placed, at)));
       setSel({ itemId: id, noteId });
@@ -304,6 +317,7 @@ export function useWorkspace() {
     note,
     editorOpen,
     drawerOpen,
+    notesButton,
     expanded,
     fx,
     focusRequest,
@@ -325,7 +339,7 @@ export function useWorkspace() {
     addArea,
     linkedTask,
     taskToActivity: (text: string, line?: Element | null) => void taskToActivity(text, line),
-    setDrawerOpen: (open: boolean) => local(() => setDrawerOpen(open)),
+    setDrawerOpen,
     setExpanded: (open: boolean) => local(() => setExpanded(open)),
     patch: (id: string, values: Partial<BoardItem>) => update((b) => patchItem(b, id, values)),
     assignArea: (id: string, areaId: string | null) =>
