@@ -9,9 +9,14 @@ pub struct OrphanReport {
 }
 
 impl Store {
-    /// No capture outlives the process, so at open every `recording` row is orphaned.
+    /// Hold the same writer lock throughout repair, including the state update.
     /// A failed raw recovery still releases the row; manifest and audio stay untouched.
     pub fn reconcile_orphan_captures(&self) -> Result<Vec<OrphanReport>> {
+        #[cfg(target_os = "linux")]
+        let Some(_guard) = super::writer_lock(&self.root)?
+        else {
+            return Ok(Vec::new());
+        };
         let ids = self
             .db
             .prepare("SELECT id FROM meeting WHERE capture_state='recording' ORDER BY rowid")?
@@ -19,7 +24,7 @@ impl Store {
             .collect::<rusqlite::Result<Vec<_>>>()?;
         ids.into_iter()
             .map(|meeting| {
-                let error = self.recover_capture(&meeting).err().map(|e| format!("{e:#}"));
+                let error = self.recover_unlocked(&meeting).err().map(|e| format!("{e:#}"));
                 if error.is_some() {
                     self.db.execute(
                         "UPDATE meeting SET capture_state='interrupted' WHERE id=?1 AND capture_state='recording'",

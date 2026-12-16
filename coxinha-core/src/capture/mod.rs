@@ -16,3 +16,7 @@ pub use sources::{list_sources, Source};
 
 mod imported;
 pub use recording::TrackCheckpoint;
+
+mod ownership;
+#[cfg(target_os = "linux")]
+pub use ownership::writer_lock;

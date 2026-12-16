@@ -126,3 +126,21 @@ fn reconciliation_unblocks_local_processing_claims() -> Result<()> {
     assert!(s.claim(&job)?);
     Ok(())
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn repair_waits_until_the_recorder_has_released_both_tracks() -> Result<()> {
+    let d = tempfile::tempdir()?;
+    let store = Store::open(d.path())?;
+    let id = orphan(&store, "synthetic handoff")?;
+    let guard = crate::capture::writer_lock(d.path())?.unwrap();
+    let before = raw_files(&store, &id);
+    assert!(store.reconcile_orphan_captures()?.is_empty());
+    assert!(store.recover_capture(&id).is_err());
+    assert_eq!(state(&store, &id), "recording");
+    assert_eq!(raw_files(&store, &id), before);
+    drop(guard);
+    assert_eq!(store.reconcile_orphan_captures()?.len(), 1);
+    assert_eq!(state(&store, &id), "interrupted");
+    Ok(())
+}

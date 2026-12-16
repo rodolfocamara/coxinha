@@ -5,22 +5,72 @@ use super::*;
 const SPEECH_PEAK: f32 = 0.08;
 
 #[cfg(target_os = "linux")]
+pub(crate) mod recorder;
+
+#[cfg(target_os = "linux")]
 pub(super) struct Active {
-    pub(super) capture: coxinha_core::capture::PulseCapture,
     pub(super) id: String,
     pub(super) paused: bool,
-    meters: Meters,
+    pub(super) reattached: bool,
+    pub(super) snapshot: Value,
     checkpoint: Instant,
+    polled: Instant,
 }
 #[cfg(target_os = "linux")]
 impl Active {
+    fn new(id: String, snapshot: Value, reattached: bool) -> anyhow::Result<Self> {
+        anyhow::ensure!(snapshot["meetingId"] == id, "unexpected recorder identity");
+        let paused = snapshot["paused"]
+            .as_bool()
+            .ok_or_else(|| anyhow::anyhow!("invalid recorder state"))?;
+        Ok(Self {
+            id,
+            paused,
+            reattached,
+            snapshot,
+            checkpoint: Instant::now(),
+            polled: Instant::now(),
+        })
+    }
+    pub(super) fn reconnect(store: &Store) -> anyhow::Result<Option<Self>> {
+        if coxinha_core::capture::writer_lock(&store.root)?.is_some() {
+            return Ok(None);
+        }
+        let status = recorder::request(&store.root, recorder::STATUS)?;
+        let id = store
+            .recording_id()?
+            .ok_or_else(|| anyhow::anyhow!("recorder has no reserved meeting"))?;
+        Ok(Some(Self::new(id, status, true)?))
+    }
     pub(super) fn status(&self, root: &std::path::Path) -> Value {
-        let now = Instant::now();
-        let mut mic = self.meters.json(0, now);
-        mic["speechAgoMs"] = json!(self.meters.speech.map(|t| millis(now, t)));
-        let mut output = self.meters.json(1, now);
-        output["soundAgoMs"] = json!(self.meters.output_sound.map(|t| millis(now, t)));
-        json!({"meetingId":self.id,"paused":self.paused,"elapsedMs":self.capture.elapsed_ns()/1_000_000,"mic":mic,"output":output,"storage":recording_storage::snapshot(root, &self.id, None)})
+        let mut status = self.snapshot.clone();
+        status["storage"] = recording_storage::snapshot(root, &self.id, None);
+        status
+    }
+    pub(super) fn refresh(&mut self, root: &std::path::Path, cmd: u8) -> anyhow::Result<()> {
+        let status = recorder::request(root, cmd)?;
+        anyhow::ensure!(status["meetingId"] == self.id, "recorder changed");
+        self.paused = status["paused"]
+            .as_bool()
+            .ok_or_else(|| anyhow::anyhow!("invalid recorder state"))?;
+        self.snapshot = status;
+        self.polled = Instant::now();
+        Ok(())
+    }
+    fn finish(&self, store: &Store, interrupted: bool) -> anyhow::Result<CaptureManifest> {
+        let cmd = if interrupted {
+            recorder::INTERRUPT
+        } else {
+            recorder::STOP
+        };
+        let manifest: CaptureManifest =
+            serde_json::from_value(recorder::request(&store.root, cmd)?)?;
+        anyhow::ensure!(
+            manifest.meeting == self.id,
+            "unexpected finalized recording"
+        );
+        store.commit_recording(&manifest)?;
+        Ok(manifest)
     }
 }
 
@@ -62,29 +112,29 @@ impl Worker {
         let Some(a) = self.active.as_mut() else {
             return;
         };
-        let mut checkpointed = false;
-        let result = (|| {
-            if a.checkpoint.elapsed().as_secs() >= 1 {
-                a.capture.recording.request_checkpoint()?;
-                a.checkpoint = Instant::now();
-                checkpointed = true;
-            }
-            a.capture.pump()
-        })();
-        if checkpointed {
-            self.live.committed(&a.id);
+        if a.polled.elapsed().as_millis() < 100 {
+            return;
         }
-        match result {
-            Ok(Some((track, peak))) => {
-                let mic = matches!(track, coxinha_core::capture::Track::Mic);
-                a.meters
-                    .record(if mic { 0 } else { 1 }, peak, Instant::now());
+        if let Err(e) = a.refresh(&self.root, recorder::STATUS) {
+            self.error = Some(format!("recorder unavailable: {e}"));
+            if matches!(coxinha_core::capture::writer_lock(&self.root), Ok(Some(_))) {
+                self.live
+                    .ended(&a.id, coxinha_core::live::EndState::Interrupted);
+                self.active = None;
+                watch::reconcile_orphans(&self.store);
             }
-            Ok(None) => {}
-            Err(e) => {
-                self.error = Some(format!("{e:#}"));
-                let _ = self.finish(true);
-            }
+            return;
+        }
+        if self
+            .error
+            .as_deref()
+            .is_some_and(|e| e.starts_with("recorder unavailable:"))
+        {
+            self.error = None;
+        }
+        if a.checkpoint.elapsed().as_secs() >= 1 {
+            self.live.committed(&a.id);
+            a.checkpoint = Instant::now();
         }
     }
     pub(super) fn capture_action(&mut self, action: Action) -> anyhow::Result<Value> {
@@ -113,27 +163,20 @@ impl Worker {
                             .create_meeting_for_session(&session, title.trim())?,
                         None => self.store.create_meeting(title.trim())?,
                     };
-                    let capture = match coxinha_core::capture::PulseCapture::start(
-                        &self.store,
-                        &id,
-                        &mic,
-                        &output,
-                    ) {
-                        Ok(c) => c,
+                    let status = match recorder::launch(&self.store, &id, &mic, &output) {
+                        Ok(status) => status,
                         Err(e) => {
-                            self.error = Some(format!("{e:#}"));
+                            self.error = Some(format!("recorder start failed: {e}"));
+                            self.active = Active::reconnect(&self.store)?;
+                            if self.active.is_none() {
+                                watch::reconcile_orphans(&self.store);
+                            }
                             return Err(e);
                         }
                     };
+                    self.active = Some(Active::new(id.clone(), status, false)?);
                     self.error = None;
                     self.live.capture_started(&self.root, &id);
-                    self.active = Some(Active {
-                        capture,
-                        id,
-                        paused: false,
-                        meters: Meters::default(),
-                        checkpoint: Instant::now(),
-                    });
                     Ok(self.status())
                 }
                 #[cfg(not(target_os = "linux"))]
@@ -150,8 +193,14 @@ impl Worker {
                         .as_mut()
                         .ok_or_else(|| anyhow::anyhow!("no active capture"))?;
                     if a.paused != paused {
-                        a.capture.pause(paused)?;
-                        a.paused = paused;
+                        a.refresh(
+                            &self.root,
+                            if paused {
+                                recorder::PAUSE
+                            } else {
+                                recorder::RESUME
+                            },
+                        )?;
                     }
                     Ok(self.status())
                 }
@@ -160,6 +209,23 @@ impl Worker {
                     let _ = paused;
                     anyhow::bail!("capture adapter unavailable")
                 }
+            }
+            #[cfg(target_os = "linux")]
+            Action::Keep(meeting) => {
+                if let Some(a) = self.active.as_mut().filter(|a| a.id == meeting) {
+                    a.refresh(&self.root, recorder::KEEP)?;
+                }
+                Ok(Value::Null)
+            }
+            #[cfg(target_os = "linux")]
+            Action::Detach => {
+                anyhow::ensure!(self.finalization_failed.is_none(), "unresolved recording");
+                self.interrupt_processing()?;
+                if let Some(a) = self.active.as_mut() {
+                    a.refresh(&self.root, recorder::STATUS)?;
+                }
+                self.live.shutdown();
+                Ok(self.status())
             }
             Action::Shutdown { allow_interrupted } => {
                 if allow_interrupted {
@@ -201,7 +267,13 @@ impl Worker {
     pub(super) fn finish(&mut self, interrupted: bool) -> anyhow::Result<()> {
         #[cfg(target_os = "linux")]
         if let Some(a) = self.active.take() {
-            let result = a.capture.finish(&self.store, interrupted);
+            let result = a.finish(&self.store, interrupted);
+            if result.is_err()
+                && !matches!(coxinha_core::capture::writer_lock(&self.root), Ok(Some(_)))
+            {
+                self.active = Some(a);
+                anyhow::bail!("recorder still owns the audio, retry stop");
+            }
             // B1: every outcome is terminal for the live worker.
             let end = match &result {
                 Ok(m) if m.state == "interrupted" => coxinha_core::live::EndState::Interrupted,

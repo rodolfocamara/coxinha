@@ -145,8 +145,20 @@ pub fn set_auto_record(
 /// "Continuar gravando": the end of the followed calls no longer stops it.
 #[tauri::command]
 #[specta::specta]
-pub fn auto_record_keep(app: AppHandle, state: State<'_, AutoRecord>) -> AutoRecordStatus {
+pub async fn auto_record_keep(app: AppHandle) -> AutoRecordStatus {
+    let state = app.state::<AutoRecord>();
     lock(&state.policy).keep();
+    #[cfg(target_os = "linux")]
+    if let Some(binding) = state.status().binding {
+        if app
+            .state::<Library>()
+            .keep(binding.meeting_id)
+            .await
+            .is_err()
+        {
+            tracing::warn!("could not forward recording preference to recorder");
+        }
+    }
     changed(&app);
     state.status()
 }
@@ -232,6 +244,13 @@ pub async fn observe(app: &AppHandle, calls: &[ActiveCall]) {
         };
         let before = shape(&policy);
         let command = policy.observe(Instant::now(), &settings, calls, &capture);
+        // The first observation adopts an existing capture before any call can end.
+        #[cfg(target_os = "linux")]
+        if status["active"]["keepRecording"] == true
+            && policy.follow.as_ref().is_some_and(|f| !f.keep)
+        {
+            policy.keep();
+        }
         let prompt = (before.1 != policy.prompts.current)
             .then(|| policy.prompts.current.clone())
             .flatten();

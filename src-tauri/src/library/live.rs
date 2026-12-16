@@ -102,7 +102,13 @@ impl LiveSlot {
     }
     /// `capture`: a recording that just started, which goes ahead of any
     /// ended meeting still draining (spec 0121).
-    pub(super) fn started(&mut self, root: &std::path::Path, meeting: &str, capture: bool) {
+    pub(super) fn started(
+        &mut self,
+        root: &std::path::Path,
+        meeting: &str,
+        capture: bool,
+        paused: bool,
+    ) {
         if !self.settings.enabled || self.settings.model_path.trim().is_empty() {
             return;
         }
@@ -120,7 +126,7 @@ impl LiveSlot {
         }
         if let Some((_, t)) = &self.transcriber {
             // "Pausar transcrição" applies to one meeting; a new capture starts unpaused.
-            t.pause(false);
+            t.pause(paused);
             if capture {
                 t.enqueue_live(meeting);
             } else {
@@ -143,7 +149,7 @@ impl LiveSlot {
     }
     pub(super) fn capture_started(&mut self, root: &std::path::Path, meeting: &str) {
         self.yield_backlog();
-        self.started(root, meeting, true);
+        self.started(root, meeting, true, false);
     }
     pub(super) fn committed(&self, meeting: &str) {
         if let Some((_, t)) = &self.transcriber {
@@ -157,7 +163,7 @@ impl LiveSlot {
     }
     /// "Transcrever o resto": queue a finished meeting from its last segment.
     pub(super) fn resume(&mut self, root: &std::path::Path, meeting: &str) {
-        self.started(root, meeting, false);
+        self.started(root, meeting, false, false);
         self.ended(meeting, EndState::Finished);
     }
     pub(super) fn pause(&self, paused: bool) {
@@ -193,8 +199,29 @@ impl LiveSlot {
 impl Worker {
     pub(super) fn live_action(&mut self, action: Action) -> anyhow::Result<Value> {
         match action {
-            Action::LiveConfigure(settings) => self.live.configure(settings),
-            Action::LivePause(paused) => self.live.pause(paused),
+            Action::LiveConfigure(settings) => {
+                self.live.configure(settings);
+                #[cfg(target_os = "linux")]
+                if let Some(a) = self.active.as_mut().filter(|a| a.reattached) {
+                    self.live
+                        .started(&self.root, &a.id, true, a.snapshot["livePaused"] == true);
+                    a.reattached = false;
+                }
+            }
+            Action::LivePause(paused) => {
+                #[cfg(target_os = "linux")]
+                if let Some(a) = self.active.as_mut() {
+                    a.refresh(
+                        &self.root,
+                        if paused {
+                            recorder::LIVE_PAUSE
+                        } else {
+                            recorder::LIVE_RESUME
+                        },
+                    )?;
+                }
+                self.live.pause(paused)
+            }
             Action::LiveResume(meeting) => {
                 uuid::Uuid::parse_str(&meeting)?;
                 // Backfill never queues ahead of a live call (review S5).
