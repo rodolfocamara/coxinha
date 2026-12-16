@@ -101,6 +101,8 @@ mod dsp_tests;
 #[cfg(test)]
 mod fake;
 #[cfg(test)]
+pub(crate) mod phone_tests;
+#[cfg(test)]
 #[path = "plan_tests.rs"]
 mod plan_tests;
 #[cfg(test)]

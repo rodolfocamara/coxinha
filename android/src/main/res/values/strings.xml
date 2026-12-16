@@ -1,0 +1,29 @@
+<resources>
+    <style name="RecorderTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#FFAB56</item>
+        <item name="android:windowBackground">#101012</item>
+    </style>
+    <string name="app">Coxinha Recorder</string>
+    <string name="title">Recording title</string>
+    <string name="hint">Room microphone only. Calls can interrupt capture. Maximum 2 hours.</string>
+    <string name="record">Record</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="stop">Stop</string>
+    <string name="ready">Ready</string>
+    <string name="recording">Recording</string>
+    <string name="paused">Paused</string>
+    <string name="interruption">Microphone interrupted. Resume when available.</string>
+    <string name="error">Capture failed. Check microphone access and storage. Saved audio stays on this device.</string>
+    <string name="limit">Two-hour limit reached. Recording saved.</string>
+    <string name="permission">Allow microphone access to record.</string>
+    <string name="required">Enter a title</string>
+    <string name="saved">Recordings</string>
+    <string name="export">Export for Coxinha</string>
+    <string name="exporting">Saving WAV…</string>
+    <string name="failed">Export failed. Check free space and try again.</string>
+    <string name="exported">WAV saved to shared storage. Original kept.</string>
+    <string name="instructions">Export to Download/Coxinha, copy by USB and choose Import audio on the computer. The meeting opening confirms receipt.</string>
+    <string name="clip">%1$s\n%2$s  ·  %3$s</string>
+    <string name="recovered">Interrupted recording</string>
+</resources>

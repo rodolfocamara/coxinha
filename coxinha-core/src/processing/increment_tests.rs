@@ -279,3 +279,18 @@ fn recovery_rejects_external_symlink_before_header_or_journal_writes() -> Result
     assert_eq!(std::fs::read(external)?, original);
     Ok(())
 }
+
+#[test]
+fn phone_processing_publishes_one_summary_candidate() -> Result<()> {
+    let (dir, mut store, _, config) = fixture()?;
+    let id = uuid::Uuid::new_v4().to_string();
+    let source = dir.path().join("phone.wav");
+    std::fs::write(&source, crate::live::phone_tests::wav(&id, "Synthetic"))?;
+    assert_eq!(store.import_audio("phone", &source)?, id);
+    let input = store.prepare_processing(&id, &config)?;
+    assert!(store.claim(&input.job)?);
+    store.commit_processing(&input, output())?;
+    assert_eq!(store.import_audio("retry", &source)?, id);
+    assert_eq!(store.summary_candidates()?, [(id, input.job)]);
+    Ok(())
+}

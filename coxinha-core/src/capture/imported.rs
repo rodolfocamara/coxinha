@@ -106,6 +106,9 @@ impl Store {
             source.metadata()?.len() <= 48000 * 7200 * 2 + 16 * 1024 * 1024,
             "WAV file exceeds the two-hour PCM input size limit"
         );
+        if let Some(id) = self.import_phone(title, source)? {
+            return Ok(id);
+        }
         let wav = hound::WavReader::open(source)?;
         let spec = wav.spec();
         ensure!(
