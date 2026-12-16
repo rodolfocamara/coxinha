@@ -39,6 +39,8 @@ export function SideEditor({
     : null;
   return (
     <aside
+      ref={ws.viewport.editor}
+      data-side={ws.viewport.editorSide}
       className="ws-editor"
       data-expanded={ws.expanded || undefined}
       aria-label={t('workspace.editor.label')}

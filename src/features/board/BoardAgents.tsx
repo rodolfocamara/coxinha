@@ -6,6 +6,7 @@ import type { AgentEntry, Note } from '../../lib/bindings';
 import { resolveNote } from '../workspace/workspaceModel';
 import { clearAgentStatus, openAgentLink, useAgentStatus } from './agentStatus';
 import type { Board } from './model';
+import { boardFit } from './useBoardViewport';
 
 const icon = { size: 12, strokeWidth: 1.75, 'aria-hidden': true } as const;
 
@@ -101,7 +102,7 @@ export function WaitingPanel({ board, notes }: { board: Board; notes: Note[] }) 
         type="button"
         className="ws-tool ws-waiting-button"
         onClick={() =>
-          void flow.fitView({ nodes: ids.map((id) => ({ id })), maxZoom: 1, duration: 200 })
+          void flow.fitView({ nodes: ids.map((id) => ({ id })), ...boardFit, duration: 200 })
         }
         title={t('workspace.agent.waitingHint')}
       >

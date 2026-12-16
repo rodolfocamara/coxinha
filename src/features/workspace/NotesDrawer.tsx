@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, FileText, Plus, Search } from 'lucide-react';
+import { Plus, Search, X } from 'lucide-react';
 import type { Note } from '../../lib/bindings';
+import { useEscapeLayer } from '../../lib/shortcuts';
 import { useAppStore } from '../../lib/store';
 import { Button, Input } from '../../components/ui';
 import { NOTE_DRAG_TYPE } from '../board/BoardCanvas';
@@ -34,11 +35,7 @@ function useSearch(query: string) {
   return hits;
 }
 
-/**
- * Left drawer "Notas": search across every note, notes off the board (meeting,
- * shortcut and palette notes) with "Colocar no quadro", and the board outline.
- * Collapses to a vertical tab while the editor is open unless pinned open.
- */
+/** Search and place notes without resizing the board. */
 export function NotesDrawer({ ws }: { ws: Workspace }) {
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState('');
@@ -52,7 +49,22 @@ export function NotesDrawer({ ws }: { ws: Workspace }) {
   const placed = (ws.board?.items ?? []).filter((i) =>
     matches(ws.title(i), resolveNote(ws.notes, i))
   );
-  const collapsed = ws.editorOpen && !ws.drawerOpen;
+  const panel = useRef<HTMLElement>(null);
+  const { notesButton, setDrawerOpen } = ws;
+  const dismiss = () => {
+    setDrawerOpen(false);
+    notesButton.current?.focus();
+  };
+  useEscapeLayer(true, dismiss);
+  useEffect(() => {
+    function outside(event: MouseEvent) {
+      const path = event.composedPath();
+      if (!path.includes(panel.current!) && !path.includes(notesButton.current!))
+        setDrawerOpen(false);
+    }
+    document.addEventListener('click', outside, true);
+    return () => document.removeEventListener('click', outside, true);
+  }, [notesButton, setDrawerOpen]);
   const day = new Intl.DateTimeFormat(i18n.language, { weekday: 'short' });
   const date = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short' });
   const subtitle = (note: Note) => {
@@ -69,118 +81,98 @@ export function NotesDrawer({ ws }: { ws: Workspace }) {
         : t('workspace.drawer.noteItem');
 
   return (
-    <aside
-      className="ws-drawer"
-      data-collapsed={collapsed || undefined}
-      aria-label={t('workspace.drawer.label')}
-    >
-      {collapsed ? (
-        <button
-          type="button"
-          className="ws-drawer-tab"
-          aria-expanded={false}
-          onClick={() => ws.setDrawerOpen(true)}
-        >
-          <FileText size={14} aria-hidden="true" />
-          {t('workspace.drawer.tab', { count: allLoose.length })}
-        </button>
-      ) : (
-        <>
-          <div className="ws-drawer-head">
-            <div className="flex items-center gap-1.5">
-              <h2 className="ws-drawer-title">{t('workspace.drawer.title')}</h2>
-              {ws.editorOpen && (
+    <aside ref={panel} id="ws-notes" className="ws-drawer" aria-label={t('workspace.drawer.label')}>
+      <div className="ws-drawer-head">
+        <div className="flex items-center gap-1.5">
+          <h2 className="ws-drawer-title">{t('workspace.drawer.title')}</h2>
+          <Button
+            iconOnly
+            variant="ghost"
+            size="xs"
+            aria-label={t('workspace.drawer.collapse')}
+            title={t('workspace.drawer.collapse')}
+            icon={<X size={14} aria-hidden="true" />}
+            onClick={dismiss}
+          />
+        </div>
+        <div className="ws-drawer-search">
+          <Search size={13} aria-hidden="true" className="ws-drawer-search-icon" />
+          <Input
+            size="sm"
+            autoFocus
+            type="search"
+            value={query}
+            placeholder={t('workspace.drawer.search')}
+            aria-label={t('workspace.drawer.search')}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
+      </div>
+      <div className="ws-drawer-scroll">
+        <h3 className="ws-drawer-group">
+          {t('workspace.drawer.offBoard', { count: loose.length })}
+        </h3>
+        {!loose.length && (
+          <p className="ws-drawer-empty">
+            {t(q ? 'workspace.drawer.noMatch' : 'workspace.drawer.allPlaced')}
+          </p>
+        )}
+        <ul aria-label={t('workspace.drawer.offBoardList')}>
+          {loose.map((n) => {
+            const title = n.title || t('workspace.untitled');
+            return (
+              <li
+                key={n.id}
+                data-context-note={n.id}
+                className="ws-drawer-row"
+                draggable
+                title={t('workspace.drawer.dragHint')}
+                onDragStart={(e) => {
+                  e.dataTransfer.setData(NOTE_DRAG_TYPE, n.id);
+                  e.dataTransfer.effectAllowed = 'copy';
+                }}
+              >
+                <button
+                  type="button"
+                  className="ws-drawer-open"
+                  aria-current={ws.sel.noteId === n.id || undefined}
+                  onClick={() => ws.openNote(n.id)}
+                >
+                  <b>{title}</b>
+                  <span>{subtitle(n)}</span>
+                </button>
                 <Button
-                  iconOnly
-                  variant="ghost"
                   size="xs"
-                  aria-label={t('workspace.drawer.collapse')}
-                  title={t('workspace.drawer.collapse')}
-                  aria-expanded
-                  icon={<ChevronLeft size={14} aria-hidden="true" />}
-                  onClick={() => ws.setDrawerOpen(false)}
-                />
-              )}
-            </div>
-            <div className="ws-drawer-search">
-              <Search size={13} aria-hidden="true" className="ws-drawer-search-icon" />
-              <Input
-                size="sm"
-                type="search"
-                value={query}
-                placeholder={t('workspace.drawer.search')}
-                aria-label={t('workspace.drawer.search')}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </div>
-          </div>
-          <div className="ws-drawer-scroll">
-            <h3 className="ws-drawer-group">
-              {t('workspace.drawer.offBoard', { count: loose.length })}
-            </h3>
-            {!loose.length && (
-              <p className="ws-drawer-empty">
-                {t(q ? 'workspace.drawer.noMatch' : 'workspace.drawer.allPlaced')}
-              </p>
-            )}
-            <ul aria-label={t('workspace.drawer.offBoardList')}>
-              {loose.map((n) => {
-                const title = n.title || t('workspace.untitled');
-                return (
-                  <li
-                    key={n.id}
-                    data-context-note={n.id}
-                    className="ws-drawer-row"
-                    draggable
-                    title={t('workspace.drawer.dragHint')}
-                    onDragStart={(e) => {
-                      e.dataTransfer.setData(NOTE_DRAG_TYPE, n.id);
-                      e.dataTransfer.effectAllowed = 'copy';
-                    }}
-                  >
-                    <button
-                      type="button"
-                      className="ws-drawer-open"
-                      aria-current={ws.sel.noteId === n.id || undefined}
-                      onClick={() => ws.openNote(n.id)}
-                    >
-                      <b>{title}</b>
-                      <span>{subtitle(n)}</span>
-                    </button>
-                    <Button
-                      size="xs"
-                      variant="ghost"
-                      icon={<Plus size={12} aria-hidden="true" />}
-                      aria-label={t('workspace.drawer.placeNote', { title })}
-                      onClick={(e) => ws.place(n.id, e.currentTarget.closest('li'))}
-                    >
-                      {t('workspace.drawer.place')}
-                    </Button>
-                  </li>
-                );
-              })}
-            </ul>
-            <h3 className="ws-drawer-group">
-              {t('workspace.drawer.onBoard', { count: placed.length })}
-            </h3>
-            <ul aria-label={t('workspace.drawer.onBoardList')}>
-              {placed.map((i) => (
-                <li key={i.id} data-context-item={i.id} className="ws-drawer-row">
-                  <button
-                    type="button"
-                    className="ws-drawer-open"
-                    aria-current={ws.item?.id === i.id || undefined}
-                    onClick={() => ws.selectById(i.id, true)}
-                  >
-                    <b>{ws.title(i)}</b>
-                    <span>{kindOf(i)}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </>
-      )}
+                  variant="ghost"
+                  icon={<Plus size={12} aria-hidden="true" />}
+                  aria-label={t('workspace.drawer.placeNote', { title })}
+                  onClick={(e) => ws.place(n.id, e.currentTarget.closest('li'))}
+                >
+                  {t('workspace.drawer.place')}
+                </Button>
+              </li>
+            );
+          })}
+        </ul>
+        <h3 className="ws-drawer-group">
+          {t('workspace.drawer.onBoard', { count: placed.length })}
+        </h3>
+        <ul aria-label={t('workspace.drawer.onBoardList')}>
+          {placed.map((i) => (
+            <li key={i.id} data-context-item={i.id} className="ws-drawer-row">
+              <button
+                type="button"
+                className="ws-drawer-open"
+                aria-current={ws.item?.id === i.id || undefined}
+                onClick={() => ws.selectById(i.id, true)}
+              >
+                <b>{ws.title(i)}</b>
+                <span>{kindOf(i)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
     </aside>
   );
 }

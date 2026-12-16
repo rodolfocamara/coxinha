@@ -1,13 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, Check, LoaderCircle, RotateCw, X } from 'lucide-react';
+import {
+  AlertTriangle,
+  Check,
+  ChevronDown,
+  FileText,
+  LoaderCircle,
+  RotateCw,
+  X,
+} from 'lucide-react';
 import { Alert, Button } from '../../components/ui';
 import { boardSession, errorCategory } from '../board/persistence';
+import { offBoardNotes } from './workspaceModel';
 import type { Workspace } from './useWorkspace';
 
 const flush = () => void boardSession.flush().catch(() => {});
 
-/** "Workspace" title, Nota / Atividade / Área, save state and board recovery. */
+/** Floating notes access, save state and board recovery. */
 export function WorkspaceToolbar({ ws }: { ws: Workspace }) {
   const { t } = useTranslation();
   const { dirty, error } = ws.session;
@@ -23,8 +32,22 @@ export function WorkspaceToolbar({ ws }: { ws: Workspace }) {
   return (
     <>
       <div className="ws-toolbar" role="toolbar" aria-label={t('workspace.toolbar.label')}>
-        <h1 className="ws-toolbar-title">{t('workspace.title')}</h1>
-        <span className="flex-1" />
+        <h1 className="sr-only">{t('workspace.title')}</h1>
+        <button
+          ref={ws.notesButton}
+          type="button"
+          className="ws-tool ws-notes-button"
+          aria-expanded={ws.drawerOpen}
+          aria-controls={ws.drawerOpen ? 'ws-notes' : undefined}
+          aria-label={t('workspace.drawer.tab', {
+            count: offBoardNotes(ws.notes, ws.board).length,
+          })}
+          onClick={() => ws.setDrawerOpen(!ws.drawerOpen)}
+        >
+          <FileText size={15} aria-hidden="true" />
+          {t('workspace.drawer.title')}
+          <ChevronDown size={13} aria-hidden="true" />
+        </button>
         {ws.creating === 'busy' && (
           <span role="status" className="ws-save">
             {t('workspace.toolbar.creating')}

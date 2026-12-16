@@ -101,6 +101,10 @@ afterEach(async () => {
 
 it('lists off-board notes in the drawer and places one on the board', async () => {
   mount();
+  const button = await screen.findByRole('button', { name: 'Notas · 2 fora do quadro' });
+  expect(button).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.queryByRole('searchbox')).toBeNull();
+  fireEvent.click(button);
   const offBoard = await screen.findByRole('list', { name: 'Notas fora do quadro' });
   expect(screen.getByText('Fora do quadro · 2')).toBeInTheDocument();
   expect(within(offBoard).getByText('1:1 com a Rita')).toBeInTheDocument();
@@ -119,7 +123,7 @@ it('lists off-board notes in the drawer and places one on the board', async () =
     params: { noteId: 'n-rita' },
   });
   expect(await screen.findByTestId('note-editor')).toHaveAttribute('data-note-id', 'n-rita');
-  // The editor collapsed the drawer to its tab: one note left off the board.
+  // Placing the note dismissed the list and updated the count.
   expect(screen.getByRole('button', { name: 'Notas · 1 fora do quadro' })).toHaveAttribute(
     'aria-expanded',
     'false'
@@ -249,12 +253,36 @@ it('reaches cards and the drawer by keyboard; Escape closes the editor and retur
   const outline = screen.getByRole('list', { name: 'Itens no quadro' });
   fireEvent.click(within(outline).getByRole('button', { name: /Comunicar áreas/ }));
   expect(screen.getByTestId('note-editor')).toHaveAttribute('data-note-id', 'n-comm');
-  fireEvent.click(within(outline).getByRole('button', { name: /Migração do CRM/ }));
+  expect(outline).not.toBeInTheDocument();
+  fireEvent.click(tab);
+  fireEvent.click(
+    within(screen.getByRole('list', { name: 'Itens no quadro' })).getByRole('button', {
+      name: /Migração do CRM/,
+    })
+  );
   expect(screen.getByRole('textbox', { name: 'Nome da área' })).toHaveValue('Migração do CRM');
 
   fireEvent.keyDown(screen.getByRole('textbox', { name: 'Nome da área' }), { key: 'Escape' });
   expect(screen.queryByRole('complementary', { name: 'Editor da nota' })).toBeNull();
   expect(document.activeElement).toBe(node);
+});
+
+it('dismisses notes first, leaving the selected card open until the canvas is clicked', async () => {
+  mount();
+  fireEvent.click(await screen.findByTestId('node-c-api'));
+  const editor = await screen.findByTestId('note-editor');
+  const button = screen.getByRole('button', { name: 'Notas · 2 fora do quadro' });
+  fireEvent.click(button);
+  const input = screen.getByRole('searchbox');
+  expect(input).toHaveFocus();
+  fireEvent.keyDown(input, { key: 'Escape' });
+  expect(button).toHaveFocus();
+  expect(editor).toBeInTheDocument();
+  fireEvent.click(button);
+  fireEvent.click(editor);
+  expect(button).toHaveAttribute('aria-expanded', 'false');
+  act(() => flow.props.onPaneClick());
+  expect(editor).not.toBeInTheDocument();
 });
 
 it('updates the card live while dragging progress and commits on release', async () => {
@@ -374,6 +402,7 @@ it('searches note content from the drawer and drops a found note onto the canvas
   backend.bodies['n-quick'] = '# Ideia rápida\n\nfila de leads parada\n';
   mount();
   await screen.findByTestId('node-c-api');
+  fireEvent.click(screen.getByRole('button', { name: 'Notas · 2 fora do quadro' }));
   fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar em todas as notas' }), {
     target: { value: 'fila de leads' },
   });

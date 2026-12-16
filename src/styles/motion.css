@@ -53,18 +53,6 @@
       transform: scaleX(0.15);
     }
   }
-  @keyframes cx-slide-in-right {
-    from {
-      opacity: 0;
-      transform: translateX(28px);
-    }
-  }
-  @keyframes cx-slide-out-right {
-    to {
-      opacity: 0;
-      transform: translateX(28px);
-    }
-  }
   @keyframes cx-zoom-out-old {
     to {
       opacity: 0;
@@ -202,10 +190,10 @@
     object-position: left top;
   }
   ::view-transition-new(ws-editor):only-child {
-    animation: cx-slide-in-right var(--m-med) var(--e-out) both;
+    animation: cx-fade-in var(--m-fast) var(--e-out) both;
   }
   ::view-transition-old(ws-editor):only-child {
-    animation: cx-slide-out-right var(--m-fast) ease-in both;
+    animation: cx-fade-out var(--m-fast) ease-in both;
   }
   ::view-transition-old(ws-editor):not(:only-child) {
     display: none;

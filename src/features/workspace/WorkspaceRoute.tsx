@@ -16,8 +16,8 @@ import type { TFunction } from 'i18next';
 import './workspace.css';
 
 /**
- * Spec 0096 P5: `/workspace` and `/workspace/$noteId`. Notes drawer, canvas
- * (areas, activities, notes, dependencies) and the side editor, the only
+ * Spec 0096 P5: `/workspace` and `/workspace/$noteId`. On-demand notes, canvas
+ * (areas, activities, notes, dependencies) and the floating editor, the only
  * place a note is edited. An activity is the same note as a `card` item.
  */
 export function WorkspaceRoute() {
@@ -63,11 +63,11 @@ export function WorkspaceRoute() {
   const board = ws.board;
   return (
     <div {...context} className="ws-root" data-expanded={ws.expanded || undefined}>
-      <NotesDrawer ws={ws} />
-      <section className="ws-main" aria-label={t('workspace.canvas.label')}>
+      <section inert={ws.expanded} className="ws-main" aria-label={t('workspace.canvas.label')}>
         <WorkspaceToolbar ws={ws} />
+        {ws.drawerOpen && <NotesDrawer ws={ws} />}
         {!board ? (
-          <p role="status" className="p-6 text-muted-foreground">
+          <p role="status" className="p-6 pt-20 text-muted-foreground">
             {t('workspace.loading')}
           </p>
         ) : (
@@ -79,6 +79,7 @@ export function WorkspaceRoute() {
             viewport={ws.viewport}
             title={ws.title}
             onSelect={ws.select}
+            onPaneClick={ws.editorOpen && !ws.drawerOpen ? ws.close : undefined}
             onPromote={ws.promote}
             onCreateAt={(point) => ws.createNote(point)}
             onDropNote={(noteId, point) => ws.place(noteId, null, point)}

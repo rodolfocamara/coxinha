@@ -22,7 +22,7 @@ import { boardEdges, boardNodes } from './boardFlow';
 import { boardDrag } from './boardDrag';
 import { boardGeometryChanges } from './boardGeometryChanges';
 import { patchItem } from './hierarchy';
-import type { useBoardViewport } from './useBoardViewport';
+import { boardFit, type useBoardViewport } from './useBoardViewport';
 
 /** Drag payload for a note row dragged from the Workspace drawer. */
 export const NOTE_DRAG_TYPE = 'application/x-coxinha-note';
@@ -38,6 +38,7 @@ type Props = {
   fx: { pop: string | null; edge: string | null };
   viewport: ReturnType<typeof useBoardViewport>;
   title: (item: BoardItem) => string;
+  onPaneClick?: () => void;
   onSelect: (item: BoardItem) => void;
   onPromote: (id: string) => void;
   onCreateAt: (point: { x: number; y: number }) => void;
@@ -52,6 +53,7 @@ export function BoardCanvas({
   fx,
   viewport,
   title,
+  onPaneClick,
   onSelect,
   onPromote,
   onCreateAt,
@@ -164,6 +166,7 @@ export function BoardCanvas({
         onEdgesChange={edgeChanges}
         onNodeDrag={drag.move}
         onNodeDragStop={drag.stop}
+        onPaneClick={onPaneClick}
         onNodeClick={(_, node) => {
           const item = byId(node.id);
           if (item) onSelect(item);
@@ -203,7 +206,7 @@ export function BoardCanvas({
         }}
         {...(lastViewport
           ? { defaultViewport: lastViewport }
-          : { fitView: true, fitViewOptions: { maxZoom: 1 } })}
+          : { fitView: true, fitViewOptions: boardFit })}
         zoomOnDoubleClick={false}
         minZoom={0.1}
         maxZoom={2}

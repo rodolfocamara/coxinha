@@ -2,6 +2,7 @@ import { useContextActions } from '../../components/ui/ContextMenu';
 import { useTranslation } from 'react-i18next';
 import { Maximize, Minus, Plus } from 'lucide-react';
 import { Panel, useReactFlow, useViewport } from '@xyflow/react';
+import { boardFit } from './useBoardViewport';
 
 const icon = { size: 16, strokeWidth: 1.5, 'aria-hidden': true } as const;
 
@@ -14,7 +15,7 @@ export function BoardZoom() {
     {
       id: 'view:fit',
       label: t('contextMenu.fitView'),
-      run: () => flow.fitView({ maxZoom: 1, duration: 200 }),
+      run: () => flow.fitView({ ...boardFit, duration: 200 }),
     },
     {
       id: 'view:reset',
@@ -57,7 +58,7 @@ export function BoardZoom() {
         className="ws-tool"
         aria-label={t('workspace.canvas.fitView')}
         title={t('workspace.canvas.fitView')}
-        onClick={() => void flow.fitView({ maxZoom: 1, duration: 200 })}
+        onClick={() => void flow.fitView({ ...boardFit, duration: 200 })}
       >
         <Maximize {...icon} />
       </button>
