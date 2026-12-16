@@ -12,48 +12,63 @@ use std::{
     path::Path,
 };
 
-const HEADER: u64 = 564;
+const FIXED_BYTES: u64 = 44 + 32 + 8;
 
 #[derive(serde::Deserialize)]
 struct Metadata {
     id: uuid::Uuid,
     title: String,
     started: i64,
+    #[serde(default)]
+    notes: String,
 }
 
 struct Transfer {
     meta: Metadata,
     bytes: u64,
     expected: [u8; 32],
-    padded: [u8; 480],
+    padded: Vec<u8>,
 }
 
 impl Transfer {
     fn read(input: &mut File) -> Result<Option<Self>> {
-        let mut h = [0u8; HEADER as usize];
-        input.read_exact(&mut h[..44])?;
+        let mut h = [0u8; 44];
+        input.read_exact(&mut h)?;
         if &h[36..40] != b"CX01" {
             return Ok(None);
         }
-        input.read_exact(&mut h[44..])?;
-        let bytes = u32::from_le_bytes(h[560..564].try_into()?) as u64;
+        let chunk = u32::from_le_bytes(h[40..44].try_into()?);
+        ensure!(
+            (512..=65568).contains(&chunk) && chunk.is_multiple_of(2),
+            "invalid metadata size"
+        );
+        let mut padded = vec![0; chunk as usize - 32];
+        let mut expected = [0; 32];
+        let mut data = [0; 8];
+        input.read_exact(&mut padded)?;
+        input.read_exact(&mut expected)?;
+        input.read_exact(&mut data)?;
+        let bytes = u32::from_le_bytes(data[4..].try_into()?) as u64;
         ensure!(
             (2..=7200 * RATE as u64 * 2).contains(&bytes)
                 && bytes.is_multiple_of(2)
                 && &h[..4] == b"RIFF"
-                && h[4..8] == ((bytes + HEADER - 8) as u32).to_le_bytes()
+                && h[4..8]
+                    == ((bytes + FIXED_BYTES + padded.len() as u64 - 8) as u32).to_le_bytes()
                 && &h[8..24] == b"WAVEfmt \x10\0\0\0\x01\0\x01\0"
                 && h[24..28] == RATE.to_le_bytes()
                 && h[28..32] == (RATE * 2).to_le_bytes()
                 && &h[32..36] == b"\x02\0\x10\0"
-                && h[40..44] == 512u32.to_le_bytes()
-                && &h[556..560] == b"data",
+                && &data[..4] == b"data",
             "invalid phone WAV header"
         );
-        let meta: Metadata = serde_json::from_slice(&h[44..524])?;
+        let meta: Metadata = serde_json::from_slice(&padded)?;
         ensure!(
             !meta.id.is_nil()
                 && !meta.title.trim().is_empty()
+                && meta.title.len() <= 480
+                && meta.notes.encode_utf16().count() <= 8192
+                && !meta.notes.contains('\0')
                 && !meta.title.chars().any(char::is_control)
                 && (0..=253402300799).contains(&meta.started),
             "invalid recording metadata"
@@ -61,15 +76,19 @@ impl Transfer {
         Ok(Some(Self {
             meta,
             bytes,
-            expected: h[524..556].try_into()?,
-            padded: h[44..524].try_into()?,
+            expected,
+            padded,
         }))
+    }
+
+    fn header(&self) -> u64 {
+        FIXED_BYTES + self.padded.len() as u64
     }
 
     fn matches(&self, file: &mut File, start: u64) -> Result<bool> {
         file.seek(SeekFrom::Start(start))?;
         let mut hash = Sha256::new();
-        hash.update(self.padded);
+        hash.update(&self.padded);
         let n = io::copy(file, &mut hash)?;
         Ok(n == self.bytes && hash.finalize()[..] == self.expected)
     }
@@ -81,7 +100,7 @@ impl Transfer {
         let offset = file.metadata()?.len().saturating_sub(44);
         ensure!(offset <= self.bytes, "invalid saved transfer length");
         write_header(&mut file, frames)?;
-        input.seek(SeekFrom::Start(HEADER + offset))?;
+        input.seek(SeekFrom::Start(self.header() + offset))?;
         let copied = io::copy(&mut input.take(self.bytes - offset), &mut file)?;
         file.sync_all()?;
         ensure!(
@@ -148,7 +167,7 @@ impl Store {
             return Ok(None);
         };
         ensure!(
-            input.metadata()?.len() <= HEADER + transfer.bytes,
+            input.metadata()?.len() <= transfer.header() + transfer.bytes,
             "unexpected trailing audio"
         );
         let id = transfer.meta.id.to_string();
@@ -189,7 +208,7 @@ impl Store {
                 "recording ID already used by different content"
             );
             ensure!(
-                transfer.matches(&mut input, HEADER)?,
+                transfer.matches(&mut input, transfer.header())?,
                 "invalid phone transfer"
             );
             self.verify_raw(&id)?;
@@ -225,6 +244,9 @@ impl Store {
             rusqlite::params![id, title, transfer.meta.started],
         )?;
         crate::store::session::insert_recording_session(&tx, &id)?;
+        if !transfer.meta.notes.trim().is_empty() {
+            crate::store::session::note_intent::insert_intent(&tx, &id, &transfer.meta.notes)?;
+        }
         tx.commit()?;
         Ok(Some(id))
     }

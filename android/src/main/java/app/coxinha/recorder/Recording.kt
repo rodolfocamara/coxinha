@@ -11,6 +11,8 @@ const val RATE = 48000
 const val BYTES_PER_SECOND = RATE * 2L
 const val LIMIT = BYTES_PER_SECOND * 7200
 
+internal fun ByteArray.paddedSize() = (size + size % 2).coerceAtLeast(480).also { require(it <= 65536) }
+
 class Recording(val pcm: File) {
     val id = pcm.nameWithoutExtension
     private val info = File(pcm.parentFile, "$id.txt")
@@ -37,16 +39,16 @@ class Recording(val pcm: File) {
 
     fun export(metadata: ByteArray, out: OutputStream) {
         val count = bytes
-        require(count in 2..LIMIT && metadata.size <= 480)
-        val padded = ByteArray(480) { 32 }.also { metadata.copyInto(it) }
+        require(count in 2..LIMIT)
+        val padded = ByteArray(metadata.paddedSize()) { 32 }.also { metadata.copyInto(it) }
         val hash = MessageDigest.getInstance("SHA-256")
         hash.update(padded)
         stream(count) { buf, n -> hash.update(buf, 0, n) }
-        val header = ByteBuffer.allocate(564).order(ByteOrder.LITTLE_ENDIAN)
-            .put("RIFF".toByteArray()).putInt(count.toInt() + 556)
+        val header = ByteBuffer.allocate(84 + padded.size).order(ByteOrder.LITTLE_ENDIAN)
+            .put("RIFF".toByteArray()).putInt(count.toInt() + 76 + padded.size)
             .put("WAVEfmt ".toByteArray()).putInt(16).putShort(1).putShort(1)
             .putInt(RATE).putInt(RATE * 2).putShort(2).putShort(16)
-            .put("CX01".toByteArray()).putInt(512).put(padded).put(hash.digest())
+            .put("CX01".toByteArray()).putInt(padded.size + 32).put(padded).put(hash.digest())
             .put("data".toByteArray()).putInt(count.toInt())
         out.write(header.array())
         stream(count) { buf, n -> out.write(buf, 0, n) }

@@ -20,7 +20,7 @@ internal fun sign(key: ByteArray, message: String): ByteArray =
 
 // A snapshot gets a fresh random name even when retrying after losing local staging.
 internal fun Recording.seal(metadata: ByteArray, output: OutputStream, key: ByteArray, name: String) {
-    val header = ByteBuffer.allocate(12).put("CXR1".toByteArray()).putLong(bytes + 564).array()
+    val header = ByteBuffer.allocate(12).put("CXR1".toByteArray()).putLong(bytes + 84 + metadata.paddedSize()).array()
     val fileKey = SecretKeySpec(sign(key, "file/$name"), "AES")
     val sink = DataOutputStream(output)
     sink.write(header)

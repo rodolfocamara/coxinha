@@ -215,7 +215,13 @@ impl Worker {
                 let id = self
                     .store
                     .import_audio(&title, std::path::Path::new(&path))?;
-                self.detail(&id)
+                let mut detail = self.detail(&id)?;
+                if let Some(intent) = self.store.personal_note_intent(&id)? {
+                    if intent.state == "reserved" && !intent.initial_body.is_empty() {
+                        detail["pendingNote"] = json!(id);
+                    }
+                }
+                Ok(detail)
             }
             Action::Recognition(job) => self.store.recognition(&job),
             Action::ParticipantContext(meeting) => {

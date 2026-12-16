@@ -22,7 +22,7 @@
     <string name="exporting">Saving WAV…</string>
     <string name="failed">Export failed. Check free space and try again.</string>
     <string name="exported">WAV saved to shared storage. Original kept.</string>
-    <string name="instructions">USB export saves a WAV to Download/Coxinha. Copy it to your computer and choose Import audio.</string>
+    <string name="instructions">USB export saves a WAV with readable notes to Download/Coxinha. Copy it to your computer and choose Import audio.</string>
     <string name="clip">%1$s\n%2$s  ·  %3$s</string>
     <string name="recovered">Interrupted recording</string>
     <string name="brand">Coxinha</string>
@@ -53,4 +53,13 @@
     <string name="sent">Sent · Awaiting computer</string>
     <string name="received">Received on computer</string>
     <string name="delay">OneDrive unavailable. Retrying automatically. Reconnect if sign-in has expired.</string>
+    <string name="notes">Notes</string>
+    <string name="stamp">+ Timestamp</string>
+    <string name="note_hint">Decisions, ideas, next steps…</string>
+    <string name="note_info">Notes travel with the audio. USB copies include readable text.</string>
+    <string name="note_progress">Saving…</string>
+    <string name="note_saved">Saved on device · %1$d / 8192</string>
+    <string name="note_failed">Could not save notes. Check storage before stopping.</string>
+    <string name="note_view">View notes</string>
+    <string name="note_limit">Note limit reached</string>
 </resources>

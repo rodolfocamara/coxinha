@@ -31,6 +31,10 @@ class DeliveryProbe : Instrumentation() {
         val settings = Delivery(context)
         check(!settings.enabled)
         val clip = Recording.create(context.filesDir, "Synthetic transfer")
+        val text = "[00:00:01] Synthetic\n- Verify Δ " + "sample ".repeat(100)
+        val saved = java.util.concurrent.CompletableFuture<Boolean>()
+        clip.saveNotes(text) { saved.complete(it) }
+        check(saved.get() && Recording(clip.pcm).notes() == text)
         val samples = ByteArray(FRAGMENT + 96000) { (it % 93).toByte() }
         clip.pcm.writeBytes(samples)
         check(settings.pending().isEmpty())

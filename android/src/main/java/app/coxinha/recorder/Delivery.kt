@@ -41,9 +41,6 @@ private fun reveal(value: String): String = Cipher.getInstance("AES/GCM/NoPaddin
     String(doFinal(data, 12, data.size - 12))
 }
 
-internal fun Recording.metadata() = JSONObject().put("id", id).put("title", title)
-    .put("started", started).toString().toByteArray()
-
 internal class Delivery(private val context: Context) {
     val prefs = context.getSharedPreferences("delivery", Context.MODE_PRIVATE)
     private val scheduler = context.getSystemService(JobScheduler::class.java)

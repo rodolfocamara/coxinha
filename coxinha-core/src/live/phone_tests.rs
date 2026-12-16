@@ -8,18 +8,28 @@ use sha2::{Digest, Sha256};
 use std::{fs, sync::Arc};
 
 pub(crate) fn wav(id: &str, title: &str) -> Vec<u8> {
+    with_notes(id, title, None)
+}
+
+fn with_notes(id: &str, title: &str, notes: Option<&str>) -> Vec<u8> {
     let mut data = b"RIFF".to_vec();
     data.extend(96556u32.to_le_bytes());
     data.extend(b"WAVEfmt \x10\0\0\0\x01\0\x01\0");
     data.extend(48000u32.to_le_bytes());
     data.extend(96000u32.to_le_bytes());
     data.extend(b"\x02\0\x10\0CX01\0\x02\0\0");
-    data.extend(
-        serde_json::json!({"id": id, "title": title, "started": 1700000000})
-            .to_string()
-            .as_bytes(),
-    );
-    data.resize(524, b' ');
+    let mut meta = serde_json::json!({"id": id, "title": title, "started": 1700000000});
+    if let Some(body) = notes {
+        meta["notes"] = serde_json::json!(body);
+    }
+    data.extend(meta.to_string().as_bytes());
+    let length = data
+        .len()
+        .max(if notes.is_some() { 526 } else { 524 })
+        .next_multiple_of(2);
+    data.resize(length, b' ');
+    data[4..8].copy_from_slice(&((length + 96032) as u32).to_le_bytes());
+    data[40..44].copy_from_slice(&((length - 12) as u32).to_le_bytes());
     let pcm: Vec<u8> = speech(&[(3, 0.2)], 1.0)
         .into_iter()
         .flat_map(i16::to_le_bytes)
@@ -60,6 +70,7 @@ fn phone_transfer_resumes_and_drains_both_tracks_once() -> Result<()> {
     );
     assert_eq!(store.session_for_meeting(&id)?.unwrap().id, id);
     store.verify_raw(&id)?;
+    assert!(store.personal_note_intent(&id)?.is_none());
 
     let worker = spawn(&store, &Arc::new(Probe::default()));
     worker.enqueue(&id);
@@ -91,5 +102,40 @@ fn phone_corruption_and_identity_conflicts_do_not_publish() -> Result<()> {
     fs::write(&path, wav(&id, "Collision"))?;
     assert!(store.import_audio("Other", &path).is_err());
     assert_eq!(store.list_meetings()?, [(id, "Override".into())]);
+    Ok(())
+}
+
+#[test]
+fn phone_notes_reject_damage_then_reserve_once_across_restart() -> Result<()> {
+    let tmp = tempfile::tempdir()?;
+    let store = Store::open(tmp.path())?;
+    let id = uuid::Uuid::new_v4().to_string();
+    let path = tmp.path().join("input.wav");
+    let body = "[00:00:01] Synthetic Δ\n- Follow up\n".repeat(45);
+    let data = with_notes(&id, "Synthetic", Some(&body));
+    let mut damaged = data.clone();
+    let offset = data.windows(6).position(|w| w == b"Follow").unwrap();
+    damaged[offset] ^= 1;
+    for invalid in [
+        damaged,
+        with_notes(&id, "Synthetic", Some(&"x".repeat(8193))),
+        data[..850].to_vec(),
+    ] {
+        fs::write(&path, invalid)?;
+        assert!(store.import_audio("input", &path).is_err());
+        assert!(store.list_meetings()?.is_empty());
+        assert!(store.pending_personal_notes()?.is_empty());
+    }
+    fs::write(&path, &data[..12345])?;
+    assert!(store.import_audio("input", &path).is_err());
+    fs::write(&path, &data)?;
+    assert_eq!(store.import_audio("input", &path)?, id);
+    let first = store.personal_note_intent(&id)?.unwrap();
+    assert_eq!(first.initial_body, body);
+    drop(store);
+    let store = Store::open(tmp.path())?;
+    assert_eq!(store.import_audio("input", &path)?, id);
+    assert_eq!(store.reserve_personal_note(&id)?.note_id, first.note_id);
+    assert_eq!(store.pending_personal_notes()?, [id]);
     Ok(())
 }

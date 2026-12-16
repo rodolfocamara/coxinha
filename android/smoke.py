@@ -74,7 +74,11 @@ def transfer():
         meeting, = meetings()
         assert meeting[1] == "Synthetic"
         with wav.open("rb") as src, (profile / "raw" / meeting[0] / "mic.wav").open("rb") as dst:
-            src.seek(564)
+            src.seek(40)
+            chunk = int.from_bytes(src.read(4), "little")
+            body = json.loads(src.read(chunk - 32))["notes"]
+            assert re.fullmatch(r"Draft\n\[\d+:\d+:\d+\] Review", body), body
+            src.seek(52 + chunk)
             dst.seek(44)
             while block := src.read(65536):
                 assert dst.read(len(block)) == block
@@ -94,6 +98,10 @@ def main():
         shell("input", "keyevent", "BACK")
         launch()
     record()
+    tap("notes")
+    shell("input", "text", "Draft")
+    shell("input", "keyevent", "BACK")
+    assert "Saved on device" in ui()["note_status"].get("text")
     before = size()
     shell("input", "keyevent", "SLEEP")
     seconds = int(os.getenv("LOCK_SECONDS", "90"))
@@ -108,6 +116,10 @@ def main():
     tap("action")
     paused = size()
     time.sleep(2)
+    tap("stamp")
+    shell("input", "text", "Review")
+    nodes = ui()
+    assert nodes["notes"].get("text") == "Draft\n[" + nodes["timer"].get("text") + "] Review"
     assert size() == paused
     tap("action")
     assert size() > paused
@@ -125,6 +137,9 @@ def main():
     shell("am", "force-stop", PACKAGE)
     launch()
     assert size() >= saved and "interrupted recording" in " ".join(ui())
+    tap("view notes")
+    assert any("Draft" in n.get("text", "") and "Review" in n.get("text", "") for n in ui().values())
+    shell("input", "keyevent", "BACK")
     tap("export for coxinha")
     for _ in range(90):
         if "export for coxinha" in ui():

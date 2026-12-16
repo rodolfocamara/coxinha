@@ -2,6 +2,7 @@ package app.coxinha.recorder
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.ContentValues
 import android.content.Intent
 import android.content.SharedPreferences
@@ -28,6 +29,7 @@ class MainActivity : Activity() {
         if (key == null || key.startsWith("state/") || key == "failed") recordings()
     }
     private var previous: Recording? = null
+    private val notes by lazy { NoteEditor(this) { duration(RecorderService.current) } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -91,10 +93,11 @@ class MainActivity : Activity() {
     private val refresh = object : Runnable {
         override fun run() {
             val clip = RecorderService.current
+            val wave = findViewById<SignalView>(R.id.wave)
             if (clip != previous) {
                 titleField.setText(clip?.title.orEmpty())
                 previous = clip
-                val wave = findViewById<SignalView>(R.id.wave)
+                notes.bind(clip)
                 if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
                     wave.alpha = 0.55f
                     wave.scaleX = 0.96f
@@ -103,7 +106,7 @@ class MainActivity : Activity() {
                 wave.invalidate()
                 recordings()
             }
-            findViewById<SignalView>(R.id.wave).live = clip != null && !paused()
+            wave.live = clip != null && !paused()
             titleField.isEnabled = clip == null
             timer.text = duration(clip)
             state.setText(RecorderService.status)
@@ -152,6 +155,15 @@ class MainActivity : Activity() {
                 setPadding(0, (24 * resources.displayMetrics.density).toInt(), 0, 0)
                 text = getString(R.string.clip, clip.title, whenRecorded, duration(clip))
                 if (!clip.closed.exists()) append("\n" + getString(R.string.recovered))
+            })
+            if (clip.hasNotes) list.addView(link().apply {
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT)
+                setText(R.string.note_view)
+                setOnClickListener {
+                    AlertDialog.Builder(this@MainActivity).setTitle(R.string.notes)
+                        .setMessage(clip.notes()).setPositiveButton(R.string.done, null).show()
+                }
             })
             val actions = LinearLayout(this).apply { gravity = android.view.Gravity.CENTER_VERTICAL }
             list.addView(actions)

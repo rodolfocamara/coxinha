@@ -23,7 +23,7 @@ pub(super) fn decrypt(
     let mut header = [0u8; 12];
     input.read_exact(&mut header)?;
     let mut left = u64::from_be_bytes(header[4..].try_into()?);
-    ensure!(&header[..4] == b"CXR1" && (566..=691_200_564).contains(&left));
+    ensure!(&header[..4] == b"CXR1" && (566..=691_265_620).contains(&left));
     let derived = sign(key, &format!("file/{name}"));
     let cipher = aead::LessSafeKey::new(
         aead::UnboundKey::new(&aead::AES_256_GCM, derived.as_ref())
@@ -46,7 +46,7 @@ pub(super) fn decrypt(
             .map_err(|_| anyhow::anyhow!("invalid recording"))?;
         if index == 0 {
             ensure!(&clear[36..40] == b"CX01");
-            ensure!(u32::from_le_bytes(clear[560..564].try_into()?) as u64 + 564 == left);
+            ensure!(u32::from_le_bytes(clear[4..8].try_into()?) as u64 + 8 == left);
         }
         out.write_all(clear)?;
         index += 1;

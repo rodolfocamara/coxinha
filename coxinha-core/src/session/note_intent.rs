@@ -12,6 +12,15 @@ pub struct PersonalNoteIntent {
     pub last_error: Option<String>,
 }
 
+pub(crate) fn insert_intent(tx: &Transaction<'_>, session: &str, body: &str) -> Result<()> {
+    let note = Uuid::new_v4();
+    let path = format!("notes/session-{note}.md");
+    // Session titles are user-controlled: do not splice them into an envelope.
+    tx.execute("INSERT INTO personal_note_intent(session_id,note_id,relative_path,token,initial_body) VALUES(?1,?2,?3,?4,?5)",
+            params![session,note.to_string(),path,Uuid::new_v4().to_string(),body])?;
+    Ok(())
+}
+
 impl Store {
     /// Canonical guard for generic note deletion, including legacy bindings and
     /// unpublished reservations. Never infer protection from editable Markdown.
@@ -46,11 +55,7 @@ impl Store {
             owner.personal_note.is_none(),
             "session note has no publication intent; explicit recovery required"
         );
-        let note = Uuid::new_v4();
-        let path = format!("notes/session-{note}.md");
-        // Session titles are user-controlled: do not splice them into an envelope.
-        tx.execute("INSERT INTO personal_note_intent(session_id,note_id,relative_path,token,initial_body) VALUES(?1,?2,?3,?4,?5)",
-            params![session,note.to_string(),path,Uuid::new_v4().to_string(),""])?;
+        insert_intent(&tx, session, "")?;
         tx.commit()?;
         self.personal_note_intent(session)?
             .context("reserved intent missing")

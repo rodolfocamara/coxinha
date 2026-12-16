@@ -24,3 +24,11 @@ Use the recording UUID as meeting ID. Normalize into the existing version 1
 capture layout with a sparse, explicitly synthetic silent output track and
 empty timing journal. The desktop backlog reads two fixed-header tracks.
 This costs additional logical space but keeps speech processing unchanged.
+
+[Recorder notes](../../specs/0143-recorder-notes.md) extend the CX01 JSON
+with an optional notes string. Use the existing chunk size field for the
+space-padded JSON length (480 to 65,536 bytes, even) plus the 32-byte hash.
+Notes use at least 482 bytes so old receivers reject them. Unannotated
+recordings keep the original layout. Hash the same bytes
+on both routes. Never mutate the phone snapshot after capture. Reserve
+nonblank notes as the initial body of the existing session note intent.

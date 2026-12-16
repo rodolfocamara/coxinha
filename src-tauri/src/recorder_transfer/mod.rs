@@ -222,9 +222,9 @@ pub(super) fn start(
 mod tests {
     use super::*;
 
-    #[test]
+    #[tokio::test]
     #[ignore = "Run android/probe.py against a dedicated emulator"]
-    fn emulator() -> Result<()> {
+    async fn emulator() -> Result<()> {
         let source = PathBuf::from(std::env::var("RECORDER_TEST_DIR")?);
         let name = std::fs::read_to_string(source.join("delivery.name"))?;
         let root = tempfile::tempdir()?;
@@ -236,16 +236,54 @@ mod tests {
             &key,
             &name,
         )?;
-        let store = coxinha_core::store::Store::open(root.path().join("library"))?;
-        let id = store.import_audio("transfer", &path)?;
-        assert_eq!(store.import_audio("transfer", &path)?, id);
+        for dir in ["notes", "daily"] {
+            std::fs::create_dir(root.path().join(dir))?;
+        }
+        let storage = std::sync::Arc::new(crate::storage::Storage::new(
+            root.path().into(),
+            std::sync::Arc::new(crate::db::Db::open(&root.path().join("index.db"))?),
+        ));
+        let library = crate::library::Library::open(root.path().join("library"), None)?;
+        let import = || {
+            library.import_with_notes(
+                storage.clone(),
+                "transfer".into(),
+                path.to_string_lossy().into(),
+            )
+        };
+        let detail = import().await.unwrap();
+        assert_eq!(detail["meeting"]["title"], "Synthetic transfer");
+        let notes = storage.list_notes().await?;
+        assert_eq!(notes.len(), 1);
+        let note = notes[0].id;
         assert_eq!(
-            store.list_meetings()?,
-            vec![(id, "Synthetic transfer".to_string())]
+            storage.get_note(note).await?.markdown,
+            format!("[00:00:01] Synthetic\n- Verify Δ {}", "sample ".repeat(100))
+        );
+        storage.update_note(note, "Desktop edit").await?;
+        assert_eq!(
+            import().await.unwrap()["meeting"]["id"],
+            detail["meeting"]["id"]
+        );
+        assert_eq!(storage.list_notes().await?.len(), 1);
+        assert_eq!(storage.get_note(note).await?.markdown, "Desktop edit");
+        library.shutdown().await.unwrap();
+        let store = coxinha_core::store::Store::open(root.path().join("library"))?;
+        let meetings = store.list_meetings()?;
+        assert_eq!(meetings.len(), 1);
+        assert_eq!(
+            store
+                .session_for_meeting(&meetings[0].0)?
+                .unwrap()
+                .personal_note
+                .unwrap()
+                .id,
+            note
         );
         let wav = std::fs::read(path)?;
-        assert_eq!(wav.len(), 564 + 3_276_800 + 96_000);
-        assert!(wav[564..]
+        let header = 52 + u32::from_le_bytes(wav[40..44].try_into()?) as usize;
+        assert_eq!(wav.len(), header + 3_276_800 + 96_000);
+        assert!(wav[header..]
             .iter()
             .enumerate()
             .all(|(i, &b)| b == (i % 93) as u8));

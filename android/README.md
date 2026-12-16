@@ -42,6 +42,20 @@ test device. Use synthetic audio with debug builds.
    require an enabled desktop summary provider. Older desktop builds may
    import this as an ordinary WAV without deduplication or automatic processing.
 
+## Personal notes
+
+While recording or paused, type in Notes. Tap + Timestamp to append the
+current position in the recording, excluding paused time. Wait for Saved
+on device before closing the app. The editor accepts 8,192 UTF-16 units.
+After stop or recovery, choose View notes. Make further edits in the
+desktop meeting. Repeating a transfer keeps those edits.
+
+Use a matching desktop build with [0143](../docs/specs/0143-recorder-notes.md).
+The WAV contains readable Markdown in its metadata. Anyone with a USB copy
+can read it. OneDrive delivery encrypts the notes and audio together. The
+desktop app publishes the note before confirming receipt. A standalone
+CLI import reserves it for the next desktop opening of that library.
+
 ## Optional OneDrive delivery
 
 The default is local. The USB export above stays available and is never
@@ -88,7 +102,8 @@ Boot a fresh API 35 emulator with host microphone disabled (`-no-audio`).
 Use an English system image, an unlocked screen, 1080 by 2400 resolution
 and density 340. With the APK and CLI built, set ANDROID_SERIAL to that
 emulator and run `python3 android/smoke.py`. The script exercises the app,
-a screen-off interval, a simulated call, forced process death, export and
+a screen-off interval, timestamped notes, a simulated call, forced process
+death, export and
 repeated CLI import into a temporary profile. It never uses the desktop
 installation. A short run verifies lifecycle behavior, not battery endurance.
 
@@ -106,7 +121,8 @@ After the smoke test, run `python3 android/probe.py` with the same emulator
 and the Android test APK built. This creates synthetic PCM, verifies the
 persisted Wi-Fi job and Keystore, interrupts a simulated relay, restores
 the session, then feeds the encrypted result to a Rust test in a temporary
-library. The shared test vector checks both encryption and receipt formats.
+library. It checks the note binding and preserves a desktop edit on replay.
+The shared test vector checks both encryption and receipt formats.
 The probe does not exercise Microsoft sign-in or live Graph traffic.
 For a provider check, pair a disposable account, record a synthetic signal
 offline, reconnect and interrupt the transfer, then start the desktop.
