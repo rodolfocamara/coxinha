@@ -1,0 +1,25 @@
+{
+  "delivery": {
+    "title": "Android recordings · OneDrive",
+    "description": "Receive encrypted recordings from the phone. While open, Coxinha checks its OneDrive app folder every five minutes and imports new meetings for local processing.",
+    "off": "Local only",
+    "enabled": "Receiving",
+    "configure": "Set up OneDrive",
+    "setup": "Use a dedicated Microsoft Entra public client with device sign-in and delegated Files.ReadWrite.AppFolder access. Keep your pairing code private.",
+    "client": "OneDrive client ID",
+    "connect": "Connect OneDrive",
+    "signIn": "Enter this code at microsoft.com/devicelogin and approve access to the app folder.",
+    "open": "Open Microsoft sign-in",
+    "private": "Scan with a trusted offline QR reader. Paste the text in On device on your phone. Anyone with this code and your files can decrypt recordings. The code hides in two minutes.",
+    "qr": "Private recorder pairing code",
+    "manual": "Show pairing text",
+    "failed": "Could not complete this step. Check your registration, network and system credential store.",
+    "retry": "Delivery incomplete. Check your account and connection. Busy or interrupted imports retry automatically.",
+    "requested": "Inbox check requested.",
+    "disconnect": "Stop receiving",
+    "check": "Check inbox",
+    "hide": "Hide code",
+    "pair": "Pair phone",
+    "cancel": "Cancel"
+  }
+}

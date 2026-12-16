@@ -31,6 +31,7 @@ mod native_audio;
 mod note_errors;
 mod obsidian;
 mod recorder;
+mod recorder_transfer;
 mod shortcuts;
 mod signals;
 mod storage;
@@ -187,6 +188,7 @@ pub fn run() {
                 }
             });
 
+            recorder_transfer::start(app.handle().clone(), test_profile.as_ref())?;
             calendar::spawn_refresh(app.handle().clone());
             summaries::spawn(app.handle().clone());
             info!("Coxinha ready");
@@ -237,6 +239,7 @@ pub mod perf_helpers {
 pub fn build_specta() -> tauri_specta::Builder<tauri::Wry> {
     tauri_specta::Builder::<tauri::Wry>::new()
         .commands(tauri_specta::collect_commands![
+            recorder_transfer::recorder_delivery,
             calendar::calendar_status,
             calendar::calendar_begin,
             calendar::photos::directory_photos_disable,

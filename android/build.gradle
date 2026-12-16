@@ -10,8 +10,9 @@ android {
     defaultConfig {
         minSdk 31
         targetSdk 35
-        versionCode 1
-        versionName '0.1'
+        testInstrumentationRunner 'app.coxinha.recorder.DeliveryProbe'
+        versionCode 2
+        versionName '0.2'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

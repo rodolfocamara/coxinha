@@ -58,6 +58,7 @@ class RecorderService : Service() {
                 val clip = Recording.create(filesDir, requireNotNull(intent.getStringExtra("title")))
                 stopping = false
                 paused = false
+                Signal.reset()
                 current = clip
                 thread(name = "microphone") { capture(clip) }
             } catch (_: Exception) {
@@ -106,6 +107,10 @@ class RecorderService : Service() {
             mainExecutor.execute {
                 status = result
                 current = null
+                if (clip.closed.exists()) {
+                    val delivery = Delivery(this)
+                    if (delivery.automatic) delivery.enqueue(clip)
+                }
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
             }
@@ -138,6 +143,7 @@ class RecorderService : Service() {
                     return true
                 check(n > 0 && n % 2 == 0)
                 out.write(buffer, 0, n)
+                Signal.capture(buffer, n)
                 position += n
                 if (position - synced >= BYTES_PER_SECOND) {
                     out.fd.sync()

@@ -1,5 +1,8 @@
 # 0141 Android microphone recorder
 
+The baseline below describes USB. [0142](0142-recorder-transfer.md) adds an
+optional title, an offline default and opt-in encrypted delivery.
+
 Record a room offline on Android 12 or newer. Start from a visible activity
 with microphone permission and an ongoing notification. Give the recording
 a title before starting. Pause, resume, stop, list and export from one screen.

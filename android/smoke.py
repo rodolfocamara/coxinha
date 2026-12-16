@@ -89,6 +89,10 @@ def main():
         raise SystemExit("Use a fresh emulator")
     adb("install", "-g", "android/build/outputs/apk/debug/CoxinhaRecorder-debug.apk")
     launch()
+    # The emulator launcher can put a system dialog over the first activity.
+    if any("quickstep isn" in n.get("text", "").lower() for n in ui().values()):
+        shell("input", "keyevent", "BACK")
+        launch()
     record()
     before = size()
     shell("input", "keyevent", "SLEEP")

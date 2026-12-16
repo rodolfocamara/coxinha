@@ -87,6 +87,8 @@ genai = "0.5"
 # OS credential storage, no plaintext token fallback (MIT/Apache-2.0).
 keyring = { version = "3.6", features = ["sync-secret-service", "crypto-rust", "windows-native"] }
 sha2 = "0.10"
+ring = "0.17"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
 base64 = "0.22"
 
 # HTTP + config

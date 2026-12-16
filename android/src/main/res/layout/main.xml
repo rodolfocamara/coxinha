@@ -1,32 +1,39 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent">
-    <LinearLayout android:orientation="vertical" android:padding="24dp"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+    <LinearLayout android:orientation="vertical" android:paddingHorizontal="24dp" android:paddingVertical="16dp"
         android:layout_width="match_parent" android:layout_height="wrap_content">
-        <TextView android:text="@string/app" android:textSize="24sp" android:textColor="#FFFFFF"
-            android:layout_width="wrap_content" android:layout_height="wrap_content" />
-        <TextView android:text="@string/hint" android:layout_marginTop="8dp"
-            android:layout_width="match_parent" android:layout_height="wrap_content" />
-        <EditText android:id="@+id/title" android:hint="@string/title"
-            android:importantForAutofill="no" android:inputType="textCapSentences" android:maxLength="80" android:layout_marginTop="24dp"
-            android:layout_width="match_parent" android:layout_height="wrap_content" />
-        <TextView android:id="@+id/timer" android:fontFamily="monospace"
-            android:textColor="#FFFFFF" android:textSize="40sp" android:gravity="center"
-            android:layout_marginTop="20dp"
-            android:layout_width="match_parent" android:layout_height="wrap_content" />
-        <TextView android:id="@+id/state" android:gravity="center" android:textColor="#FFAB56"
-            android:accessibilityLiveRegion="polite" android:layout_marginBottom="20dp"
-            android:layout_width="match_parent" android:layout_height="wrap_content" />
-        <Button android:id="@+id/action" android:text="@string/record"
-            android:backgroundTint="#FFAB56" android:textColor="#101012"
-            android:layout_width="match_parent" android:layout_height="56dp" />
-        <Button android:id="@+id/stop" android:text="@string/stop"
-            android:layout_width="match_parent" android:layout_height="56dp" />
-        <TextView android:text="@string/saved" android:layout_marginTop="24dp"
-            android:textColor="#FFFFFF" android:textSize="20sp"
-            android:layout_width="wrap_content" android:layout_height="wrap_content" />
-        <TextView android:text="@string/instructions" android:layout_marginTop="8dp"
-            android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <TextView style="@style/Heading" android:text="@string/brand" android:drawableStart="@drawable/mark"
+                android:drawablePadding="6dp" android:gravity="center_vertical" android:layout_width="0dp" android:layout_weight="1" />
+            <Button android:id="@+id/settings" style="@style/Control" android:text="@string/local"
+                android:textSize="14sp" android:minHeight="48dp" android:layout_width="wrap_content" />
+        </LinearLayout>
+        <EditText android:id="@+id/title" style="@style/Heading" android:hint="@string/title"
+            android:textColorHint="@color/muted" android:textSize="20sp" android:gravity="center"
+            android:background="@null" android:minHeight="54dp" android:imeOptions="actionDone"
+            android:importantForAutofill="no" android:inputType="textCapSentences" android:maxLength="80"
+            android:layout_marginTop="36dp" />
+        <TextView android:id="@+id/state" style="@style/Text" android:gravity="center"
+            android:textColor="@color/accent" android:accessibilityLiveRegion="polite" />
+        <app.coxinha.recorder.SignalView android:id="@+id/wave"
+            android:layout_width="match_parent" android:layout_height="150dp" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/timer" style="@style/Heading" android:gravity="center"
+            android:textSize="54sp" android:letterSpacing="-0.03" android:fontFeatureSettings="tnum"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="24sp" android:autoSizeMaxTextSize="54sp"
+            android:maxLines="1" android:layout_height="76dp" />
+        <TextView style="@style/Text" android:text="@string/hint" android:gravity="center" android:textSize="13sp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="32dp" android:gravity="center">
+            <Button android:id="@+id/action" style="@style/Primary" android:text="@string/record"
+                android:layout_width="0dp" android:layout_weight="1" android:minHeight="64dp" />
+            <Button android:id="@+id/stop" style="@style/Control" android:text="@string/stop"
+                android:layout_width="0dp" android:layout_weight="1" android:minHeight="64dp"
+                android:layout_marginStart="12dp" android:visibility="gone" />
+        </LinearLayout>
+        <TextView style="@style/Heading" android:text="@string/saved" android:layout_marginTop="40dp" />
         <LinearLayout android:id="@+id/list" android:orientation="vertical"
             android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView style="@style/Text" android:text="@string/instructions" android:textSize="13sp"
+            android:layout_marginTop="24dp" android:layout_marginBottom="16dp" />
     </LinearLayout>
 </ScrollView>
