@@ -1,6 +1,5 @@
 # Spec 0044: Trash with retention window
 
-- **Status:** draft
 - **Phase:** F1 (data-safety blocker)
 - **Owner:** Rodolfo
 - **Depends on:** spec 0005 (notes), spec 0041 (workspaces —

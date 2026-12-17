@@ -1,6 +1,5 @@
 # Spec 0041: Workspaces and resource type taxonomy
 
-- **Status:** draft
 - **Phase:** F2 (lands with or shortly after sync client; structure
   migration can ship earlier as F1 housekeeping)
 - **Owner:** Rodolfo

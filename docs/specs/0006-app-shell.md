@@ -1,6 +1,5 @@
 # Spec 0006: App shell — tray + auto-launch + global shortcuts
 
-- **Status:** in-progress
 - **Phase:** F1
 - **Owner:** Rodolfo
 - **Depends on:** spec 0005 (notes)

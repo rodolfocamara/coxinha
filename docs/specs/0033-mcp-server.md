@@ -1,6 +1,5 @@
 # Spec 0033: MCP server
 
-- **Status:** draft
 - **Phase:** F4
 - **Owner:** Rodolfo
 - **Depends on:** spec 0005, spec 0032

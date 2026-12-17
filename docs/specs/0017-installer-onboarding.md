@@ -1,6 +1,5 @@
 # Spec 0017: Installer & first-run onboarding
 
-- **Status:** draft
 - **Phase:** F1.5
 - **Owner:** Rodolfo
 - **Depends on:** specs 0007–0008 (the meeting loop)

@@ -1,6 +1,5 @@
 # Spec 0014: Tags `#project` with filter
 
-- **Status:** shipped (2026-04-19, PR #8 — autocomplete deferred)
 - **Phase:** F1.5
 - **Owner:** Rodolfo
 - **Depends on:** spec 0005

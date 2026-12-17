@@ -1,6 +1,5 @@
 # Spec 0019: Sync backend (Axum + Postgres)
 
-- **Status:** draft
 - **Phase:** F2
 - **Owner:** Rodolfo
 - **Depends on:** spec 0005

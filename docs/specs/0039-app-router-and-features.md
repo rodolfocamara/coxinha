@@ -1,6 +1,5 @@
 # Spec 0039: App router + features layout refactor
 
-- **Status:** accepted
 - **Phase:** F1 (housekeeping before F2 sync work)
 - **Owner:** Rodolfo
 - **Depends on:** —

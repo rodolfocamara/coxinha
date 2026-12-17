@@ -1,6 +1,6 @@
 # Spec 0055 — Note detail with lineage tab + right icon column
 
-Status: draft (2026-04-21)
+Dropped: 0096 removed the panels it describes
 Depends on: 0052 (Mix B Refined shell), 0049 (semantic links),
 a future "fato unitário" lineage spec
 Relates to: Page 20 of the Mix B Refined mockup

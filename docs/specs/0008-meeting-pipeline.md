@@ -1,6 +1,12 @@
 # Spec 0008: Meeting pipeline — transcribe + diarize + summarize
 
-- **Status:** draft
+> Emenda 2026-10-17: ADR-0018 e spec 0058 prevalecem no domínio de reuniões.
+> Linux+Windows, biblioteca independente de notas, trilhas originais separadas,
+> core sem Tauri, bancos canônicos separados e identidade apenas confirmada.
+> Regras anteriores conflitantes permanecem abaixo como histórico, sem vigência.
+
+
+- **Replaced by:** 0059, 0097, 0098, 0099, 0101, 0108
 - **Phase:** F1
 - **Owner:** Rodolfo
 - **Depends on:** spec 0007 (recording + call detection)

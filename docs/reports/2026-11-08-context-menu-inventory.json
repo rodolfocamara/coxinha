@@ -1,0 +1,5219 @@
+{
+  "sourceHead": "b17592ff8364a1d5a1c8076bb1231deead99b746",
+  "scope": "Pinned source inventory, explicit library/native surfaces, routes and settings; structural completeness is checked mechanically. Behavioral/action semantics remain a manual review, not a proof of 100% runtime coverage.",
+  "summary": {
+    "productionTsxFiles": 173,
+    "namedJsxComponents": 259,
+    "modulesWithoutNamedJsxComponents": 7,
+    "mappedFiles": 173,
+    "mappedComponents": 259,
+    "unmappedFiles": 0,
+    "unmappedComponents": 0,
+    "catalogMenuPolicies": 79,
+    "settingsPages": 9,
+    "settingsRows": 38,
+    "blockNoteDefaultBlockTypes": 14,
+    "customBlockRenderers": 1,
+    "nativeSurfaces": 5,
+    "librarySurfaces": 9,
+    "routes": 14
+  },
+  "excludedTestAndHarnessFiles": [
+    "src/components/AppShell/WindowChrome.test.tsx",
+    "src/components/AppShell/WindowCorners.test.tsx",
+    "src/components/AppShell/WindowResize.test.tsx",
+    "src/components/ui/Select.test.tsx",
+    "src/components/ui/primitives.test.tsx",
+    "src/features/agenda/calendarChanged.test.tsx",
+    "src/features/board/BoardFields.test.tsx",
+    "src/features/board/editor/CanvasNote.test.tsx",
+    "src/features/board/useBoardViewport.test.tsx",
+    "src/features/capture/RecorderStrip.test.tsx",
+    "src/features/capture/autoRecord.test.tsx",
+    "src/features/capture/captureStore.test.tsx",
+    "src/features/detection/MeetingDetection.test.tsx",
+    "src/features/hoje/HojeCategories.test.tsx",
+    "src/features/hoje/HojePanels.test.tsx",
+    "src/features/hoje/HojeRoute.test.tsx",
+    "src/features/hoje/hojeTestHarness.tsx",
+    "src/features/items/ItemFiles.test.tsx",
+    "src/features/items/ItemLinks.test.tsx",
+    "src/features/live/live.test.tsx",
+    "src/features/meetings/MeetingCard.test.tsx",
+    "src/features/meetings/ParticipantContext.test.tsx",
+    "src/features/meetings/PeopleDirectory.test.tsx",
+    "src/features/meetings/PersonFormSheet.test.tsx",
+    "src/features/meetings/ProcessingPanel.states.test.tsx",
+    "src/features/meetings/ProcessingPanel.test.tsx",
+    "src/features/meetings/RecordingDetail.speakers.test.tsx",
+    "src/features/meetings/RecordingInformation.test.tsx",
+    "src/features/meetings/SelectedVoiceEnrollment.test.tsx",
+    "src/features/meetings/SpeakerCard.confirmation.test.tsx",
+    "src/features/meetings/SpeakerCard.invitees.test.tsx",
+    "src/features/meetings/SpeakerCuration.integration.test.tsx",
+    "src/features/meetings/SpeakerReview.noise.test.tsx",
+    "src/features/meetings/SpeakerReview.test.tsx",
+    "src/features/meetings/SpeakerReviewLifecycle.test.tsx",
+    "src/features/meetings/TranscriptReader.test.tsx",
+    "src/features/meetings/VoiceComparisonPanel.test.tsx",
+    "src/features/meetings/VoiceProfilesPanel.test.tsx",
+    "src/features/meetings/useBoundedPlayback.test.tsx",
+    "src/features/meetings/useCaptureDevices.test.tsx",
+    "src/features/meetings/useJointPlayback.test.tsx",
+    "src/features/meetings/useProcessing.test.tsx",
+    "src/features/meetings/useVoiceInventoryPages.test.tsx",
+    "src/features/meetingsHub/MeetingDetail.panel.test.tsx",
+    "src/features/meetingsHub/MeetingDetail.past.test.tsx",
+    "src/features/meetingsHub/MeetingDetail.people.test.tsx",
+    "src/features/meetingsHub/MeetingDetail.respond.test.tsx",
+    "src/features/meetingsHub/MeetingInspector.test.tsx",
+    "src/features/meetingsHub/MeetingsHub.calendar.test.tsx",
+    "src/features/meetingsHub/MeetingsHub.categories.test.tsx",
+    "src/features/meetingsHub/MeetingsHub.create.test.tsx",
+    "src/features/meetingsHub/MeetingsHub.detail.test.tsx",
+    "src/features/meetingsHub/MeetingsHub.home.test.tsx",
+    "src/features/meetingsHub/MeetingsHub.items.test.tsx",
+    "src/features/meetingsHub/MeetingsHub.keys.test.tsx",
+    "src/features/meetingsHub/MeetingsHub.match.test.tsx",
+    "src/features/meetingsHub/MeetingsHub.peek.test.tsx",
+    "src/features/meetingsHub/MeetingsHub.signals.test.tsx",
+    "src/features/meetingsHub/MeetingsHub.week.test.tsx",
+    "src/features/meetingsHub/SummaryBlock.test.tsx",
+    "src/features/meetingsHub/meetingsHub.harness.tsx",
+    "src/features/notes/BacklinksPanel.test.tsx",
+    "src/features/notes/NoteActionsMenu.test.tsx",
+    "src/features/notes/NoteEditor.embedded.test.tsx",
+    "src/features/notes/NoteEditor.persistence.test.tsx",
+    "src/features/notes/NoteHeader.test.tsx",
+    "src/features/notes/NoteRecovery.missing.test.tsx",
+    "src/features/notes/NoteRecovery.navigation.test.tsx",
+    "src/features/notes/NoteRecovery.test.tsx",
+    "src/features/notes/trashUndo.test.tsx",
+    "src/features/people/ImportPeopleSheet.test.tsx",
+    "src/features/people/VoiceMemory.test.tsx",
+    "src/features/people/personPhotos.test.tsx",
+    "src/features/sessions/SessionNotes.persistence.test.tsx",
+    "src/features/sessions/sessions.cache.test.tsx",
+    "src/features/settings/AppearanceSection.test.tsx",
+    "src/features/settings/CalendarSection.test.tsx",
+    "src/features/settings/DirectoryPhotosRow.test.tsx",
+    "src/features/settings/IntegrationsSection.test.tsx",
+    "src/features/settings/SettingsHub.test.tsx",
+    "src/features/settings/SettingsPages.test.tsx",
+    "src/features/settings/SettingsView.diagnostics.test.tsx",
+    "src/features/settings/SettingsView.test.tsx",
+    "src/features/settings/ShortcutsSection.test.tsx",
+    "src/features/settings/settingsPages.harness.tsx",
+    "src/features/shell/CommandPalette.deletion.test.tsx",
+    "src/features/shell/CommandPalette.test.tsx",
+    "src/features/shell/ShortcutSheet.test.tsx",
+    "src/features/shell/UniversalSearch.test.tsx",
+    "src/features/workspace/ChecklistActions.test.tsx",
+    "src/features/workspace/WorkspaceItems.test.tsx",
+    "src/features/workspace/WorkspaceRoute.realFlow.test.tsx",
+    "src/features/workspace/WorkspaceRoute.test.tsx",
+    "src/features/workspace/testing.tsx",
+    "src/lib/DesktopLifecycle.test.tsx",
+    "src/lib/shortcuts/registry.test.tsx",
+    "src/navigation-audit.test.tsx",
+    "src/routes/NoteDetailError.test.tsx",
+    "src/routes/SettingsRoute.utilities.test.tsx",
+    "src/routes/__root.test.tsx",
+    "src/routes/settingsRoute.test.tsx"
+  ],
+  "files": [
+    {
+      "file": "src/App.tsx",
+      "sha256": "7c6e8e6257109b4e511140b5009a49b8799a242e3cb84f4a2ac8593002214b7e",
+      "components": [
+        {
+          "name": "App",
+          "line": 8,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Providers de query/router e lifecycle; nenhum menu de aplicação global."
+        }
+      ],
+      "moduleRecommendation": "Providers de query/router e lifecycle; nenhum menu de aplicação global.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/main.tsx",
+      "sha256": "b364718b70f50976212ad804df4b50677864eccfb1e2ebb0fa744d7db80997ca",
+      "components": [],
+      "moduleRecommendation": "Entrada/boot da interface; sem alvo de botão direito.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/router.tsx",
+      "sha256": "376eab8035445bc22cb5160ab06befd0e106eb9eb7ebb43b3d81452aa4163b33",
+      "components": [],
+      "moduleRecommendation": "Registro de rotas, loaders e redirects; sem menu próprio.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/components/AppShell/SearchBar.tsx",
+      "sha256": "39c778e8df7d4d38447980b1e870f88863bf30db1b83d78996e4b544df8e5770",
+      "components": [
+        {
+          "name": "SearchBar",
+          "line": 9,
+          "menus": [
+            "G03"
+          ],
+          "recommendation": "Botão global abre a paleta; não simular menu de edição onde ainda não é input."
+        }
+      ],
+      "moduleRecommendation": "Botão global abre a paleta; não simular menu de edição onde ainda não é input.",
+      "moduleMenus": [
+        "G03"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/components/AppShell/WindowChrome.tsx",
+      "sha256": "95efe267f55592bd1bbd5e70a83c016b5c05285fb062fb2dc5298ac7d6678b9e",
+      "components": [
+        {
+          "name": "WindowChromeProvider",
+          "line": 10,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Provider de estado nativo; não renderiza alvo próprio. Guardas primárias recusam Ctrl+clique macOS para não iniciar drag/resize secundário."
+        },
+        {
+          "name": "WindowDragRegion",
+          "line": 15,
+          "menus": [
+            "G01"
+          ],
+          "recommendation": "Região vazia da barra: ações de janela, sem iniciar drag secundário. Guardas primárias recusam Ctrl+clique macOS para não iniciar drag/resize secundário."
+        },
+        {
+          "name": "WindowChrome",
+          "line": 38,
+          "menus": [
+            "G01"
+          ],
+          "recommendation": "Somente regiões vazias e marca; os botões de janela mantêm ação primária. Guardas primárias recusam Ctrl+clique macOS para não iniciar drag/resize secundário."
+        }
+      ],
+      "moduleRecommendation": "Somente regiões vazias e marca; os botões de janela mantêm ação primária.",
+      "moduleMenus": [
+        "G01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/components/AppShell/WindowFrame.tsx",
+      "sha256": "866c87abf7f068523719c6deea6733d12aed1cf361b4dc45b22311547685efae",
+      "components": [
+        {
+          "name": "WindowFrame",
+          "line": 86,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Bordas/cantos de resize não abrem menu; filhos resolvem seu próprio alvo. Guardas primárias recusam Ctrl+clique macOS para não iniciar drag/resize secundário."
+        }
+      ],
+      "moduleRecommendation": "Bordas/cantos de resize não abrem menu; filhos resolvem seu próprio alvo.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/components/Shell/NavRail.tsx",
+      "sha256": "0cda9227e6d5c80762e30521acecd736aed685b305e3e9ba60ececc09802a0c2",
+      "components": [
+        {
+          "name": "NavRail",
+          "line": 45,
+          "menus": [
+            "G02",
+            "R01",
+            "G03"
+          ],
+          "recommendation": "Seções abrem navegação; pesquisa abre paleta; controle de captura herda gravação."
+        }
+      ],
+      "moduleRecommendation": "Seções abrem navegação; pesquisa abre paleta; controle de captura herda gravação.",
+      "moduleMenus": [
+        "G02",
+        "R01",
+        "G03"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/components/Shell/Shell.tsx",
+      "sha256": "53b1488f03f1178fa71a0c3a925a63356a8227f284bc1777b8cad95db6e2be4a",
+      "components": [
+        {
+          "name": "ShellFrame",
+          "line": 30,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Composição e link de pular conteúdo; não interceptar menu dos filhos."
+        },
+        {
+          "name": "Shell",
+          "line": 68,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Composição e link de pular conteúdo; não interceptar menu dos filhos."
+        }
+      ],
+      "moduleRecommendation": "Composição e link de pular conteúdo; não interceptar menu dos filhos.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/components/ui/Button.tsx",
+      "sha256": "ddb18ea2cbcb7e09a8c66204f323d0e224d3d9b218f7a7db7cc1d1265a074cee",
+      "components": [
+        {
+          "name": "Button",
+          "line": 15,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Sem menu genérico de botão; só recebe menu do objeto se um chamador definir contexto explícito."
+        }
+      ],
+      "moduleRecommendation": "Sem menu genérico de botão; só recebe menu do objeto se um chamador definir contexto explícito.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/components/ui/ButtonLink.tsx",
+      "sha256": "3b6fcce60db1f562faa1297422f50929abb10f28deaa51c0e3d62d1641a38142",
+      "components": [
+        {
+          "name": "ButtonLink",
+          "line": 16,
+          "menus": [
+            "W11"
+          ],
+          "recommendation": "Link conserva Abrir/Copiar endereço quando destino é real; navegação interna segue destino do app."
+        }
+      ],
+      "moduleRecommendation": "Link conserva Abrir/Copiar endereço quando destino é real; navegação interna segue destino do app.",
+      "moduleMenus": [
+        "W11"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/components/ui/Card.tsx",
+      "sha256": "22fd696c50d894c0b3405e1add96af2fafe6b515de4b27599a049d8934ba394b",
+      "components": [
+        {
+          "name": "Card",
+          "line": 6,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Moldura não sabe identidade do objeto; menu pertence ao conteúdo, não a todo Card."
+        },
+        {
+          "name": "CardHeader",
+          "line": 23,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Moldura não sabe identidade do objeto; menu pertence ao conteúdo, não a todo Card."
+        },
+        {
+          "name": "CardBody",
+          "line": 38,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Moldura não sabe identidade do objeto; menu pertence ao conteúdo, não a todo Card."
+        },
+        {
+          "name": "CardFooter",
+          "line": 48,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Moldura não sabe identidade do objeto; menu pertence ao conteúdo, não a todo Card."
+        },
+        {
+          "name": "PageHeader",
+          "line": 60,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Moldura não sabe identidade do objeto; menu pertence ao conteúdo, não a todo Card."
+        }
+      ],
+      "moduleRecommendation": "Moldura não sabe identidade do objeto; menu pertence ao conteúdo, não a todo Card.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/components/ui/Feedback.tsx",
+      "sha256": "827316665030734573806faf332605cefc3525dee1aa470ee8c99e587b38fbf5",
+      "components": [
+        {
+          "name": "Alert",
+          "line": 16,
+          "menus": [
+            "S06",
+            "Z00"
+          ],
+          "recommendation": "Alerta: copiar texto/ação de recuperação; badge/estado vazio sem menu próprio."
+        },
+        {
+          "name": "EmptyState",
+          "line": 38,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "CTA explícita e texto copiável; sem menu próprio."
+        },
+        {
+          "name": "Badge",
+          "line": 55,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Informação decorativa; herda objeto pai se houver contexto."
+        }
+      ],
+      "moduleRecommendation": "Alerta: copiar texto/ação de recuperação; badge/estado vazio sem menu próprio.",
+      "moduleMenus": [
+        "S06",
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/components/ui/Field.tsx",
+      "sha256": "75e7bae6e03dd1c63a6f8afa48da0ce3b91a48314659160366fcff00dbc80bf1",
+      "components": [
+        {
+          "name": "Field",
+          "line": 28,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Rótulo e provider de campo; controle filho mantém edição nativa."
+        }
+      ],
+      "moduleRecommendation": "Rótulo e provider de campo; controle filho mantém edição nativa.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/components/ui/Input.tsx",
+      "sha256": "c4d3290eb19ae80ed145595bd40beff6ea8e4136ae0d795675ae6e8051048b46",
+      "components": [
+        {
+          "name": "Input",
+          "line": 10,
+          "menus": [
+            "E01"
+          ],
+          "recommendation": "Manter menu nativo de edição, seleção, clipboard, undo e ortografia suportada."
+        },
+        {
+          "name": "Textarea",
+          "line": 19,
+          "menus": [
+            "E01"
+          ],
+          "recommendation": "Manter menu nativo de edição, seleção, clipboard, undo e ortografia suportada."
+        }
+      ],
+      "moduleRecommendation": "Manter menu nativo de edição, seleção, clipboard, undo e ortografia suportada.",
+      "moduleMenus": [
+        "E01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/components/ui/Select.tsx",
+      "sha256": "9a8d25ce4d3a4f9aa00bd65d1f4e00b081465fbdb29291bbef8e53b376936650",
+      "components": [
+        {
+          "name": "OptionItem",
+          "line": 53,
+          "menus": [
+            "Z00",
+            "L09"
+          ],
+          "recommendation": "Opção Radix usa lista normal; sem menu contextual sobreposto."
+        },
+        {
+          "name": "Select",
+          "line": 69,
+          "menus": [
+            "S03",
+            "Z00",
+            "L09"
+          ],
+          "recommendation": "Trigger/opção não abre outro menu sobre a lista Radix; ações da configuração ficam na linha."
+        }
+      ],
+      "moduleRecommendation": "Trigger/opção não abre outro menu sobre a lista Radix; ações da configuração ficam na linha.",
+      "moduleMenus": [
+        "S03",
+        "Z00",
+        "L09"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/components/ui/Sheet.tsx",
+      "sha256": "b86d18057cdea5ee5845fd00f169999a136078156bb1efcb8f72b4005bac8c3f",
+      "components": [
+        {
+          "name": "Sheet",
+          "line": 23,
+          "menus": [
+            "S05",
+            "L09"
+          ],
+          "recommendation": "Preservar camada modal, foco e campos; só objetos contidos recebem menu de domínio. ContextMenu integra DismissableLayer ou portal dentro de Dialog.Content; portal isolado em body pode ficar bloqueado."
+        }
+      ],
+      "moduleRecommendation": "Preservar camada modal, foco e campos; só objetos contidos recebem menu de domínio.",
+      "moduleMenus": [
+        "S05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/agenda/CategoryLabel.tsx",
+      "sha256": "1fee4bf51996295b63815d98f7567230d2e6285c364ac2c1331c9f106257ebfd",
+      "components": [
+        {
+          "name": "CategoryLabel",
+          "line": 6,
+          "menus": [
+            "M05"
+          ],
+          "recommendation": "Chip copia nome; alteração remota pertence ao evento; não confundir com filtro."
+        }
+      ],
+      "moduleRecommendation": "Chip copia nome; alteração remota pertence ao evento; não confundir com filtro.",
+      "moduleMenus": [
+        "M05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/agenda/EventCategories.tsx",
+      "sha256": "e2bdfd58ef4823c35b412b2688b2fd756f4558ad4065a5ca79d3e8daf8bedf2d",
+      "components": [
+        {
+          "name": "EventCategories",
+          "line": 23,
+          "menus": [
+            "M05"
+          ],
+          "recommendation": "Reusar seletor de categorias do evento e estados de permissão/reconexão."
+        }
+      ],
+      "moduleRecommendation": "Reusar seletor de categorias do evento e estados de permissão/reconexão.",
+      "moduleMenus": [
+        "M05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/agenda/OutlookConnectionCard.tsx",
+      "sha256": "c659a301ce7dc7b1d11f43208b1f086ef352db42640e5f8e2a56a7862d66187d",
+      "components": [
+        {
+          "name": "OutlookConnectionCard",
+          "line": 24,
+          "menus": [
+            "M09"
+          ],
+          "recommendation": "Sincronizar/abrir configuração/reconectar; desconectar pelo fluxo explícito."
+        }
+      ],
+      "moduleRecommendation": "Sincronizar/abrir configuração/reconectar; desconectar pelo fluxo explícito.",
+      "moduleMenus": [
+        "M09"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/board/BoardCanvas.tsx",
+      "sha256": "d6d013730fe3c6cd69e61c9b4fe506de6e5c05c850ecc90a302c21531416fc91",
+      "components": [
+        {
+          "name": "BoardCanvas",
+          "line": 47,
+          "menus": [
+            "W01",
+            "W02",
+            "W03",
+            "W04",
+            "W05",
+            "W09",
+            "L08",
+            "N04"
+          ],
+          "recommendation": "Resolver painel/nó/aresta/minimapa; reservar botão direito para menu, sem pan secundário implícito. Supressão seletiva do menu WebView e semântica de itemId explícito; undo de remoção restaura arestas."
+        }
+      ],
+      "moduleRecommendation": "Resolver painel/nó/aresta/minimapa; reservar botão direito para menu, sem pan secundário implícito.",
+      "moduleMenus": [
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05",
+        "W09",
+        "L08",
+        "N04"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/board/BoardCardResizer.tsx",
+      "sha256": "d818334130c6b3e646827295e746afa37b1709c2dd4ee1ac49f4f046c7ba2b3b",
+      "components": [
+        {
+          "name": "BoardCardResizer",
+          "line": 5,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Alças de tamanho não têm menu de objeto nem iniciam resize secundário."
+        }
+      ],
+      "moduleRecommendation": "Alças de tamanho não têm menu de objeto nem iniciam resize secundário.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/board/BoardFields.tsx",
+      "sha256": "367dbf5c20addb93ef0e61ca8b24cbb4b15c0f40c1d0d408dc212f3365f2a5b5",
+      "components": [
+        {
+          "name": "NumberField",
+          "line": 7,
+          "menus": [
+            "E01"
+          ],
+          "recommendation": "Campo numérico mantém clipboard/seleção nativos; sem menu de geometria."
+        },
+        {
+          "name": "AreaFields",
+          "line": 50,
+          "menus": [
+            "W04",
+            "E01"
+          ],
+          "recommendation": "Cor/nome da área e propriedade com edição nativa."
+        },
+        {
+          "name": "LayoutFields",
+          "line": 89,
+          "menus": [
+            "W04",
+            "W08",
+            "E01"
+          ],
+          "recommendation": "Propriedades no cabeçalho; números/nomes conservam edição e cor usa seletor normal."
+        }
+      ],
+      "moduleRecommendation": "Propriedades no cabeçalho; números/nomes conservam edição e cor usa seletor normal.",
+      "moduleMenus": [
+        "W04",
+        "W08",
+        "E01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/board/BoardNodes.tsx",
+      "sha256": "0a4090a5451f65e9039e1a53d5f3fd4b96cd3d190d82f816f64cdc6eb9c11c1f",
+      "components": [
+        {
+          "name": "CardNode",
+          "line": 43,
+          "menus": [
+            "W02",
+            "W03"
+          ],
+          "recommendation": "Atividade e nota têm ações distintas pelo kind; checklist do card é prévia."
+        },
+        {
+          "name": "AreaNode",
+          "line": 143,
+          "menus": [
+            "W04"
+          ],
+          "recommendation": "Renomear/cor/focar/organizar/remover área mantendo filhos."
+        },
+        {
+          "name": "AreaName",
+          "line": 211,
+          "menus": [
+            "E01"
+          ],
+          "recommendation": "Input de renomear mantém edição nativa; contexto não salva/cancela implicitamente."
+        },
+        {
+          "name": "DependencyEdge",
+          "line": 243,
+          "menus": [
+            "W05"
+          ],
+          "recommendation": "Abrir endpoints/remover a conexão específica, sem atingir canvas."
+        }
+      ],
+      "moduleRecommendation": "CardNode discrimina atividade/nota; AreaNode tem menu de área; aresta usa endpoints.",
+      "moduleMenus": [
+        "W02",
+        "W03",
+        "W04",
+        "W05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/board/BoardZoom.tsx",
+      "sha256": "cf318ce792fbbce3baaf340e0677aed7c55b6cacdf2d8a93ff290319cdaaefca",
+      "components": [
+        {
+          "name": "BoardZoom",
+          "line": 8,
+          "menus": [
+            "W09"
+          ],
+          "recommendation": "Ajustar todos/100%/focar seleção pelo mesmo conjunto de comandos de visão."
+        }
+      ],
+      "moduleRecommendation": "Ajustar todos/100%/focar seleção pelo mesmo conjunto de comandos de visão.",
+      "moduleMenus": [
+        "W09"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/board/editor/CanvasNote.tsx",
+      "sha256": "6b415d1c7096c99c19d4b5fadea713ab603162864d7630a6d3a9230c0aa36659",
+      "components": [
+        {
+          "name": "CanvasNote",
+          "line": 24,
+          "menus": [
+            "W13",
+            "E01"
+          ],
+          "recommendation": "Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos."
+        },
+        {
+          "name": "CanvasNoteContent",
+          "line": 48,
+          "menus": [
+            "W13",
+            "E01"
+          ],
+          "recommendation": "Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos."
+        },
+        {
+          "name": "CanvasNoteBody",
+          "line": 68,
+          "menus": [
+            "W13",
+            "E01"
+          ],
+          "recommendation": "Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos."
+        }
+      ],
+      "moduleRecommendation": "Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos.",
+      "moduleMenus": [
+        "W13",
+        "E01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/board/editor/CanvasTextEditor.tsx",
+      "sha256": "4564e245c8746a3e4cb8beddd87b09740a1c1c37baf390f4a04c60248f0dedc7",
+      "components": [
+        {
+          "name": "CanvasTextEditor",
+          "line": 9,
+          "menus": [
+            "W13",
+            "E01"
+          ],
+          "recommendation": "Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos."
+        }
+      ],
+      "moduleRecommendation": "Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos.",
+      "moduleMenus": [
+        "W13",
+        "E01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/board/editor/CanvasTextView.tsx",
+      "sha256": "319405cdf1dea9eac9bf0ef6962ae75d6569b655efe08a2510fba4fb47c67c6c",
+      "components": [
+        {
+          "name": "CanvasTextView",
+          "line": 4,
+          "menus": [
+            "W13",
+            "E01"
+          ],
+          "recommendation": "Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos."
+        }
+      ],
+      "moduleRecommendation": "Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos.",
+      "moduleMenus": [
+        "W13",
+        "E01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/capture/BackgroundWork.tsx",
+      "sha256": "9124248043c13d3e5314808c3439407ea4c01909d5e23ed5b98c9f7e56f2da33",
+      "components": [
+        {
+          "name": "BackgroundLine",
+          "line": 29,
+          "menus": [
+            "R04"
+          ],
+          "recommendation": "Job em segundo plano oferece abrir estado; não cancelar sem suporte."
+        },
+        {
+          "name": "RecordButton",
+          "line": 42,
+          "menus": [
+            "R01"
+          ],
+          "recommendation": "Comandos explícitos de captura pelo serviço compartilhado."
+        },
+        {
+          "name": "EndedWithCall",
+          "line": 61,
+          "menus": [
+            "R04"
+          ],
+          "recommendation": "Abrir reunião e dispensar aviso; abertura de menu não dispensa."
+        }
+      ],
+      "moduleRecommendation": "Linha de job/aviso tem estado e navegação; botão Record usa serviço de captura.",
+      "moduleMenus": [
+        "R04",
+        "R01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/capture/CaptureController.tsx",
+      "sha256": "86f40c217b2507d3b2c3f4846804f07aa7a7db7c5a736eef6df7efeef78ed05d",
+      "components": [],
+      "moduleRecommendation": "Controlador sem DOM, proprietário dos eventos; nenhum menu.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/capture/LiveBadge.tsx",
+      "sha256": "3622475186cf7ba250be9844227c8ef6b7a50bfa66239d66a254deac1dd99e6f",
+      "components": [
+        {
+          "name": "LiveBadge",
+          "line": 12,
+          "menus": [
+            "R01"
+          ],
+          "recommendation": "Badge pode abrir controles da captura correspondente; não confundir playback/transcrição."
+        }
+      ],
+      "moduleRecommendation": "Badge pode abrir controles da captura correspondente; não confundir playback/transcrição.",
+      "moduleMenus": [
+        "R01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/capture/RecorderStrip.tsx",
+      "sha256": "068303c091f2ec5019d35023efe51c257de8f008bce198d703a79bf99fe8e20a",
+      "components": [
+        {
+          "name": "RecorderStrip",
+          "line": 54,
+          "menus": [
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "G01",
+            "G03"
+          ],
+          "recommendation": "Resolver subalvo da barra: captura, aviso, marca, pesquisa ou janela."
+        }
+      ],
+      "moduleRecommendation": "Resolver subalvo da barra: captura, aviso, marca, pesquisa ou janela.",
+      "moduleMenus": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "G01",
+        "G03"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/capture/recorderParts.tsx",
+      "sha256": "ee2fc43307e3e8a850d30ce1c8e7e7435715e9bdb9df5bd85fe7004779f77c0e",
+      "components": [
+        {
+          "name": "Levels",
+          "line": 45,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Medidores informativos, sem menu próprio."
+        },
+        {
+          "name": "DetectedCall",
+          "line": 58,
+          "menus": [
+            "R02"
+          ],
+          "recommendation": "Gravar/ver detalhes/ignorar apenas episódio atual."
+        },
+        {
+          "name": "AutoStopNotice",
+          "line": 119,
+          "menus": [
+            "R03"
+          ],
+          "recommendation": "Parar ou continuar, sem reiniciar relógio ao abrir menu."
+        },
+        {
+          "name": "LiveToggle",
+          "line": 158,
+          "menus": [
+            "T06"
+          ],
+          "recommendation": "Transcrição ao vivo usa pause de live, nunca pause da captura."
+        }
+      ],
+      "moduleRecommendation": "Menu por aviso; medidores sem menu; transcrição ao vivo independente da captura.",
+      "moduleMenus": [
+        "R02",
+        "R03",
+        "T06",
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/detection/AutoRecordSettings.tsx",
+      "sha256": "174197948c06e39ef97e1564a25e09ca59f2e7d0d388661e583d607792a07c63",
+      "components": [
+        {
+          "name": "AutoRecordSettings",
+          "line": 9,
+          "menus": [
+            "S01"
+          ],
+          "recommendation": "Linha de preferência mantém save atômico e regra de habilitar detecção; toggle explícito."
+        }
+      ],
+      "moduleRecommendation": "Linha de preferência mantém save atômico e regra de habilitar detecção; toggle explícito.",
+      "moduleMenus": [
+        "S01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/detection/CallDetectionController.tsx",
+      "sha256": "cce3bcad013d97608e3c68909dac747f4b08ba9a0e29617cb49f9612cd2418fc",
+      "components": [],
+      "moduleRecommendation": "Controlador sem DOM; nenhum menu e nenhuma alteração de política por abertura.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/detection/DetectionSettings.tsx",
+      "sha256": "cce0dc1b1693efd7ac415b1ba696bd4b81d5c8025954746400f56a5170b014a1",
+      "components": [
+        {
+          "name": "DetectionSettings",
+          "line": 8,
+          "menus": [
+            "S01"
+          ],
+          "recommendation": "Copiar estado/abrir configuração; preservar unsupported/failed e toggle atual."
+        }
+      ],
+      "moduleRecommendation": "Copiar estado/abrir configuração; preservar unsupported/failed e toggle atual.",
+      "moduleMenus": [
+        "S01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/detection/MeetingDetails.tsx",
+      "sha256": "8dd03baaec877827f6a3add9091acf851bdc8aa20df0d035391dc5a8d4bd1131",
+      "components": [
+        {
+          "name": "MeetingDetails",
+          "line": 16,
+          "menus": [
+            "R02",
+            "P02",
+            "M02"
+          ],
+          "recommendation": "Detalhes da chamada herdam convite/convidado; título em input usa edição nativa."
+        }
+      ],
+      "moduleRecommendation": "Detalhes da chamada herdam convite/convidado; título em input usa edição nativa.",
+      "moduleMenus": [
+        "R02",
+        "P02",
+        "M02"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/detection/RecordTarget.tsx",
+      "sha256": "e2851bb39ea7e78a2c15ea9f62dd0bc2982302de1b1a45203aca17c201f86a45",
+      "components": [
+        {
+          "name": "RecordTarget",
+          "line": 11,
+          "menus": [
+            "R02",
+            "M01"
+          ],
+          "recommendation": "Menu do alvo usa ID do evento/solo; selecionar não deve iniciar captura inadvertidamente."
+        }
+      ],
+      "moduleRecommendation": "Menu do alvo usa ID do evento/solo; selecionar não deve iniciar captura inadvertidamente.",
+      "moduleMenus": [
+        "R02",
+        "M01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/hoje/AgendaPanel.tsx",
+      "sha256": "6696daa6b3444324858af257ba0ff69b63f4ef4f7ca8bb603372208110b6f11f",
+      "components": [
+        {
+          "name": "AgendaPanel",
+          "line": 26,
+          "menus": [
+            "H01"
+          ],
+          "recommendation": "Cada reunião usa M01/M02; painel/grupo sem objeto único só navega ou copia texto."
+        },
+        {
+          "name": "AgendaGroup",
+          "line": 81,
+          "menus": [
+            "Z00",
+            "H01"
+          ],
+          "recommendation": "Grupo não tem reunião única; delega itens e permite texto selecionável."
+        },
+        {
+          "name": "AgendaItem",
+          "line": 94,
+          "menus": [
+            "H01"
+          ],
+          "recommendation": "Cada reunião usa M01/M02; painel/grupo sem objeto único só navega ou copia texto."
+        }
+      ],
+      "moduleRecommendation": "Cada reunião usa M01/M02; painel/grupo sem objeto único só navega ou copia texto.",
+      "moduleMenus": [
+        "H01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/hoje/HojeRoute.tsx",
+      "sha256": "88d10a8caf188832d1b009ce83c28765acaf477fd2b3bc2a02a6a1df6a1710ed",
+      "components": [
+        {
+          "name": "HojeRoute",
+          "line": 36,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Saudação, composição e resumo textual sem menu de domínio."
+        },
+        {
+          "name": "Lede",
+          "line": 102,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Saudação/data/resumo, sem menu de domínio."
+        }
+      ],
+      "moduleRecommendation": "Saudação, composição e resumo textual sem menu de domínio.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/hoje/Panel.tsx",
+      "sha256": "39eb6caa7ca213d4991afb3d3c84227c327029a15fb1d6981a1d3372c3973a9a",
+      "components": [
+        {
+          "name": "Panel",
+          "line": 17,
+          "menus": [
+            "Z00",
+            "S06"
+          ],
+          "recommendation": "Moldura sem menu; erro e estado vazio mantêm CTA/retry e texto copiável."
+        },
+        {
+          "name": "PanelError",
+          "line": 41,
+          "menus": [
+            "S06"
+          ],
+          "recommendation": "Copiar erro e retry atual; sem reload global."
+        },
+        {
+          "name": "PanelEmpty",
+          "line": 53,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "CTA explícita, sem objeto inventado."
+        },
+        {
+          "name": "PanelLoading",
+          "line": 62,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Skeleton sem menu."
+        }
+      ],
+      "moduleRecommendation": "Moldura sem menu; erro e estado vazio mantêm CTA/retry e texto copiável.",
+      "moduleMenus": [
+        "Z00",
+        "S06"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/hoje/SidePanels.tsx",
+      "sha256": "381a98ed6424ee7b95f0dff59a8e7e17645c250aaf4d8b61519f095458a97df0",
+      "components": [
+        {
+          "name": "ReviewPanel",
+          "line": 16,
+          "menus": [
+            "H01"
+          ],
+          "recommendation": "Grupo abre revisão; itens resolvem reunião individual."
+        },
+        {
+          "name": "ReviewItem",
+          "line": 37,
+          "menus": [
+            "H01"
+          ],
+          "recommendation": "Abrir primeira/revisar grupo; não aplicar ação de reunião a todos sem seleção."
+        },
+        {
+          "name": "NotesPanel",
+          "line": 74,
+          "menus": [
+            "W03"
+          ],
+          "recommendation": "Menu em cada nota recente, não no painel inteiro."
+        }
+      ],
+      "moduleRecommendation": "Itens de revisão usam reunião; nota recente usa ações de nota; grupo abre revisão.",
+      "moduleMenus": [
+        "H01",
+        "W03"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/hoje/WorkspacePreview.tsx",
+      "sha256": "8dea13ee7b239318bf6f5e79eea7686c005a383122cb14f9394ac60856c4eeca",
+      "components": [
+        {
+          "name": "WorkspacePreview",
+          "line": 25,
+          "menus": [
+            "H02"
+          ],
+          "recommendation": "Distinguir área, cartão/nota e fundo da prévia."
+        },
+        {
+          "name": "WeekPanel",
+          "line": 110,
+          "menus": [
+            "H03"
+          ],
+          "recommendation": "Dia/período: ver reuniões e copiar resumo."
+        }
+      ],
+      "moduleRecommendation": "Mini cartão/área resolve item; gráfico resolve dia/período, não inventa ID de nota.",
+      "moduleMenus": [
+        "H02",
+        "H03"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/items/ItemFiles.tsx",
+      "sha256": "c0f6896ce292e82cfa040f429a2b0203b90e3b0559d772476f845147b6425dd2",
+      "components": [
+        {
+          "name": "ItemFiles",
+          "line": 21,
+          "menus": [
+            "F01",
+            "F02",
+            "F03"
+          ],
+          "recommendation": "Separar cópia gerenciada e referência externa; deletar cópia exige confirmação existente."
+        },
+        {
+          "name": "FileRow",
+          "line": 194,
+          "menus": [
+            "F01"
+          ],
+          "recommendation": "Arquivo gerenciado: abrir/pasta/copiar/mover cópia para a lixeira com confirmação."
+        },
+        {
+          "name": "ReferenceRow",
+          "line": 249,
+          "menus": [
+            "F02"
+          ],
+          "recommendation": "Referência: abrir/copiar/remover vínculo, sem apagar destino."
+        }
+      ],
+      "moduleRecommendation": "Separar cópia gerenciada e referência externa; mover cópia para a lixeira exige confirmação existente.",
+      "moduleMenus": [
+        "F01",
+        "F02",
+        "F03"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/items/ItemLinks.tsx",
+      "sha256": "89eeeccabc0d24d5ad1947cec1a0bb4c80ad2237301f12215152f1a644dc829b",
+      "components": [
+        {
+          "name": "ItemLinks",
+          "line": 47,
+          "menus": [
+            "F04"
+          ],
+          "recommendation": "Abrir/desvincular outro objeto; fundo permite escolher vínculo sem apagar objetos."
+        }
+      ],
+      "moduleRecommendation": "Abrir/desvincular outro objeto; fundo permite escolher vínculo sem apagar objetos.",
+      "moduleMenus": [
+        "F04"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/items/MeetingFiles.tsx",
+      "sha256": "004fee982d9a5d2a1fe1fdcba0537db02095c85586a0b08a7a0461076ad94209",
+      "components": [
+        {
+          "name": "MeetingFiles",
+          "line": 8,
+          "menus": [
+            "F03"
+          ],
+          "recommendation": "Reunião/evento sem sessão passa por preparação antes de gerenciar pasta."
+        }
+      ],
+      "moduleRecommendation": "Reunião/evento sem sessão passa por preparação antes de gerenciar pasta.",
+      "moduleMenus": [
+        "F03"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/live/LiveSettings.tsx",
+      "sha256": "eb363612bd8817b5bfe287f0c8b410aa19df4c7505b7928d4c34aadbb26d78b3",
+      "components": [
+        {
+          "name": "LiveSettings",
+          "line": 18,
+          "menus": [
+            "S01",
+            "S03"
+          ],
+          "recommendation": "Configuração/modelo/download pelo fluxo existente; copiar valor sem disparar instalação."
+        }
+      ],
+      "moduleRecommendation": "Configuração/modelo/download pelo fluxo existente; copiar valor sem disparar instalação.",
+      "moduleMenus": [
+        "S01",
+        "S03"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/live/LiveTranscriptPanel.tsx",
+      "sha256": "d9e4fc2b2fbca1831a46d732723843ddc29ea6afbaf7210b5419040a4cd98ce4",
+      "components": [
+        {
+          "name": "LiveTranscriptPanel",
+          "line": 13,
+          "menus": [
+            "T06"
+          ],
+          "recommendation": "Copiar texto atual, pausar/retomar transcrição e abrir reunião; sem pausar captura implicitamente."
+        }
+      ],
+      "moduleRecommendation": "Copiar texto atual, pausar/retomar transcrição e abrir reunião; sem pausar captura implicitamente.",
+      "moduleMenus": [
+        "T06"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/live/TitleLlmSettings.tsx",
+      "sha256": "216e48ef451c1b613bb2448b3ede44f641c6806ae80d5c9926e9a2b4ecefddcf",
+      "components": [
+        {
+          "name": "TitleLlmSettings",
+          "line": 9,
+          "menus": [
+            "S01",
+            "S05"
+          ],
+          "recommendation": "Inputs nativos; copiar configuração não secreta/resultado; testar só como ação escolhida."
+        }
+      ],
+      "moduleRecommendation": "Inputs nativos; copiar configuração não secreta/resultado; testar só como ação escolhida.",
+      "moduleMenus": [
+        "S01",
+        "S05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/live/TitleSuggestionNote.tsx",
+      "sha256": "9c6875850b93b9f973c884273a6e8a2d691a8fbd1880717de6fa175378d77228",
+      "components": [
+        {
+          "name": "TitleSuggestionNote",
+          "line": 11,
+          "menus": [
+            "T04"
+          ],
+          "recommendation": "Copiar título/origem e desfazer sugestão via comando atual."
+        }
+      ],
+      "moduleRecommendation": "Copiar título/origem e desfazer sugestão via comando atual.",
+      "moduleMenus": [
+        "T04"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/JointPlaybackControls.tsx",
+      "sha256": "c724b1dcb1772bf9728342eb27a010de10719017e798bf399108bf7a4a8cf3fb",
+      "components": [
+        {
+          "name": "JointPlaybackControls",
+          "line": 7,
+          "menus": [
+            "T05"
+          ],
+          "recommendation": "Comandos do player conjunto preservam sincronização e posição de todas as faixas."
+        }
+      ],
+      "moduleRecommendation": "Comandos do player conjunto preservam sincronização e posição de todas as faixas.",
+      "moduleMenus": [
+        "T05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/MeetingBlock.tsx",
+      "sha256": "0b7a8e65162578460e3915a7972e4072cbf1912566ef7045d155c2f44e2cde85",
+      "components": [],
+      "moduleRecommendation": "Demonstração com fixtures e sem round-trip persistente; fora do menu funcional de reunião até contrato real.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/MeetingCard.tsx",
+      "sha256": "291b4d2f1eba0067110dd1036b14d7caff7ccaa70673bec73aebb0cfe9b83c48",
+      "components": [
+        {
+          "name": "MeetingCard",
+          "line": 14,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Demonstração com fixtures e sem round-trip persistente; fora do menu funcional de reunião até contrato real."
+        },
+        {
+          "name": "MeetingCardInner",
+          "line": 38,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Demonstração com fixtures e sem round-trip persistente; fora do menu funcional de reunião até contrato real."
+        },
+        {
+          "name": "TabButton",
+          "line": 94,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Demonstração com fixtures e sem round-trip persistente; fora do menu funcional de reunião até contrato real."
+        },
+        {
+          "name": "TabPanel",
+          "line": 121,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Demonstração com fixtures e sem round-trip persistente; fora do menu funcional de reunião até contrato real."
+        }
+      ],
+      "moduleRecommendation": "Demonstração com fixtures e sem round-trip persistente; fora do menu funcional de reunião até contrato real.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/ParticipantContext.tsx",
+      "sha256": "286c764ba45a1971caaab4d293947091a2c7e56191ad53958be9661032b72efa",
+      "components": [
+        {
+          "name": "ParticipantContextForMeeting",
+          "line": 6,
+          "menus": [
+            "P02",
+            "S05"
+          ],
+          "recommendation": "Linha: copiar nome/e-mail; editar/remover candidato passa pelo formulário e save atuais."
+        },
+        {
+          "name": "ParticipantContext",
+          "line": 139,
+          "menus": [
+            "P02",
+            "S05"
+          ],
+          "recommendation": "Linha: copiar nome/e-mail; editar/remover candidato passa pelo formulário e save atuais."
+        }
+      ],
+      "moduleRecommendation": "Linha: copiar nome/e-mail; editar/remover candidato passa pelo formulário e save atuais.",
+      "moduleMenus": [
+        "P02",
+        "S05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/PeopleDirectory.tsx",
+      "sha256": "b1a604c0349b46c2d5000e87c73581fff7a2dfc3f7fd9c49822d47dbe10563d1",
+      "components": [
+        {
+          "name": "PeopleDirectory",
+          "line": 16,
+          "menus": [
+            "P01"
+          ],
+          "recommendation": "Composição do diretório; menu apenas na pessoa/voz concreta."
+        }
+      ],
+      "moduleRecommendation": "Composição do diretório; menu apenas na pessoa/voz concreta.",
+      "moduleMenus": [
+        "P01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/PersonCombobox.tsx",
+      "sha256": "cd68dfbd528c2f43fc15525c6af8e6e06d951949c035db3c3022f7556fb80fdc",
+      "components": [
+        {
+          "name": "PersonCombobox",
+          "line": 14,
+          "menus": [
+            "P02",
+            "E01"
+          ],
+          "recommendation": "Campo editável nativo; opções não ganham menu aninhado; identificação mantém confirmação."
+        },
+        {
+          "name": "OptionMeta",
+          "line": 137,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Descrição de opção; sem menu próprio."
+        }
+      ],
+      "moduleRecommendation": "Campo editável nativo; opções não ganham menu aninhado; identificação mantém confirmação.",
+      "moduleMenus": [
+        "P02",
+        "E01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/PersonFormSheet.tsx",
+      "sha256": "f4b718198e681c2c246df3c13b2a13ed6f71b9eeb4fd1b9e8751dfdc224eb68b",
+      "components": [
+        {
+          "name": "PersonFormSheet",
+          "line": 21,
+          "menus": [
+            "S05"
+          ],
+          "recommendation": "Nome/origem com edição nativa; criar exige validação/consentimento atual."
+        }
+      ],
+      "moduleRecommendation": "Nome/origem com edição nativa; criar exige validação/consentimento atual.",
+      "moduleMenus": [
+        "S05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/PersonVoiceSamples.tsx",
+      "sha256": "c73086630f30c03b9bb7e2081f8d0a2b706c9c8b154098069aff70a8f72c9e0e",
+      "components": [
+        {
+          "name": "PersonVoiceSamples",
+          "line": 12,
+          "menus": [
+            "P04",
+            "P06"
+          ],
+          "recommendation": "Amostra resolve estado e origem; grupos/contagens só copiam metadados."
+        }
+      ],
+      "moduleRecommendation": "Amostra resolve estado e origem; grupos/contagens só copiam metadados.",
+      "moduleMenus": [
+        "P04",
+        "P06"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/ProcessingControls.tsx",
+      "sha256": "48c81648cbffd912ae465a83d8376ec210f3d21b0ff7bfd0c2e19458a0f3f124",
+      "components": [
+        {
+          "name": "ProcessingControls",
+          "line": 52,
+          "menus": [
+            "T03",
+            "S05"
+          ],
+          "recommendation": "Reprocessar pela configuração validada; JSON em textarea conserva menu nativo."
+        }
+      ],
+      "moduleRecommendation": "Reprocessar pela configuração validada; JSON em textarea conserva menu nativo.",
+      "moduleMenus": [
+        "T03",
+        "S05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/ProcessingPanel.tsx",
+      "sha256": "7294229ca97c00d543e7f5d8e60afa84557f8270fa92b5eedf4ef7205ead1dcf",
+      "components": [
+        {
+          "name": "ProcessingPanelForMeeting",
+          "line": 13,
+          "menus": [
+            "T03",
+            "P03",
+            "P06"
+          ],
+          "recommendation": "Separar transcrição, revisão de pessoa e detalhes técnicos; sem cancelamento inexistente."
+        },
+        {
+          "name": "ProcessingPanel",
+          "line": 167,
+          "menus": [
+            "T03",
+            "P03",
+            "P06"
+          ],
+          "recommendation": "Separar transcrição, revisão de pessoa e detalhes técnicos; sem cancelamento inexistente."
+        }
+      ],
+      "moduleRecommendation": "Separar transcrição, revisão de pessoa e detalhes técnicos; sem cancelamento inexistente.",
+      "moduleMenus": [
+        "T03",
+        "P03",
+        "P06"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/RecordingDetail.tsx",
+      "sha256": "d784ca2938cf666072ae45ff0663edb65015444de61e6a459ac83b12b9cf2c5c",
+      "components": [
+        {
+          "name": "RecordingDetail",
+          "line": 16,
+          "menus": [
+            "T05",
+            "R05",
+            "T03"
+          ],
+          "recommendation": "Players usam política de mídia; informações e transcrição recebem alvos específicos."
+        }
+      ],
+      "moduleRecommendation": "Players usam política de mídia; informações e transcrição recebem alvos específicos.",
+      "moduleMenus": [
+        "T05",
+        "R05",
+        "T03"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/RecordingInformation.tsx",
+      "sha256": "fc81f95e6f36bcbbb592ba6630d9f1e7ced7f2c4cdeeea9f141692aa526ba762",
+      "components": [
+        {
+          "name": "RecordingInformation",
+          "line": 12,
+          "menus": [
+            "R05"
+          ],
+          "recommendation": "Copiar diretório/duração/tamanho; abrir pasta de gravação exige comando próprio."
+        }
+      ],
+      "moduleRecommendation": "Copiar diretório/duração/tamanho; abrir pasta de gravação exige comando próprio.",
+      "moduleMenus": [
+        "R05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/SelectedVoiceEnrollment.tsx",
+      "sha256": "fae31cb231ec1bce0ed2e6224916b5ee854ec5c77fcbdc671dff3c8a369ef9d1",
+      "components": [
+        {
+          "name": "SelectedVoiceEnrollment",
+          "line": 10,
+          "menus": [
+            "P03"
+          ],
+          "recommendation": "Ouvir/selecionar/lembrar trechos elegíveis com origem e consentimento; sem aprendizado implícito. Confirmar identificação pode criar pessoa e sempre enfileira memória da voz; o menu abre o fluxo com origem/motivo e explica esse efeito."
+        }
+      ],
+      "moduleRecommendation": "Ouvir/selecionar/lembrar trechos elegíveis com origem e consentimento; sem aprendizado implícito.",
+      "moduleMenus": [
+        "P03"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/SpeakerCard.tsx",
+      "sha256": "8377d42df24ec68941bdec9418f529fbd07bb236bf0fadff7fe92bbfa25191ad",
+      "components": [
+        {
+          "name": "SpeakerCard",
+          "line": 29,
+          "menus": [
+            "P03"
+          ],
+          "recommendation": "Ouvir, identificar/alterar, rejeitar participante e revogar atribuição preservando motivo. Confirmar identificação pode criar pessoa e sempre enfileira memória da voz; o menu abre o fluxo com origem/motivo e explica esse efeito."
+        }
+      ],
+      "moduleRecommendation": "Ouvir, identificar/alterar, rejeitar participante e revogar atribuição preservando motivo.",
+      "moduleMenus": [
+        "P03"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/SpeakerGroups.tsx",
+      "sha256": "5bb5de90d7aad6518e397b5eb4bea977cdfffdc04b1d086cf0c7a1e02a5eb99f",
+      "components": [
+        {
+          "name": "FoldedSpeakers",
+          "line": 9,
+          "menus": [
+            "P03"
+          ],
+          "recommendation": "Grupo recolhido só navega/copia; atribuição rejeitada oferece desfazer conforme comando atual."
+        },
+        {
+          "name": "RejectedSpeakers",
+          "line": 25,
+          "menus": [
+            "P03"
+          ],
+          "recommendation": "Grupo recolhido só navega/copia; atribuição rejeitada oferece desfazer conforme comando atual."
+        }
+      ],
+      "moduleRecommendation": "Grupo recolhido só navega/copia; atribuição rejeitada oferece desfazer conforme comando atual.",
+      "moduleMenus": [
+        "P03"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/SpeakerReview.tsx",
+      "sha256": "ec55ebc90cc49a14bab6a206094c62b3dbbed16f22e6b4176caf9ffa34ea9390",
+      "components": [
+        {
+          "name": "SpeakerReviewForRun",
+          "line": 23,
+          "menus": [
+            "P03",
+            "P02"
+          ],
+          "recommendation": "Voz específica tem menu; importação/criação seguem sheets, não ocorrem ao abrir menu. Confirmar identificação pode criar pessoa e sempre enfileira memória da voz; o menu abre o fluxo com origem/motivo e explica esse efeito."
+        },
+        {
+          "name": "SpeakerReview",
+          "line": 315,
+          "menus": [
+            "P03",
+            "P02"
+          ],
+          "recommendation": "Voz específica tem menu; importação/criação seguem sheets, não ocorrem ao abrir menu. Confirmar identificação pode criar pessoa e sempre enfileira memória da voz; o menu abre o fluxo com origem/motivo e explica esse efeito."
+        }
+      ],
+      "moduleRecommendation": "Voz específica tem menu; importação/criação seguem sheets, não ocorrem ao abrir menu.",
+      "moduleMenus": [
+        "P03",
+        "P02"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/SpeakerVoiceState.tsx",
+      "sha256": "f02131dedd2af8b349440988c0bd45a0f31111b637de3157045a8df6b2049446",
+      "components": [
+        {
+          "name": "SpeakerVoiceState",
+          "line": 8,
+          "menus": [
+            "P05"
+          ],
+          "recommendation": "Tentar novamente só em aprendizado falho; copiar estado sem mudar política."
+        }
+      ],
+      "moduleRecommendation": "Tentar novamente só em aprendizado falho; copiar estado sem mudar política.",
+      "moduleMenus": [
+        "P05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/TranscriptReader.tsx",
+      "sha256": "c5de0eba08a6890a499fec6cd2af692ac86fc583b64beafbf08d4c0256010670",
+      "components": [
+        {
+          "name": "TranscriptReader",
+          "line": 17,
+          "menus": [
+            "T03",
+            "T02"
+          ],
+          "recommendation": "Documento/versão e grupo de voz; linha recebe T01."
+        },
+        {
+          "name": "Line",
+          "line": 184,
+          "menus": [
+            "T01",
+            "E01"
+          ],
+          "recommendation": "Copiar/ir para tempo/corrigir/ver original do segmento exato; textarea nativa."
+        }
+      ],
+      "moduleRecommendation": "Trecho, nome de locutor e documento são alvos diferentes; correção usa textarea nativa.",
+      "moduleMenus": [
+        "T01",
+        "T02",
+        "T03",
+        "E01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/VoiceComparisonPanel.tsx",
+      "sha256": "7396a438ef9ac0331baee8377917ffa279427b03b4ce5218d0bf325f654e14e8",
+      "components": [
+        {
+          "name": "VoiceComparisonPanel",
+          "line": 8,
+          "menus": [
+            "P06",
+            "P01"
+          ],
+          "recommendation": "Comparação copia metadados mostrados e abre pessoa; não exportar vetor biométrico."
+        }
+      ],
+      "moduleRecommendation": "Comparação copia metadados mostrados e abre pessoa; não exportar vetor biométrico.",
+      "moduleMenus": [
+        "P06",
+        "P01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/VoiceProfilesPanel.tsx",
+      "sha256": "82296da9ed476a819160b401ae0004bfd0c090626aef1ffba9f0fb47e32f271d",
+      "components": [
+        {
+          "name": "VoiceProfilesPanel",
+          "line": 14,
+          "menus": [
+            "P06",
+            "P01"
+          ],
+          "recommendation": "Perfil abre pessoa; atualizar/carregar mais continuam controles explícitos."
+        }
+      ],
+      "moduleRecommendation": "Perfil abre pessoa; atualizar/carregar mais continuam controles explícitos.",
+      "moduleMenus": [
+        "P06",
+        "P01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/VoiceSpaceInfo.tsx",
+      "sha256": "dc2c44775ca98d2c42f731b8885bd84f9fad159dea11fa97039a32f47d134ab4",
+      "components": [
+        {
+          "name": "VoiceSpaceInfo",
+          "line": 3,
+          "menus": [
+            "P06"
+          ],
+          "recommendation": "Copiar identificador, hash e preprocessamento mostrados; sem menu de edição do espaço."
+        }
+      ],
+      "moduleRecommendation": "Copiar identificador, hash e preprocessamento mostrados; sem menu de edição do espaço.",
+      "moduleMenus": [
+        "P06"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetings/voiceControls.tsx",
+      "sha256": "f0c3ee0ff2f4eab1130eec18dc3540bfb41278fa0a3cd5f191dc7e987b5c5c69",
+      "components": [],
+      "moduleRecommendation": "Constantes de classes e formatação de tempo; não renderiza componente.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/CalendarBlock.tsx",
+      "sha256": "3b6558c3c8e31e5a365eb1708435cb10086fe802d9c8353497b5249e28abbef7",
+      "components": [
+        {
+          "name": "CalendarBlock",
+          "line": 69,
+          "menus": [
+            "M01",
+            "M02"
+          ],
+          "recommendation": "Mesmo menu da reunião/evento para bloco de hora ou dia inteiro; sem criar reunião sob bloco."
+        }
+      ],
+      "moduleRecommendation": "Mesmo menu da reunião/evento para bloco de hora ou dia inteiro; sem criar reunião sob bloco.",
+      "moduleMenus": [
+        "M01",
+        "M02"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/CalendarHome.tsx",
+      "sha256": "91ca2c33731eab3eba2b0e74495f638a65cffc8f59cb758eac81c913043831c5",
+      "components": [
+        {
+          "name": "CalendarHome",
+          "line": 50,
+          "menus": [
+            "Z00",
+            "M03"
+          ],
+          "recommendation": "Composição do calendário; ações por evento/célula, retry no erro."
+        }
+      ],
+      "moduleRecommendation": "Composição do calendário; ações por evento/célula, retry no erro.",
+      "moduleMenus": [
+        "Z00",
+        "M03"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/CalendarMatches.tsx",
+      "sha256": "8e295e7374f0c9c8b6203ac6a8dbdd67475a7c590c392946da35fa8ee0b9ff62",
+      "components": [
+        {
+          "name": "CalendarMatchBanner",
+          "line": 34,
+          "menus": [
+            "M07"
+          ],
+          "recommendation": "Banner abre revisão; associação só no candidato escolhido."
+        }
+      ],
+      "moduleRecommendation": "Banner abre revisão; associação só no candidato escolhido.",
+      "moduleMenus": [
+        "M07"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/CalendarPage.tsx",
+      "sha256": "4e62ba58a3f2bfb01899f44be5ad8bdf9df259979bef8352e6dde62284995952",
+      "components": [
+        {
+          "name": "CalendarGrid",
+          "line": 16,
+          "menus": [
+            "M03"
+          ],
+          "recommendation": "Grid delega ao dia/mês e aos eventos; não substituir menus de objeto por menu global."
+        }
+      ],
+      "moduleRecommendation": "Grid delega ao dia/mês e aos eventos; não substituir menus de objeto por menu global.",
+      "moduleMenus": [
+        "M03"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/CalendarRail.tsx",
+      "sha256": "33a52255ceb0c41c57c65764258718dc257bdddd45b3c1028c5fc07f044a7612",
+      "components": [
+        {
+          "name": "CalendarRail",
+          "line": 25,
+          "menus": [
+            "M04",
+            "M05"
+          ],
+          "recommendation": "Mini mês resolve dia; categoria resolve filtro local, não escrita remota."
+        },
+        {
+          "name": "CategoryFilter",
+          "line": 51,
+          "menus": [
+            "M05"
+          ],
+          "recommendation": "Isolar/limpar filtro local e copiar nome; sem escrita de categoria remota."
+        }
+      ],
+      "moduleRecommendation": "Mini mês resolve dia; categoria resolve filtro local, não escrita remota.",
+      "moduleMenus": [
+        "M04",
+        "M05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/CalendarToolbar.tsx",
+      "sha256": "de9cf5bcfef74d3f7f2925b6cfafea847d106ae992fb5273c06b3443d51ff287",
+      "components": [
+        {
+          "name": "CalendarToolbar",
+          "line": 26,
+          "menus": [
+            "M03",
+            "M04",
+            "G03"
+          ],
+          "recommendation": "Sem menu por botão; barra vazia pode oferecer hoje, nova reunião e fusos; pesquisa abre paleta."
+        }
+      ],
+      "moduleRecommendation": "Sem menu por botão; barra vazia pode oferecer hoje, nova reunião e fusos; pesquisa abre paleta.",
+      "moduleMenus": [
+        "M03",
+        "M04",
+        "G03"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/DetailPlaceholders.tsx",
+      "sha256": "1fddde6419d6b7cad575c62fa075e879d574f280e1a4eb95607db288270cc526",
+      "components": [
+        {
+          "name": "NotesPlaceholder",
+          "line": 6,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Preparar pelo botão atual, sem conteúdo para copiar/apagar."
+        },
+        {
+          "name": "MediaPlaceholder",
+          "line": 39,
+          "menus": [
+            "S06"
+          ],
+          "recommendation": "Retry se disponível; sem menu de áudio inexistente."
+        }
+      ],
+      "moduleRecommendation": "Preparar notas/retry seguem CTA; sem ID/conteúdo não há cópia/remoção inventada.",
+      "moduleMenus": [
+        "Z00",
+        "S06"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/Disclosure.tsx",
+      "sha256": "b920dd2cc471aedff1d952ec78609e3e534f6c0437df87d21028605588617943",
+      "components": [
+        {
+          "name": "Disclosure",
+          "line": 6,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Abrir/recolher pelo controle normal; sem menu recursivo."
+        }
+      ],
+      "moduleRecommendation": "Abrir/recolher pelo controle normal; sem menu recursivo.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/EventDetails.tsx",
+      "sha256": "13ae62179660fae38b89703adbdd48188988395f61abccb9d2ed0a82d8c4ce10",
+      "components": [
+        {
+          "name": "EventLinks",
+          "line": 20,
+          "menus": [
+            "M02",
+            "W11"
+          ],
+          "recommendation": "Entrar/Outlook/copiar link validado; não transformar URL temporária em pública."
+        },
+        {
+          "name": "EventRows",
+          "line": 85,
+          "menus": [
+            "M08",
+            "P02"
+          ],
+          "recommendation": "Local/organizador/resposta com cópia e abertura do fluxo existente."
+        },
+        {
+          "name": "InvitationRow",
+          "line": 116,
+          "menus": [
+            "M08"
+          ],
+          "recommendation": "Copiar mensagem do convite exibida/abrir Outlook."
+        }
+      ],
+      "moduleRecommendation": "Links, convite/local e organizador são alvos distintos; responder abre revisão.",
+      "moduleMenus": [
+        "M02",
+        "M08",
+        "P02"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/FindingBanner.tsx",
+      "sha256": "c4912d0e69868e9309e48504976f4775c815a8b463c7c00a450bdf5815c71d0e",
+      "components": [
+        {
+          "name": "FindingBanner",
+          "line": 55,
+          "menus": [
+            "R04",
+            "T03"
+          ],
+          "recommendation": "Recuperar/transcrever/revisar no estado correto; não repetir job ocupado."
+        }
+      ],
+      "moduleRecommendation": "Recuperar/transcrever/revisar no estado correto; não repetir job ocupado.",
+      "moduleMenus": [
+        "R04",
+        "T03"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/ImportAudioSheet.tsx",
+      "sha256": "2b8024d3b91766f1098396b9f3fea86eff0e792a8aeef5b7040db2544683fb39",
+      "components": [
+        {
+          "name": "ImportAudioSheet",
+          "line": 16,
+          "menus": [
+            "S05"
+          ],
+          "recommendation": "Escolher arquivo/importar no fluxo atual; campo de título nativo; sem colar caminho ocultamente."
+        }
+      ],
+      "moduleRecommendation": "Escolher arquivo/importar no fluxo atual; campo de título nativo; sem colar caminho ocultamente.",
+      "moduleMenus": [
+        "S05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/InviteeList.tsx",
+      "sha256": "3c8d76b861696fdfd31f6cdcb5f05d7143905aa139c4b27e03c450d7dd0aa0a4",
+      "components": [
+        {
+          "name": "AvatarStack",
+          "line": 15,
+          "menus": [
+            "P02"
+          ],
+          "recommendation": "Copiar convidado/e-mail/todos; só abrir perfil com associação inequívoca."
+        },
+        {
+          "name": "InviteesRow",
+          "line": 35,
+          "menus": [
+            "P02"
+          ],
+          "recommendation": "Copiar convidado/e-mail/todos; só abrir perfil com associação inequívoca."
+        },
+        {
+          "name": "PersonRow",
+          "line": 148,
+          "menus": [
+            "P02"
+          ],
+          "recommendation": "Copiar convidado/e-mail/todos; só abrir perfil com associação inequívoca."
+        }
+      ],
+      "moduleRecommendation": "Copiar convidado/e-mail/todos; só abrir perfil com associação inequívoca.",
+      "moduleMenus": [
+        "P02"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/MeetingDetail.tsx",
+      "sha256": "a3ac5a39846248afb99eede1a4d5d0da3d255f7e58e84ae7040161d0a56cdcf5",
+      "components": [
+        {
+          "name": "MeetingDetail",
+          "line": 49,
+          "menus": [
+            "M01",
+            "M02",
+            "T03",
+            "T04"
+          ],
+          "recommendation": "Menu do objeto no cabeçalho; notas, transcrição, pessoas e anexos prevalecem dentro do conteúdo."
+        }
+      ],
+      "moduleRecommendation": "Menu do objeto no cabeçalho; notas, transcrição, pessoas e anexos prevalecem dentro do conteúdo.",
+      "moduleMenus": [
+        "M01",
+        "M02",
+        "T03",
+        "T04"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/MeetingHeading.tsx",
+      "sha256": "57f280e5a0718145569b16fed122d1b58cd448315b15c7184997fd0742b8d308",
+      "components": [
+        {
+          "name": "MeetingHeading",
+          "line": 13,
+          "menus": [
+            "M08",
+            "M01"
+          ],
+          "recommendation": "Renomear sessão e copiar título; input de edição preserva menu nativo."
+        }
+      ],
+      "moduleRecommendation": "Renomear sessão e copiar título; input de edição preserva menu nativo.",
+      "moduleMenus": [
+        "M08",
+        "M01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/MeetingInspector.tsx",
+      "sha256": "e5f59d116dbdad1f83e0a299a1cf50ef468d88770baf95db405bfba1efbee630",
+      "components": [
+        {
+          "name": "MeetingInspector",
+          "line": 52,
+          "menus": [
+            "P02",
+            "R05",
+            "T03"
+          ],
+          "recommendation": "Participantes, áudio e ações de processamento têm seus contextos; labels comuns copiáveis."
+        }
+      ],
+      "moduleRecommendation": "Participantes, áudio e ações de processamento têm seus contextos; labels comuns copiáveis.",
+      "moduleMenus": [
+        "P02",
+        "R05",
+        "T03"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/MeetingNotes.tsx",
+      "sha256": "dec604cc632b7be988538c502689b948dc588ccd264c132707c10b41554594a4",
+      "components": [
+        {
+          "name": "MeetingNotes",
+          "line": 8,
+          "menus": [
+            "W10",
+            "E01"
+          ],
+          "recommendation": "Notas embutidas mantêm identidade: sem duplicar/excluir pelo editor de reunião."
+        }
+      ],
+      "moduleRecommendation": "Notas embutidas mantêm identidade: sem duplicar/excluir pelo editor de reunião.",
+      "moduleMenus": [
+        "W10",
+        "E01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/MeetingPage.tsx",
+      "sha256": "718577523ac19d2dffff089f1fa51d2e840997829f1050ca5f3d798cb038d490",
+      "components": [
+        {
+          "name": "MeetingPage",
+          "line": 14,
+          "menus": [
+            "M01"
+          ],
+          "recommendation": "Container de detalhe; menu só com objeto carregado, retry quando falha."
+        }
+      ],
+      "moduleRecommendation": "Container de detalhe; menu só com objeto carregado, retry quando falha.",
+      "moduleMenus": [
+        "M01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/MeetingPeek.tsx",
+      "sha256": "b56eb76aa783d72eb1ad97f4887a844ba70d6ceefae6677307ed7fe9165b18b8",
+      "components": [
+        {
+          "name": "MeetingPeek",
+          "line": 47,
+          "menus": [
+            "M01",
+            "M02"
+          ],
+          "recommendation": "Composição do mesmo menu de reunião; cada propriedade interna preserva alvo específico."
+        }
+      ],
+      "moduleRecommendation": "Composição do mesmo menu de reunião; cada propriedade interna preserva alvo específico.",
+      "moduleMenus": [
+        "M01",
+        "M02"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/MeetingRowList.tsx",
+      "sha256": "7c48ce99d97a25e664ffe8c227d94322e2cd35ce3c3dabed4f7f06d1221f5815",
+      "components": [
+        {
+          "name": "MeetingRowList",
+          "line": 22,
+          "menus": [
+            "M01",
+            "M02"
+          ],
+          "recommendation": "Linha resolve ID exato de evento/sessão/gravação; metadados herdam a linha."
+        },
+        {
+          "name": "RowButton",
+          "line": 34,
+          "menus": [
+            "M01",
+            "M02"
+          ],
+          "recommendation": "Linha resolve ID exato de evento/sessão/gravação; metadados herdam a linha."
+        },
+        {
+          "name": "RowMeta",
+          "line": 62,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Metadados herdam menu da reunião clicada, sem menu separado."
+        }
+      ],
+      "moduleRecommendation": "Linha resolve ID exato de evento/sessão/gravação; metadados herdam a linha.",
+      "moduleMenus": [
+        "M01",
+        "M02"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/MeetingsHubRoute.tsx",
+      "sha256": "ab1b5c0dc742e2f1b900f22970b67882daf1819bb780fab0f94108d52a7b37d6",
+      "components": [
+        {
+          "name": "MeetingsHubRoute",
+          "line": 46,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Orquestra layout e sheets; sem menu global que capture filhos."
+        }
+      ],
+      "moduleRecommendation": "Orquestra layout e sheets; sem menu global que capture filhos.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/MiniMonth.tsx",
+      "sha256": "998f1539a3b58221188073cf54967a214f3dccdc66b817d15a197d33f1dc47a8",
+      "components": [
+        {
+          "name": "MiniMonth",
+          "line": 11,
+          "menus": [
+            "M04",
+            "M03"
+          ],
+          "recommendation": "Dia oferece abrir/nova reunião na data; setas de mês sem menu próprio."
+        }
+      ],
+      "moduleRecommendation": "Dia oferece abrir/nova reunião na data; setas de mês sem menu próprio.",
+      "moduleMenus": [
+        "M04",
+        "M03"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/MonthGrid.tsx",
+      "sha256": "4c7481160bb6b39c58553b68d70f59aa15b69ff835c211b55b4e7fab7ced371f",
+      "components": [
+        {
+          "name": "MonthGrid",
+          "line": 15,
+          "menus": [
+            "M03"
+          ],
+          "recommendation": "Célula vazia oferece reunião na data e abrir dia."
+        },
+        {
+          "name": "MonthItem",
+          "line": 79,
+          "menus": [
+            "M01",
+            "M02"
+          ],
+          "recommendation": "Mesmo evento/sessão nas visões dia/semana/mês/lista."
+        }
+      ],
+      "moduleRecommendation": "Célula vazia oferece data; MonthItem oferece reunião/evento.",
+      "moduleMenus": [
+        "M03",
+        "M01",
+        "M02"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/NewMeetingSheet.tsx",
+      "sha256": "f144c23ccca00c1862a6b6928e5062a75e5273cf73f7e7d52f1d383d26282f78",
+      "components": [
+        {
+          "name": "NewMeetingSheet",
+          "line": 32,
+          "menus": [
+            "S05"
+          ],
+          "recommendation": "Campos nativos e revisão do efeito remoto; clique secundário nunca cria reunião."
+        }
+      ],
+      "moduleRecommendation": "Campos nativos e revisão do efeito remoto; clique secundário nunca cria reunião.",
+      "moduleMenus": [
+        "S05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/NowStrip.tsx",
+      "sha256": "5917dde8c4ebe4b0878a2648316b055cee9dfba5a3da36ec269da72ad4516ea0",
+      "components": [
+        {
+          "name": "NowStrip",
+          "line": 25,
+          "menus": [
+            "M01",
+            "M02"
+          ],
+          "recommendation": "Cada StripCard usa mesma política de evento/sessão; título do grupo não grava."
+        },
+        {
+          "name": "StripCard",
+          "line": 57,
+          "menus": [
+            "M01",
+            "M02"
+          ],
+          "recommendation": "Cada StripCard usa mesma política de evento/sessão; título do grupo não grava."
+        }
+      ],
+      "moduleRecommendation": "Cada StripCard usa mesma política de evento/sessão; título do grupo não grava.",
+      "moduleMenus": [
+        "M01",
+        "M02"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/OutlookOption.tsx",
+      "sha256": "a6cbfd086aab1568e1607cb4f9a76a58ab838a514d56aeb208a0bf710f55db0c",
+      "components": [
+        {
+          "name": "OutlookOption",
+          "line": 16,
+          "menus": [
+            "S05"
+          ],
+          "recommendation": "Checkbox/control de integração conserva consentimento e reconexão explícitos."
+        }
+      ],
+      "moduleRecommendation": "Checkbox/control de integração conserva consentimento e reconexão explícitos.",
+      "moduleMenus": [
+        "S05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/OutlookStatus.tsx",
+      "sha256": "9e743341fe2de3ef3601f2bf322a1dce8acdbca0de8097ae0a5955b3a439e50c",
+      "components": [
+        {
+          "name": "OutlookStatus",
+          "line": 8,
+          "menus": [
+            "M09"
+          ],
+          "recommendation": "Sincronizar/configurar/reconectar conforme estado; não desconectar acidentalmente."
+        }
+      ],
+      "moduleRecommendation": "Sincronizar/configurar/reconectar conforme estado; não desconectar acidentalmente.",
+      "moduleMenus": [
+        "M09"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/ParticipantsSheet.tsx",
+      "sha256": "c1e1f4a970af17d5e8d5476f91bd0ca76a08f77255aa219143c0541b3924c7a6",
+      "components": [
+        {
+          "name": "ParticipantsSheet",
+          "line": 17,
+          "menus": [
+            "P02",
+            "S05"
+          ],
+          "recommendation": "Usar convidados como candidatos já grava contexto; copiar lista para clipboard é adaptação distinta. Modal preserva foco."
+        }
+      ],
+      "moduleRecommendation": "Usar convidados como candidatos já grava contexto; copiar lista para clipboard é adaptação distinta. Modal preserva foco.",
+      "moduleMenus": [
+        "P02",
+        "S05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/PeekCalendarMatch.tsx",
+      "sha256": "0569850ca7e16fef1a559bcf872aa9cb495c04314d6e89c51983e92f9917b318",
+      "components": [
+        {
+          "name": "PeekCalendarMatch",
+          "line": 16,
+          "menus": [
+            "M07"
+          ],
+          "recommendation": "Candidato tem abrir/associar/rejeitar via revisão, sem vínculo implícito."
+        },
+        {
+          "name": "Candidate",
+          "line": 136,
+          "menus": [
+            "M07"
+          ],
+          "recommendation": "Candidato tem abrir/associar/rejeitar via revisão, sem vínculo implícito."
+        }
+      ],
+      "moduleRecommendation": "Candidato tem abrir/associar/rejeitar via revisão, sem vínculo implícito.",
+      "moduleMenus": [
+        "M07"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/PeekHead.tsx",
+      "sha256": "20864dd7fa0282759569b5a5c4dd17d597f43fc3ccaa274be93a69a9dc6fbac9",
+      "components": [
+        {
+          "name": "PeekHead",
+          "line": 16,
+          "menus": [
+            "M08",
+            "M01"
+          ],
+          "recommendation": "Cabeçalho do peek resolve reunião e título; fechar é controle comum."
+        }
+      ],
+      "moduleRecommendation": "Cabeçalho do peek resolve reunião e título; fechar é controle comum.",
+      "moduleMenus": [
+        "M08",
+        "M01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/PeekMeetingState.tsx",
+      "sha256": "fa6763440d176b6b037bfc530849e0afa2ecfe35cedc2f637173599ddafd5781",
+      "components": [
+        {
+          "name": "MarkRow",
+          "line": 15,
+          "menus": [
+            "M06"
+          ],
+          "recommendation": "Marcar útil/não útil/limpar pela mesma API; não derivar marca do resumo."
+        }
+      ],
+      "moduleRecommendation": "Marcar útil/não útil/limpar pela mesma API; não derivar marca do resumo.",
+      "moduleMenus": [
+        "M06"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/PeekResult.tsx",
+      "sha256": "91aa7a48211830b5821a27a5b5b0833caeac715d53f45aee33e334b84625a299",
+      "components": [
+        {
+          "name": "ResultRows",
+          "line": 26,
+          "menus": [
+            "M06",
+            "T04"
+          ],
+          "recommendation": "Abrir transcrição/pessoas/configuração; resultado textual copiável."
+        },
+        {
+          "name": "OutcomeText",
+          "line": 174,
+          "menus": [
+            "M06",
+            "T04"
+          ],
+          "recommendation": "Abrir transcrição/pessoas/configuração; resultado textual copiável."
+        }
+      ],
+      "moduleRecommendation": "Abrir transcrição/pessoas/configuração; resultado textual copiável.",
+      "moduleMenus": [
+        "M06",
+        "T04"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/PeekSections.tsx",
+      "sha256": "3bad7811f1579f231078f5ba9e5d0bfcf8c1d572713ec8060bfa01619920db3c",
+      "components": [
+        {
+          "name": "TextLines",
+          "line": 18,
+          "menus": [
+            "E01"
+          ],
+          "recommendation": "Texto de leitura conserva seleção/cópia, sem menu próprio."
+        },
+        {
+          "name": "PresentRow",
+          "line": 31,
+          "menus": [
+            "P02"
+          ],
+          "recommendation": "Nomes mostrados permitem copiar; perfil só com vínculo real."
+        },
+        {
+          "name": "ItemList",
+          "line": 66,
+          "menus": [
+            "F01",
+            "F02",
+            "F04"
+          ],
+          "recommendation": "Cada arquivo/referência/atividade usa sua identidade própria."
+        },
+        {
+          "name": "PreparationRow",
+          "line": 119,
+          "menus": [
+            "F01",
+            "F02",
+            "F04"
+          ],
+          "recommendation": "Preparação agrega objetos que herdam menus individuais."
+        }
+      ],
+      "moduleRecommendation": "Pessoa/anexo/referência/atividade vence sobre a propriedade agregada.",
+      "moduleMenus": [
+        "P02",
+        "F01",
+        "F02",
+        "F04"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/PersonAvatar.tsx",
+      "sha256": "599def7941d3e718c535e2e08269a6a67c9e94ba22f45936838cd82963b78700",
+      "components": [
+        {
+          "name": "PersonAvatar",
+          "line": 10,
+          "menus": [
+            "Z00",
+            "P02"
+          ],
+          "recommendation": "Foto sem menu de imagem; se dentro de pessoa, herda alvo da pessoa."
+        }
+      ],
+      "moduleRecommendation": "Foto sem menu de imagem; se dentro de pessoa, herda alvo da pessoa.",
+      "moduleMenus": [
+        "Z00",
+        "P02"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/PropertySheet.tsx",
+      "sha256": "76f9179d3ee822780e07e6c21f1fbcd40a7caf5b408cc18133316073f3c11d1a",
+      "components": [
+        {
+          "name": "PropGroup",
+          "line": 7,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Primitiva de apresentação; o objeto/valor filho fornece contexto, texto continua copiável."
+        },
+        {
+          "name": "Label",
+          "line": 25,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Primitiva de apresentação; o objeto/valor filho fornece contexto, texto continua copiável."
+        },
+        {
+          "name": "PropRow",
+          "line": 34,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Primitiva de apresentação; o objeto/valor filho fornece contexto, texto continua copiável."
+        },
+        {
+          "name": "PropDisclosure",
+          "line": 64,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Primitiva de apresentação; o objeto/valor filho fornece contexto, texto continua copiável."
+        },
+        {
+          "name": "PropAction",
+          "line": 110,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Botão comum dispara ação só por escolha primária; objeto do chamador define contexto."
+        },
+        {
+          "name": "PropDash",
+          "line": 132,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Primitiva de apresentação; o objeto/valor filho fornece contexto, texto continua copiável."
+        }
+      ],
+      "moduleRecommendation": "Primitivas de linhas/grupos não definem comandos; valor/objeto concreto define contexto.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/RespondForm.tsx",
+      "sha256": "058d5e1a4ce9aec561310582a4782f095c4a7a3028e8f9c6a838f98db851e2df",
+      "components": [
+        {
+          "name": "Radio",
+          "line": 22,
+          "menus": [
+            "S05"
+          ],
+          "recommendation": "Escolha de formulário; clique secundário não seleciona nem envia."
+        },
+        {
+          "name": "RespondForm",
+          "line": 58,
+          "menus": [
+            "S05"
+          ],
+          "recommendation": "Campos/radios normais; sem envio por menu e sem escolha de resposta implícita."
+        }
+      ],
+      "moduleRecommendation": "Campos/radios normais; sem envio por menu e sem escolha de resposta implícita.",
+      "moduleMenus": [
+        "S05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/RespondReview.tsx",
+      "sha256": "2fcf415d8af0da5651f7345914cdf5e78a222105e8f3ccab05daf87473817a55",
+      "components": [
+        {
+          "name": "RespondReview",
+          "line": 9,
+          "menus": [
+            "S05",
+            "E01"
+          ],
+          "recommendation": "Texto da revisão pode ser copiado; somente botão Enviar mantém efeito externo."
+        }
+      ],
+      "moduleRecommendation": "Texto da revisão pode ser copiado; somente botão Enviar mantém efeito externo.",
+      "moduleMenus": [
+        "S05",
+        "E01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/RespondSheet.tsx",
+      "sha256": "715c94e1f0daf38d0b34738f7c29359edcc4f99cfb0e76d01f3f42b2aa48dfb3",
+      "components": [
+        {
+          "name": "RespondSheet",
+          "line": 18,
+          "menus": [
+            "S05"
+          ],
+          "recommendation": "Camada de composição/revisão/envio; abrir menu não envia nem fecha sheet."
+        }
+      ],
+      "moduleRecommendation": "Camada de composição/revisão/envio; abrir menu não envia nem fecha sheet.",
+      "moduleMenus": [
+        "S05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/ResponseRow.tsx",
+      "sha256": "83eb6f631b637977fa9c52cfa34410acfe455934996f38c82c0cb278419a14d1",
+      "components": [
+        {
+          "name": "ResponseRow",
+          "line": 20,
+          "menus": [
+            "M02"
+          ],
+          "recommendation": "Responder… abre fluxo atual; opções de aceite/recusa não pulam revisão."
+        }
+      ],
+      "moduleRecommendation": "Responder… abre fluxo atual; opções de aceite/recusa não pulam revisão.",
+      "moduleMenus": [
+        "M02"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/ReviewSheet.tsx",
+      "sha256": "2c67d7b5a5a30acac913e717ea76079040796aa6134f2c44a3096009b6bf1e1b",
+      "components": [
+        {
+          "name": "ReviewSheet",
+          "line": 10,
+          "menus": [
+            "H01",
+            "S05"
+          ],
+          "recommendation": "Cada reunião tem M01; fundo/grupo só contexto de revisão, sem ação em lote inexistente."
+        }
+      ],
+      "moduleRecommendation": "Cada reunião tem M01; fundo/grupo só contexto de revisão, sem ação em lote inexistente.",
+      "moduleMenus": [
+        "H01",
+        "S05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/SignalIcons.tsx",
+      "sha256": "9ddc7f303285032ac619e2127717f8f511e44a8f704e2c5fb444e5cb8b9e00af",
+      "components": [
+        {
+          "name": "SignalIcons",
+          "line": 54,
+          "menus": [
+            "M06"
+          ],
+          "recommendation": "Sinais visuais usam a reunião associada e destino do indicador."
+        },
+        {
+          "name": "SignalRows",
+          "line": 87,
+          "menus": [
+            "M06"
+          ],
+          "recommendation": "Linhas informativas podem abrir destino real ou copiar estado."
+        }
+      ],
+      "moduleRecommendation": "Ícone/linha resolvem destino do sinal quando houver dado; decoração não tem menu próprio.",
+      "moduleMenus": [
+        "M06"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/SpeakerLanes.tsx",
+      "sha256": "b8dc47126c51eb0456781f1d58b8bf6027350fa0e12dadf0379140ff41f15688",
+      "components": [
+        {
+          "name": "SpeakerLanes",
+          "line": 9,
+          "menus": [
+            "T02",
+            "T05"
+          ],
+          "recommendation": "Nome/trecho abre voz/tempo; não iniciar playback quando apenas abre menu."
+        }
+      ],
+      "moduleRecommendation": "Nome/trecho abre voz/tempo; não iniciar playback quando apenas abre menu.",
+      "moduleMenus": [
+        "T02",
+        "T05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/SummaryBlock.tsx",
+      "sha256": "5e46116287fb3f79b84cf9f7178b8130d4a1356e132a9b3634d366c3f9857b20",
+      "components": [
+        {
+          "name": "SummaryBlock",
+          "line": 22,
+          "menus": [
+            "T04",
+            "E01"
+          ],
+          "recommendation": "Copiar/gerar/regenerar resumo; texto selecionado prevalece sobre o documento inteiro."
+        },
+        {
+          "name": "SummaryMarkdown",
+          "line": 111,
+          "menus": [
+            "T04",
+            "E01"
+          ],
+          "recommendation": "Texto gerado: copiar seleção/resumo; sem interpretação como HTML executável."
+        }
+      ],
+      "moduleRecommendation": "Copiar/gerar/regenerar resumo; texto selecionado prevalece sobre o documento inteiro.",
+      "moduleMenus": [
+        "T04",
+        "E01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/TabBar.tsx",
+      "sha256": "70f2a30b1193f58b5d992a23ec5989fadb85f024f170c44f98c379f0b3512b11",
+      "components": [
+        {
+          "name": "TabBar",
+          "line": 10,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Abas continuam controles normais; não nova aba, duplicação ou fechamento de página."
+        }
+      ],
+      "moduleRecommendation": "Abas continuam controles normais; não nova aba, duplicação ou fechamento de página.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/TimeGridView.tsx",
+      "sha256": "248620b07acd9c93c9a27a3943a329cf10256b72e50acd55217966f4c824324a",
+      "components": [
+        {
+          "name": "TimeGridView",
+          "line": 19,
+          "menus": [
+            "M03",
+            "M04",
+            "M01",
+            "M02"
+          ],
+          "recommendation": "Horário vazio/data/fuso/evento têm alvos separados; rascunho de drag sem menu."
+        },
+        {
+          "name": "Draft",
+          "line": 129,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Prévia transitória do drag; nenhum menu ou persistência."
+        }
+      ],
+      "moduleRecommendation": "Horário vazio/data/fuso/evento têm alvos separados; rascunho de drag sem menu.",
+      "moduleMenus": [
+        "M03",
+        "M04",
+        "M01",
+        "M02"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/TimeGutter.tsx",
+      "sha256": "0091f3036f6d08b624096bddee384b0878684013b976242c16ae932963ff9d59",
+      "components": [
+        {
+          "name": "ZoneHeadings",
+          "line": 21,
+          "menus": [
+            "M04"
+          ],
+          "recommendation": "Copiar horário com fuso e abrir configuração de fusos; não alterar reunião."
+        },
+        {
+          "name": "TimeGutter",
+          "line": 51,
+          "menus": [
+            "M04"
+          ],
+          "recommendation": "Copiar horário com fuso e abrir configuração de fusos; não alterar reunião."
+        }
+      ],
+      "moduleRecommendation": "Copiar horário com fuso e abrir configuração de fusos; não alterar reunião.",
+      "moduleMenus": [
+        "M04"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/meetingsHub/ViewSwitcher.tsx",
+      "sha256": "07e7c4339fc83f2d4af464d078560f0db854750f0bb39bff24c923aba487b192",
+      "components": [
+        {
+          "name": "ViewSwitcher",
+          "line": 11,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Controle de modo e número de dias; sem segundo menu sobre o DayMenu."
+        },
+        {
+          "name": "DayMenu",
+          "line": 66,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Dropdown de dias mantém interação própria, sem menu recursivo."
+        }
+      ],
+      "moduleRecommendation": "Controle de modo e número de dias; sem segundo menu sobre o DayMenu.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/notes/BacklinksPanel.tsx",
+      "sha256": "b4424b3f55d099020e57289ccfa36c8e99b15116a18690eec865ba97e5f44f99",
+      "components": [
+        {
+          "name": "BacklinksPanel",
+          "line": 14,
+          "menus": [
+            "W11"
+          ],
+          "recommendation": "Linha abre/copia nota de origem; painel vazio não tem menu próprio."
+        }
+      ],
+      "moduleRecommendation": "Linha abre/copia nota de origem; painel vazio não tem menu próprio.",
+      "moduleMenus": [
+        "W11"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/notes/ColoredNoteEditor.tsx",
+      "sha256": "6915933164a59e6bed44930d96e06a65d312e0e1c46cc58f2aff675de8d9298e",
+      "components": [
+        {
+          "name": "ColoredNoteEditor",
+          "line": 7,
+          "menus": [
+            "W13",
+            "E01"
+          ],
+          "recommendation": "Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos."
+        }
+      ],
+      "moduleRecommendation": "Tiptap colorido: edição suportada e fonte bruta; sem reticências/overlay/link/tabela/imagem de domínio prontos.",
+      "moduleMenus": [
+        "W13",
+        "E01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/notes/NoteActionsMenu.tsx",
+      "sha256": "ebb6289bf18eb3114254667a2d64b9443f94bbf10a9e11f76cd16264a1df09d7",
+      "components": [
+        {
+          "name": "NoteActionsMenu",
+          "line": 52,
+          "menus": [
+            "W10",
+            "Z00"
+          ],
+          "recommendation": "Fonte de comandos de nota a compartilhar; não abrir outro menu dentro de row/toggle/fonte."
+        },
+        {
+          "name": "Divider",
+          "line": 252,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Separador decorativo, sem foco/menu."
+        },
+        {
+          "name": "Group",
+          "line": 256,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Agrupador interno do menu; sem outro menu."
+        },
+        {
+          "name": "Row",
+          "line": 260,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Item do menu executa só ação escolhida; não abre menu recursivo."
+        },
+        {
+          "name": "ToggleRow",
+          "line": 285,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Toggle dentro de menu conserva semântica checkbox, sem outro menu."
+        },
+        {
+          "name": "FontPickerOption",
+          "line": 324,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Opção de fonte dentro do menu; sem menu recursivo."
+        }
+      ],
+      "moduleRecommendation": "Fonte de comandos de nota a compartilhar; não abrir outro menu dentro de row/toggle/fonte.",
+      "moduleMenus": [
+        "W10",
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/notes/NoteEditor.tsx",
+      "sha256": "df1b39a08589e35beb6d0579c9ce7cb39b029496d36b03e6e83f5b3bd01ec961",
+      "components": [
+        {
+          "name": "NoteEditor",
+          "line": 68,
+          "menus": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E05",
+            "E06",
+            "E07",
+            "E08",
+            "E09",
+            "W10",
+            "W12",
+            "W13"
+          ],
+          "recommendation": "Ramo BlockNote usa UI da biblioteca e save Markdown lossy; ramo colorido retorna antes do frame/overlay e usa W13. Não assumir paridade de comandos nem persistência de propriedades ricas."
+        },
+        {
+          "name": "EditorInner",
+          "line": 122,
+          "menus": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E05",
+            "E06",
+            "E07",
+            "E08",
+            "E09",
+            "W10",
+            "W12",
+            "L01",
+            "L02",
+            "L03",
+            "L04",
+            "L05",
+            "L06",
+            "L07"
+          ],
+          "recommendation": "Ramo BlockNote usa UI da biblioteca e save Markdown lossy; ramo colorido retorna antes do frame/overlay e usa W13. Não assumir paridade de comandos nem persistência de propriedades ricas."
+        }
+      ],
+      "moduleRecommendation": "Seleção/bloco específico vence; cabeçalho usa ações da nota e erro preserva texto retido.",
+      "moduleMenus": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06",
+        "E07",
+        "E08",
+        "E09",
+        "W10",
+        "W12",
+        "W13",
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05",
+        "L06",
+        "L07"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/notes/NoteEditorFrame.tsx",
+      "sha256": "69a764c71c25f281496fe9691be2dc899039be7566715879bd1aedeedf988fe0",
+      "components": [
+        {
+          "name": "NoteEditorFrame",
+          "line": 18,
+          "menus": [
+            "W10",
+            "E01"
+          ],
+          "recommendation": "Distinguir workspace/standalone/embedded; notas embutidas sem duplicar/excluir."
+        }
+      ],
+      "moduleRecommendation": "Distinguir workspace/standalone/embedded; notas embutidas sem duplicar/excluir.",
+      "moduleMenus": [
+        "W10",
+        "E01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/notes/NoteFileDiagnosticDetail.tsx",
+      "sha256": "966ff0d7ad5f423e8ec85a4a4ac32863a9c8868292c13d9cf2f9e509514edbfa",
+      "components": [
+        {
+          "name": "NoteFileDiagnosticDetail",
+          "line": 5,
+          "menus": [
+            "W12"
+          ],
+          "recommendation": "Copiar detalhe/caminho mostrado; sem conteúdo adicional não exibido."
+        }
+      ],
+      "moduleRecommendation": "Copiar detalhe/caminho mostrado; sem conteúdo adicional não exibido.",
+      "moduleMenus": [
+        "W12"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/notes/NoteFileSettingsLink.tsx",
+      "sha256": "20b6b2423f95c1359a46e834e6f3523fffecb362dd9075c582634cc9263e5ffe",
+      "components": [
+        {
+          "name": "NoteFileSettingsLink",
+          "line": 6,
+          "menus": [
+            "W11",
+            "W12"
+          ],
+          "recommendation": "Abrir configuração de arquivo/reindexação; não inventar nova janela."
+        }
+      ],
+      "moduleRecommendation": "Abrir configuração de arquivo/reindexação; não inventar nova janela.",
+      "moduleMenus": [
+        "W11",
+        "W12"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/notes/NoteHeader.tsx",
+      "sha256": "9e9ca66fc45d073af26ca49a7ee277213b3fd3f882d3a87faf764fd42b0babf8",
+      "components": [
+        {
+          "name": "NoteHeader",
+          "line": 16,
+          "menus": [
+            "W10",
+            "W11"
+          ],
+          "recommendation": "Título resolve nota; tag copia/busca; data conserva seleção textual."
+        }
+      ],
+      "moduleRecommendation": "Título resolve nota; tag copia/busca; data conserva seleção textual.",
+      "moduleMenus": [
+        "W10",
+        "W11"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/notes/NoteLoadingSkeleton.tsx",
+      "sha256": "04663204b6ffd7057bff3f037d17f1a47c5f33d09f83b6bc07cc75b69ab46172",
+      "components": [
+        {
+          "name": "NoteLoadingSkeleton",
+          "line": 3,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Sem menu enquanto identidade/conteúdo não está pronto."
+        }
+      ],
+      "moduleRecommendation": "Sem menu enquanto identidade/conteúdo não está pronto.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/notes/NoteRecovery.tsx",
+      "sha256": "ebd2c17f9bcef3e698eb54eb18e55fe2f860bd720682f8721a85e77c0d8b7815",
+      "components": [
+        {
+          "name": "NoteRecovery",
+          "line": 8,
+          "menus": [
+            "W12",
+            "E01"
+          ],
+          "recommendation": "Copiar buffer retido/retry e preservar reconciliação; textarea nativa."
+        }
+      ],
+      "moduleRecommendation": "Copiar buffer retido/retry e preservar reconciliação; textarea nativa.",
+      "moduleMenus": [
+        "W12",
+        "E01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/notes/TrashUndoBar.tsx",
+      "sha256": "3b9b00477dcadb02482840ef6c79ded4236af603d2b5c44faf15a56d48e491a6",
+      "components": [
+        {
+          "name": "TrashUndoBar",
+          "line": 7,
+          "menus": [
+            "W12"
+          ],
+          "recommendation": "Desfazer explícito usando undo vigente; não restaurar outra nota nem expirar no menu."
+        }
+      ],
+      "moduleRecommendation": "Desfazer explícito usando undo vigente; não restaurar outra nota nem expirar no menu.",
+      "moduleMenus": [
+        "W12"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/people/ImportPeopleSheet.tsx",
+      "sha256": "e3f2c73eb88582cbf7e03f96dd76eb6d8475056bc12e4880cf647efe7e0bae8a",
+      "components": [
+        {
+          "name": "ImportPeopleSheet",
+          "line": 15,
+          "menus": [
+            "S05",
+            "P02"
+          ],
+          "recommendation": "Candidatos podem copiar nome; selecionar/importar com consentimento explícito existente."
+        }
+      ],
+      "moduleRecommendation": "Candidatos podem copiar nome; selecionar/importar com consentimento explícito existente.",
+      "moduleMenus": [
+        "S05",
+        "P02"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/people/PeopleBrowser.tsx",
+      "sha256": "57c7dd1fe1e68d6756cf2cfd76762f76ef78319469ec59c8c3ee461479c89e9b",
+      "components": [
+        {
+          "name": "PeopleBrowser",
+          "line": 34,
+          "menus": [
+            "P01",
+            "Z00"
+          ],
+          "recommendation": "Menu em pessoa concreta; contêiner vazio/retry não inventa objeto."
+        }
+      ],
+      "moduleRecommendation": "Menu em pessoa concreta; contêiner vazio/retry não inventa objeto.",
+      "moduleMenus": [
+        "P01",
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/people/PeopleList.tsx",
+      "sha256": "cbf7bf2346af2cf2225dea531f105e7a98de87e9fe96872cb33f8fc079eb183e",
+      "components": [
+        {
+          "name": "RowMeta",
+          "line": 27,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Contagem/status herdam pessoa da linha."
+        },
+        {
+          "name": "PeopleList",
+          "line": 42,
+          "menus": [
+            "P01"
+          ],
+          "recommendation": "Linha de pessoa usa ID clicado; buscar/importar/adicionar são controles normais."
+        }
+      ],
+      "moduleRecommendation": "Linha de pessoa usa ID clicado; buscar/importar/adicionar são controles normais.",
+      "moduleMenus": [
+        "P01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/people/PersonDetail.tsx",
+      "sha256": "35f4bea8588cab927cfa90bf26883a63b7eedd63a0218e346f5f25d04fa94dca",
+      "components": [
+        {
+          "name": "PersonDetail",
+          "line": 39,
+          "menus": [
+            "P01",
+            "P04",
+            "P05",
+            "P06",
+            "M01"
+          ],
+          "recommendation": "Cabeçalho de pessoa, amostra, memória e reunião recente têm menus específicos."
+        }
+      ],
+      "moduleRecommendation": "Cabeçalho de pessoa, amostra, memória e reunião recente têm menus específicos.",
+      "moduleMenus": [
+        "P01",
+        "P04",
+        "P05",
+        "P06",
+        "M01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/people/SampleRow.tsx",
+      "sha256": "088066bf931b838b0f21e03c3cd142e34ee79d513d5218d34059679388e9a049",
+      "components": [
+        {
+          "name": "SampleRow",
+          "line": 24,
+          "menus": [
+            "P04"
+          ],
+          "recommendation": "Ouvir, abrir origem, metadados e revogar pelo fluxo com motivo."
+        }
+      ],
+      "moduleRecommendation": "Ouvir, abrir origem, metadados e revogar pelo fluxo com motivo.",
+      "moduleMenus": [
+        "P04"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/people/VoiceMemory.tsx",
+      "sha256": "ce3d316d2ca59d79f6e22ddacd2ee882142ce4cabea0d451e716eeaa710b3cd1",
+      "components": [
+        {
+          "name": "VoiceMemory",
+          "line": 13,
+          "menus": [
+            "P05"
+          ],
+          "recommendation": "Esquecer/voltar a lembrar/retry segundo estado; manter motivo e confirmação."
+        }
+      ],
+      "moduleRecommendation": "Esquecer/voltar a lembrar/retry segundo estado; manter motivo e confirmação.",
+      "moduleMenus": [
+        "P05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/people/personVisual.tsx",
+      "sha256": "02121f131f96536bbfe0aa2485cbfc88ebfe4490e09946768d7666e6b2e3b4e4",
+      "components": [
+        {
+          "name": "PersonAvatar",
+          "line": 21,
+          "menus": [
+            "Z00",
+            "P01"
+          ],
+          "recommendation": "Avatar decorativo não tem Salvar imagem; herda pessoa quando houver contexto."
+        }
+      ],
+      "moduleRecommendation": "Avatar decorativo não tem Salvar imagem; herda pessoa quando houver contexto.",
+      "moduleMenus": [
+        "Z00",
+        "P01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/sessions/SessionNotes.tsx",
+      "sha256": "451abed0366f1df270af92c1e61ef4e37298f0b2decfcbc70486843782ac8e35",
+      "components": [
+        {
+          "name": "SessionNotes",
+          "line": 10,
+          "menus": [
+            "W10",
+            "E01"
+          ],
+          "recommendation": "Editor da sessão usa restrições de nota embutida e edição nativa."
+        }
+      ],
+      "moduleRecommendation": "Editor da sessão usa restrições de nota embutida e edição nativa.",
+      "moduleMenus": [
+        "W10",
+        "E01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/settings/AppearanceControls.tsx",
+      "sha256": "4b65c776131761c39c188e88306d4a131f9ea33de1d2a2d5eb8a621b3d620155",
+      "components": [
+        {
+          "name": "SliderControl",
+          "line": 16,
+          "menus": [
+            "S01"
+          ],
+          "recommendation": "Copiar/restaurar valor na linha; slider conserva teclado e foco."
+        },
+        {
+          "name": "AccentPicker",
+          "line": 80,
+          "menus": [
+            "S01",
+            "E01"
+          ],
+          "recommendation": "Copiar nome/hex e restaurar tangerina; input hex nativo."
+        },
+        {
+          "name": "AccentDetails",
+          "line": 140,
+          "menus": [
+            "S01"
+          ],
+          "recommendation": "Copiar informação de contraste/cor, sem menu no botão de amostra."
+        }
+      ],
+      "moduleRecommendation": "Slider/cores têm cópia/reset específico na linha; inputs de hex nativos.",
+      "moduleMenus": [
+        "S01",
+        "E01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/settings/AppearanceSection.tsx",
+      "sha256": "d4120b0a41fcecca09468ca2a982e147d0795e5962c66275c5fba7cd099eb342",
+      "components": [
+        {
+          "name": "AppearanceSection",
+          "line": 48,
+          "menus": [
+            "S01"
+          ],
+          "recommendation": "Cada uma das oito linhas de aparência mapeada na seção 4; preservar save atual."
+        }
+      ],
+      "moduleRecommendation": "Cada uma das oito linhas de aparência mapeada na seção 4; preservar save atual.",
+      "moduleMenus": [
+        "S01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/settings/CalendarSection.tsx",
+      "sha256": "8ebfa254398a0361165e5879f992ca8a9cea3d125833ee54ed5c37032498511d",
+      "components": [
+        {
+          "name": "CalendarSection",
+          "line": 11,
+          "menus": [
+            "S01",
+            "S03"
+          ],
+          "recommendation": "Fusos: copiar/subir/descer/remover; fuso local usa padrão do sistema."
+        }
+      ],
+      "moduleRecommendation": "Fusos: copiar/subir/descer/remover; fuso local usa padrão do sistema.",
+      "moduleMenus": [
+        "S01",
+        "S03"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/settings/ChordCapture.tsx",
+      "sha256": "07c07cf81f08d8190b7da5072a66996b0aa4d764ef65cf5466879883b140c160",
+      "components": [
+        {
+          "name": "ChordCapture",
+          "line": 9,
+          "menus": [
+            "S02"
+          ],
+          "recommendation": "Captura não deve consumir tecla Menu/Shift+F10 como atalho salvo sem intenção."
+        }
+      ],
+      "moduleRecommendation": "Captura não deve consumir tecla Menu/Shift+F10 como atalho salvo sem intenção.",
+      "moduleMenus": [
+        "S02"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/settings/DirectoryPhotosRow.tsx",
+      "sha256": "52dee9a3220c0c419c63793877ee9e89fb4c750504c5399b81b3e5fe2e44e368",
+      "components": [
+        {
+          "name": "DirectoryPhotosRow",
+          "line": 18,
+          "menus": [
+            "S01",
+            "S05"
+          ],
+          "recommendation": "Copiar estado; permissão do diretório só pelo fluxo explícito."
+        }
+      ],
+      "moduleRecommendation": "Copiar estado; permissão do diretório só pelo fluxo explícito.",
+      "moduleMenus": [
+        "S01",
+        "S05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/settings/IntegrationsSection.tsx",
+      "sha256": "09a3707ed817e19851a25f6f80da58663dd21f8219b8233ff677b91cdab3b280",
+      "components": [
+        {
+          "name": "IntegrationsSection",
+          "line": 9,
+          "menus": [
+            "M09",
+            "S01"
+          ],
+          "recommendation": "Outlook e títulos delegam a linhas específicas, sem reset global."
+        },
+        {
+          "name": "TitlesSection",
+          "line": 29,
+          "menus": [
+            "M09",
+            "S01"
+          ],
+          "recommendation": "Outlook e títulos delegam a linhas específicas, sem reset global."
+        }
+      ],
+      "moduleRecommendation": "Outlook e títulos delegam a linhas específicas, sem reset global.",
+      "moduleMenus": [
+        "M09",
+        "S01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/settings/RecordingSection.tsx",
+      "sha256": "bc5a4681279036958b4a6e63646d4797a681d1d9eab8764e99ba61ef65ccbee0",
+      "components": [
+        {
+          "name": "DeviceSelect",
+          "line": 12,
+          "menus": [
+            "S03"
+          ],
+          "recommendation": "Nome/default/atualizar na linha; opção aberta sem menu aninhado."
+        },
+        {
+          "name": "RecordingSection",
+          "line": 56,
+          "menus": [
+            "S03",
+            "S01"
+          ],
+          "recommendation": "Dispositivos copiam/atualizam; detecção e automação usam preferências canônicas."
+        }
+      ],
+      "moduleRecommendation": "Dispositivos copiam/atualizam; detecção e automação usam preferências canônicas.",
+      "moduleMenus": [
+        "S03",
+        "S01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/settings/SettingsFilter.tsx",
+      "sha256": "bdd39c0e8ec3ed130d850d6eef4883a4e78f25529341645f2dbe824a874604ab",
+      "components": [
+        {
+          "name": "SettingsFilter",
+          "line": 11,
+          "menus": [
+            "G03",
+            "S01"
+          ],
+          "recommendation": "Input nativo; resultado abre linha; sem menu de opção sobre busca aberta."
+        }
+      ],
+      "moduleRecommendation": "Input nativo; resultado abre linha; sem menu de opção sobre busca aberta.",
+      "moduleMenus": [
+        "G03",
+        "S01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/settings/SettingsLayout.tsx",
+      "sha256": "bd1704e19ba22937b4d6604d6034b501ef1836a74796486c2d940eaee20e4665",
+      "components": [
+        {
+          "name": "SettingsLayout",
+          "line": 43,
+          "menus": [
+            "S01",
+            "G02"
+          ],
+          "recommendation": "Página/linha resolvida; sidebar sem nova aba e busca conserva edição."
+        }
+      ],
+      "moduleRecommendation": "Página/linha resolvida; sidebar sem nova aba e busca conserva edição.",
+      "moduleMenus": [
+        "S01",
+        "G02"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/settings/SettingsRebuildError.tsx",
+      "sha256": "a02611075b759781a5531108632ba2856de2d73852bfbaa6c39a6b4989a9ee93",
+      "components": [
+        {
+          "name": "SettingsRebuildError",
+          "line": 6,
+          "menus": [
+            "S04",
+            "S06"
+          ],
+          "recommendation": "Copiar erro/caminho e manter recuperação sugerida; nenhum reset de arquivos."
+        }
+      ],
+      "moduleRecommendation": "Copiar erro/caminho e manter recuperação sugerida; nenhum reset de arquivos.",
+      "moduleMenus": [
+        "S04",
+        "S06"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/settings/SettingsSections.tsx",
+      "sha256": "d5ac687fd26fd7fa33f20db5f2381fc1cf83e57f13a9a70934546ac8ed8d8dfe",
+      "components": [
+        {
+          "name": "DiagnosticsText",
+          "line": 21,
+          "menus": [
+            "S04",
+            "E01"
+          ],
+          "recommendation": "Texto diagnóstico selecionável/copiável sem anexar conteúdo oculto."
+        },
+        {
+          "name": "DiagnosticsSection",
+          "line": 32,
+          "menus": [
+            "S04"
+          ],
+          "recommendation": "Diagnóstico mostrado pode ser copiado; nenhuma geração de dump extra implícita."
+        }
+      ],
+      "moduleRecommendation": "Diagnóstico mostrado pode ser copiado; nenhuma geração de dump extra implícita.",
+      "moduleMenus": [
+        "S04"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/settings/SettingsView.tsx",
+      "sha256": "04cc1858be7bc9922ba5850a4e173916903db73601cc54bc3c704d8e689839c4",
+      "components": [
+        {
+          "name": "SettingsView",
+          "line": 47,
+          "menus": [
+            "Z00",
+            "S06"
+          ],
+          "recommendation": "Composição e loading; erros de carregamento com retry/texto copiável."
+        }
+      ],
+      "moduleRecommendation": "Composição e loading; erros de carregamento com retry/texto copiável.",
+      "moduleMenus": [
+        "Z00",
+        "S06"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/settings/ShortcutsSection.tsx",
+      "sha256": "921a860d50284b06a254439ee14bf7fb71ce2af2802b7d3c2c81956265d52b4f",
+      "components": [
+        {
+          "name": "SystemChordRow",
+          "line": 43,
+          "menus": [
+            "S02"
+          ],
+          "recommendation": "Por linha: alterar/restaurar/copiar; lista dos demais atalhos só consulta/cópia."
+        },
+        {
+          "name": "ShortcutsSection",
+          "line": 177,
+          "menus": [
+            "S02"
+          ],
+          "recommendation": "Por linha: alterar/restaurar/copiar; lista dos demais atalhos só consulta/cópia."
+        }
+      ],
+      "moduleRecommendation": "Por linha: alterar/restaurar/copiar; lista dos demais atalhos só consulta/cópia.",
+      "moduleMenus": [
+        "S02"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/settings/StorageSection.tsx",
+      "sha256": "1c27affe0f9e4b191711cb810dfc2a47bd19aa15115b9729ac3354b87511fe9a",
+      "components": [
+        {
+          "name": "StorageSection",
+          "line": 46,
+          "menus": [
+            "S04",
+            "E01"
+          ],
+          "recommendation": "Caminho nativo, cópia/reindexação pelo fluxo atual; abrir pasta é novo comando."
+        }
+      ],
+      "moduleRecommendation": "Caminho nativo, cópia/reindexação pelo fluxo atual; abrir pasta é novo comando.",
+      "moduleMenus": [
+        "S04",
+        "E01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/settings/TranscriptionSection.tsx",
+      "sha256": "8a057141046700a0ea99aa499992331b46138140ffc9347ff48f42ec763ed512",
+      "components": [
+        {
+          "name": "TranscriptionSection",
+          "line": 27,
+          "menus": [
+            "S01",
+            "S03"
+          ],
+          "recommendation": "Cada configuração conserva validador/persistência; modelos não instalam por menu aberto."
+        }
+      ],
+      "moduleRecommendation": "Cada configuração conserva validador/persistência; modelos não instalam por menu aberto.",
+      "moduleMenus": [
+        "S01",
+        "S03"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/settings/controls.tsx",
+      "sha256": "14f00fba6e1dc24f0c9715b0462f5b840087cddf7ca15718d00585ab2eb07e95",
+      "components": [
+        {
+          "name": "SettingsSection",
+          "line": 10,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Página/container; filhos resolvem preferências."
+        },
+        {
+          "name": "SettingsGroup",
+          "line": 46,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Agrupador; sem reset de grupo não especificado."
+        },
+        {
+          "name": "SettingsCard",
+          "line": 64,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Moldura visual sem menu."
+        },
+        {
+          "name": "SettingsRow",
+          "line": 73,
+          "menus": [
+            "S01"
+          ],
+          "recommendation": "Contexto de preferência na label/área não interativa, nunca sobrepor menu nativo do controle."
+        },
+        {
+          "name": "Switch",
+          "line": 126,
+          "menus": [
+            "S05"
+          ],
+          "recommendation": "Toggle normal, sem menu próprio e sem mudança por botão secundário."
+        },
+        {
+          "name": "Segmented",
+          "line": 157,
+          "menus": [
+            "S05"
+          ],
+          "recommendation": "Opções normais; sem menu contextual extra."
+        }
+      ],
+      "moduleRecommendation": "SettingsRow pode receber contexto de preferência; switches/segmentos sem menu próprio.",
+      "moduleMenus": [
+        "S01",
+        "S05",
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/shell/CommandPalette.tsx",
+      "sha256": "ee4aa39890d283ca1c9793c1100dedb31d20780589f32b03487064fe95bdbb2d",
+      "components": [
+        {
+          "name": "CommandPalette",
+          "line": 42,
+          "menus": [
+            "G03",
+            "G04"
+          ],
+          "recommendation": "Input nativo; resultado tipado herda menu do objeto; fechar menu não fecha paleta inteira. Resultado event/Outlook usa M02, sessão/gravação usa M01."
+        }
+      ],
+      "moduleRecommendation": "Input nativo; resultado tipado herda menu do objeto; fechar menu não fecha paleta inteira.",
+      "moduleMenus": [
+        "G03",
+        "G04"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/shell/PaletteList.tsx",
+      "sha256": "13375880af10cacd0fc46ac095d14cbd9b90abae895f3517671938e25ad44b1e",
+      "components": [
+        {
+          "name": "PaletteList",
+          "line": 32,
+          "menus": [
+            "G04"
+          ],
+          "recommendation": "Nota/reunião/trecho/pessoa usam política de seu tipo; Marked é apenas destaque de texto. Resultado event/Outlook usa M02, sessão/gravação usa M01."
+        },
+        {
+          "name": "Marked",
+          "line": 81,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Destaque textual, herda resultado e preserva seleção."
+        },
+        {
+          "name": "PaletteOption",
+          "line": 97,
+          "menus": [
+            "G04"
+          ],
+          "recommendation": "Menu pelo tipo/ID do resultado; comandos não fingem ser notas deletáveis. Resultado event/Outlook usa M02, sessão/gravação usa M01."
+        }
+      ],
+      "moduleRecommendation": "Nota/reunião/trecho/pessoa usam política de seu tipo; Marked é apenas destaque de texto.",
+      "moduleMenus": [
+        "G04"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/shell/ShortcutList.tsx",
+      "sha256": "d1be5064af2f7c1b42a871527ff36e02c3a5b2998ed905e3692f9e1bbaa29938",
+      "components": [
+        {
+          "name": "ShortcutList",
+          "line": 19,
+          "menus": [
+            "S02"
+          ],
+          "recommendation": "Copiar combinação/nome; alterar só atalhos realmente configuráveis."
+        }
+      ],
+      "moduleRecommendation": "Copiar combinação/nome; alterar só atalhos realmente configuráveis.",
+      "moduleMenus": [
+        "S02"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/shell/ShortcutNotice.tsx",
+      "sha256": "2520178281cd156c875f3b1acee2cbc7c4ea41a709d085d50c4e8d55647fa679",
+      "components": [
+        {
+          "name": "ShortcutNotice",
+          "line": 9,
+          "menus": [
+            "S06",
+            "S02"
+          ],
+          "recommendation": "Abrir configuração e copiar problema; não dispensar aviso ao abrir menu."
+        }
+      ],
+      "moduleRecommendation": "Abrir configuração e copiar problema; não dispensar aviso ao abrir menu.",
+      "moduleMenus": [
+        "S06",
+        "S02"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/shell/ShortcutSheet.tsx",
+      "sha256": "6552a8dadaf351ff027295ef38f413c52040b18b60ed86b60691e5c07ae0a9ad",
+      "components": [
+        {
+          "name": "ShortcutSheet",
+          "line": 12,
+          "menus": [
+            "S05",
+            "S02"
+          ],
+          "recommendation": "Linhas de consulta podem copiar combinação; modal preserva foco."
+        }
+      ],
+      "moduleRecommendation": "Linhas de consulta podem copiar combinação; modal preserva foco.",
+      "moduleMenus": [
+        "S05",
+        "S02"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/shell/usePaletteActions.tsx",
+      "sha256": "5ab51eb46d507bc741f0824dabcd754883f685d9ef7b52b21825dd1d6e66745c",
+      "components": [],
+      "moduleRecommendation": "Registro de ações com ícones JSX, não um componente de superfície; reutilizar comandos por ID.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/workspace/BoardTools.tsx",
+      "sha256": "1572b7138bc717b22a81284672380422c69bd2b17fdfbc865faa29c77a7463e6",
+      "components": [
+        {
+          "name": "BoardTools",
+          "line": 12,
+          "menus": [
+            "W01"
+          ],
+          "recommendation": "Toolbar mantém criação primária; menu do fundo usa coordenada do clique."
+        }
+      ],
+      "moduleRecommendation": "Toolbar mantém criação primária; menu do fundo usa coordenada do clique.",
+      "moduleMenus": [
+        "W01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/workspace/ChecklistActions.tsx",
+      "sha256": "a14811a99be304b6af9023f3696e4a42e1b97e21f8ffa550c8b1feaa559d2cf6",
+      "components": [
+        {
+          "name": "ChecklistActions",
+          "line": 47,
+          "menus": [
+            "W07"
+          ],
+          "recommendation": "Integração contextual é A: taskToActivity/linkedTask devem receber sourceItemId explícito; overlay existe no BlockNote normal, não no Tiptap colorido."
+        }
+      ],
+      "moduleRecommendation": "Item já vinculado abre atividade; item não vinculado oferece criar, sem duplicar vínculo.",
+      "moduleMenus": [
+        "W07"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/workspace/ItemProps.tsx",
+      "sha256": "ea62ad85f6a1af4ec97e1ffb05227c65a4b41ba44d536bb9fda528d4988c8f1b",
+      "components": [
+        {
+          "name": "ProgressSlider",
+          "line": 19,
+          "menus": [
+            "W08"
+          ],
+          "recommendation": "Progresso da atividade, copiar/definir valor por comando; slider normal."
+        },
+        {
+          "name": "ActivityProps",
+          "line": 66,
+          "menus": [
+            "W02",
+            "W08",
+            "W05"
+          ],
+          "recommendation": "Progresso/área/dependências da atividade selecionada."
+        },
+        {
+          "name": "NoteProps",
+          "line": 156,
+          "menus": [
+            "W03",
+            "W08"
+          ],
+          "recommendation": "Promover nota/mostrar propriedades sem trocar identidade."
+        },
+        {
+          "name": "OffBoardProps",
+          "line": 176,
+          "menus": [
+            "W03"
+          ],
+          "recommendation": "Colocar nota no quadro, copiar/duplicar/lixeira conforme contexto; sem remover item inexistente."
+        }
+      ],
+      "moduleRecommendation": "Progresso/área/dependências e nota fora do quadro herdam menus de objeto; campos nativos.",
+      "moduleMenus": [
+        "W08",
+        "W02",
+        "W03",
+        "W05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/workspace/KindSwitch.tsx",
+      "sha256": "11a443f853b3fa376557899ab3bd9dbc94619a8217180ebda77f0dc3a2a493b6",
+      "components": [
+        {
+          "name": "KindSwitch",
+          "line": 8,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Alternância nota/atividade continua controle explícito; conversão pode estar no menu do item."
+        }
+      ],
+      "moduleRecommendation": "Alternância nota/atividade continua controle explícito; conversão pode estar no menu do item.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/workspace/NotesDrawer.tsx",
+      "sha256": "09ec07e18db27e6bd1d7ba36d655e7b129ec3cff48f60cbca26e1d081c0bcde4",
+      "components": [
+        {
+          "name": "NotesDrawer",
+          "line": 42,
+          "menus": [
+            "W06",
+            "G03"
+          ],
+          "recommendation": "Linha de nota/item com ID exato; pesquisa nativa, gaveta sem menu global."
+        }
+      ],
+      "moduleRecommendation": "Linha de nota/item com ID exato; pesquisa nativa, gaveta sem menu global.",
+      "moduleMenus": [
+        "W06",
+        "G03"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/workspace/SideEditor.tsx",
+      "sha256": "4f9d84be62ffb4de1f654f891c01b2a5bc1c7c47e1175b3f0382c8af955fea53",
+      "components": [
+        {
+          "name": "SideEditor",
+          "line": 20,
+          "menus": [
+            "W08",
+            "W10",
+            "E01",
+            "W12"
+          ],
+          "recommendation": "Cabeçalho, conteúdo, reunião de origem e falha têm contextos distintos."
+        },
+        {
+          "name": "NoteBody",
+          "line": 167,
+          "menus": [
+            "W10",
+            "E01",
+            "W12"
+          ],
+          "recommendation": "Nota real e erro com buffer; versão embedded preserva restrições."
+        }
+      ],
+      "moduleRecommendation": "Cabeçalho, conteúdo, reunião de origem e falha têm contextos distintos.",
+      "moduleMenus": [
+        "W08",
+        "W10",
+        "E01",
+        "W12"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/workspace/WorkspaceRoute.tsx",
+      "sha256": "d29f900f8c1f87b68488ff96dfac29daaf3e71229075b7ce518731fd0be739f1",
+      "components": [
+        {
+          "name": "WorkspaceRoute",
+          "line": 21,
+          "menus": [
+            "W01",
+            "W02",
+            "W03",
+            "W04",
+            "W05",
+            "W12"
+          ],
+          "recommendation": "Orquestra alvos do quadro; recuperação/retry seguem fluxo atual."
+        }
+      ],
+      "moduleRecommendation": "Orquestra alvos do quadro; recuperação/retry seguem fluxo atual.",
+      "moduleMenus": [
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05",
+        "W12"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/features/workspace/WorkspaceToolbar.tsx",
+      "sha256": "3c6d5ae5f1dd3496379f13b8e364183c07f052734ca1dfda1aa34f6b32d8a638",
+      "components": [
+        {
+          "name": "WorkspaceToolbar",
+          "line": 11,
+          "menus": [
+            "W12",
+            "W01"
+          ],
+          "recommendation": "Save/retry/exportação de recuperação mantidos; recarregar salvo preserva confirmação."
+        }
+      ],
+      "moduleRecommendation": "Save/retry/exportação de recuperação mantidos; recarregar salvo preserva confirmação.",
+      "moduleMenus": [
+        "W12",
+        "W01"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/lib/AppError.tsx",
+      "sha256": "ce6b9a2aceddf7c81e69ac2601b069b76d73ac043bca7ec5cc9075ac3fe363a9",
+      "components": [
+        {
+          "name": "AppError",
+          "line": 8,
+          "menus": [
+            "S06"
+          ],
+          "recommendation": "Copiar mensagem/build/sessão/log, retry e navegação existentes; sem reload destrutivo oculto."
+        }
+      ],
+      "moduleRecommendation": "Copiar mensagem/build/sessão/log, retry e navegação existentes; sem reload destrutivo oculto.",
+      "moduleMenus": [
+        "S06"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/lib/DesktopLifecycle.tsx",
+      "sha256": "4bfe4071e774a811b808578795f7f3f5166801c058ac5ca89b7b903056996bbc",
+      "components": [
+        {
+          "name": "DesktopLifecycle",
+          "line": 13,
+          "menus": [
+            "S06",
+            "Z00"
+          ],
+          "recommendation": "Orquestra salvamento/saída; aviso copiável e retry, sem menu próprio que force exit."
+        }
+      ],
+      "moduleRecommendation": "Orquestra salvamento/saída; aviso copiável e retry, sem menu próprio que force exit.",
+      "moduleMenus": [
+        "S06",
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/lib/DesktopRecoveryDialog.tsx",
+      "sha256": "416fe22240f90824de2bf1d7536959f2ad2393eb52b8e9ccac63745c3fba10b5",
+      "components": [
+        {
+          "name": "DesktopRecoveryDialog",
+          "line": 15,
+          "menus": [
+            "S06",
+            "S05"
+          ],
+          "recommendation": "Manter aberto/tentar de novo/descartar continuam escolhas explícitas do diálogo."
+        }
+      ],
+      "moduleRecommendation": "Manter aberto/tentar de novo/descartar continuam escolhas explícitas do diálogo.",
+      "moduleMenus": [
+        "S06",
+        "S05"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/routes/NoteDetailRoute.tsx",
+      "sha256": "a135f7ff3c2bb2637febd2d1d38ce7ab6b1d07e2245e7d876de91a946c3e7f3a",
+      "components": [
+        {
+          "name": "NoteDetailError",
+          "line": 14,
+          "menus": [
+            "W12",
+            "S06"
+          ],
+          "recommendation": "Falha de nota oferece retry/outro destino/diagnóstico; sem menu de nota não carregada."
+        }
+      ],
+      "moduleRecommendation": "Falha de nota oferece retry/outro destino/diagnóstico; sem menu de nota não carregada.",
+      "moduleMenus": [
+        "W12",
+        "S06"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/routes/PeopleRoute.tsx",
+      "sha256": "b9bdc34934ee362ba46fee364eb7e3a3f5d18b403a7cce6686317984f5cfe88d",
+      "components": [
+        {
+          "name": "PeopleRoute",
+          "line": 15,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Composição do diretório; menus pertencem a pessoa/amostra."
+        }
+      ],
+      "moduleRecommendation": "Composição do diretório; menus pertencem a pessoa/amostra.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/routes/SettingsRoute.tsx",
+      "sha256": "d2b7c2e46ff98da5342b6950e6d817c7e9931387306fefef94eece6802725618",
+      "components": [
+        {
+          "name": "SettingsRoute",
+          "line": 6,
+          "menus": [
+            "Z00"
+          ],
+          "recommendation": "Composição das nove páginas; menus pertencem a linhas/controles."
+        }
+      ],
+      "moduleRecommendation": "Composição das nove páginas; menus pertencem a linhas/controles.",
+      "moduleMenus": [
+        "Z00"
+      ],
+      "moduleImportedFromMain": true
+    },
+    {
+      "file": "src/routes/__root.tsx",
+      "sha256": "e515de973c2340b45607cec148c22abb306a3cbae8cb5a08a27e92b18a0003d9",
+      "components": [
+        {
+          "name": "RootLayout",
+          "line": 30,
+          "menus": [
+            "Z00",
+            "S06",
+            "N04"
+          ],
+          "recommendation": "Shell e controladores delegam aos filhos; falha inicial com retry/cópia. Resolvedor raiz decide menu de domínio, nativo preservado ou supressão de menu WebView."
+        }
+      ],
+      "moduleRecommendation": "Shell e controladores delegam aos filhos; falha inicial com retry/cópia.",
+      "moduleMenus": [
+        "Z00",
+        "S06",
+        "N04"
+      ],
+      "moduleImportedFromMain": true
+    }
+  ],
+  "additionalEvidence": [
+    {
+      "file": "src/features/workspace/useWorkspace.ts",
+      "sha256": "32bf36c07ea7d31c9d4ecd0b7ca32a78eb6dd03dd298268975c96d53fb58031f"
+    },
+    {
+      "file": "src/features/workspace/useRemoveShortcut.ts",
+      "sha256": "aaea2d11c38a4264055281b876328d695096887af53c892784bb00e230934f1a"
+    },
+    {
+      "file": "src/features/board/model.ts",
+      "sha256": "04baede6ead9914c54050418cd2ce2f5a834355242f117c342440fbe390f6f12"
+    },
+    {
+      "file": "src/features/board/editor/extensions.ts",
+      "sha256": "6bc1ac173c312eb47273c69aff8b18a872151ce5d7ef9378f0515b6179a10be8"
+    },
+    {
+      "file": "src/features/meetingsHub/useMeetingActions.ts",
+      "sha256": "8e970a5832b50314e19abee0edc2c7e030239d3b583de8f2906ef704cef3de61"
+    },
+    {
+      "file": "src/features/meetingsHub/useGridCreate.ts",
+      "sha256": "fcc1667bb5d965c819d9d147fada86aba2c2bbeb11e8b34e9f64e588966b3de0"
+    },
+    {
+      "file": "src/features/meetings/library.ts",
+      "sha256": "9de4ee427a03dc99714da50a3e28777ddec20de05f60dd74206eecce4eb172df"
+    },
+    {
+      "file": "src/features/sessions/sessions.ts",
+      "sha256": "18c3b3aaf551201d9a15979525307ac5275d6e33f21e2584b323c176ea6f6c23"
+    },
+    {
+      "file": "src/features/items/items.ts",
+      "sha256": "480f46e84e8b95ddf6556d6d78dce657293da69b3980a2249f0262fc5bb19107"
+    },
+    {
+      "file": "src/features/settings/settingsIndex.ts",
+      "sha256": "d31fa91556dc74d4e99142e7a1e0c3ebefd2bab320751cec99f26530c0a3a695"
+    },
+    {
+      "file": "src/lib/shortcuts/registry.ts",
+      "sha256": "e01114c3c035a7bcb425a0248f22dae3718526e9b0bf5330517cc50e3eb9b0c2"
+    },
+    {
+      "file": "src/features/search/universalSearch.ts",
+      "sha256": "10ce64c15f1365f143baf1ffa2d6d5b5925aea476ba9a47aa1a6b1feb75ba7f8"
+    },
+    {
+      "file": "src/lib/store.ts",
+      "sha256": "09eeafb068be609648a7686e68b4c876e8ed8fef1b8ba34886b8c7a44e720732"
+    },
+    {
+      "file": "src-tauri/src/tray.rs",
+      "sha256": "e47bb84c6772974b3d3271c79b7b4c7832b2f304740967b247b7940f845a5527"
+    },
+    {
+      "file": "src-tauri/src/desktop.rs",
+      "sha256": "086eda2867518c6f1adb8ab8200a44eb76aef26795daa3e02ce2ffd69c30d54d"
+    },
+    {
+      "file": "src-tauri/src/window.rs",
+      "sha256": "7ce131c9ce5a2572f02aa28ce4d971142874c3d4339ca7bcb223023f6efc47c6"
+    },
+    {
+      "file": "src-tauri/tauri.conf.json",
+      "sha256": "661969fdbca68cf7ffbc5bebb1b24411340044e97f7af25c0c1595f396a7fc81"
+    },
+    {
+      "file": "src-tauri/Cargo.toml",
+      "sha256": "1c61ecd358a827adb669d482db88d96ff6c4b6c56c1d2107edb377a1def8cad2"
+    },
+    {
+      "file": "package.json",
+      "sha256": "3f4c4a37cb59492a77899c84430abcc912c01c47b1db21dae25333543a55dd72"
+    },
+    {
+      "file": "pnpm-lock.yaml",
+      "sha256": "47213a5ed82860cdfc801c64ccbf13dfee3308f92579a02e5d3e5b0f0fc61663"
+    },
+    {
+      "file": "src-tauri/src/call_detector.rs",
+      "sha256": "84cca4e72dbbf0db345cccbe757c0ce74b02c477b14584090ec9c15bb56d5507"
+    },
+    {
+      "file": "src-tauri/src/auto_record.rs",
+      "sha256": "23207aceade5a036ce567604e8df95a9352b6bced7c45f5432febebd95208842"
+    },
+    {
+      "file": "src-tauri/src/items/files.rs",
+      "sha256": "86552389c16638bf0bf47447847650a5a391ab455ff5902a32df92e173efd731"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "sha256": "35dd59346dd8a8d51d334db6b7d0cc4aeadd3d8ccdf809a1a44882a8896e2fbf"
+    },
+    {
+      "file": "src/features/notes/editorFocus.ts",
+      "sha256": "b6d4534b01872c96809bd711b99bc1d3a965e18ae83b86241b70eb355f7d535e"
+    },
+    {
+      "file": "src/features/board/boardDrag.ts",
+      "sha256": "88beff73b27086553427518e66065c516b3600bd38eac2390f498aca29d78cf1"
+    },
+    {
+      "file": "src/features/notes/useNoteShortcuts.ts",
+      "sha256": "ff0dcbfa2066e0ce840d324018cd6dcda787719fbe4f2a8fe8341c1a05cd224d"
+    },
+    {
+      "file": "src/features/agenda/calendar.ts",
+      "sha256": "2320b76c3c0ad640a5ccdb4d7d792c10ba857cc5741d779d7331de640f5a03fe"
+    },
+    {
+      "file": "src/features/meetings/fixtures.ts",
+      "sha256": "d35f19ccf6aa5e2c2c8432bab260fa5448e3eda206d6e7f7790ff843d35c191b"
+    },
+    {
+      "file": "src/features/meetings/slashCommand.ts",
+      "sha256": "b43da67379a61fe8cc9cae900321dfa0f1c6fc17a3d7b2dda27999c970a36113"
+    },
+    {
+      "file": "src-tauri/src/library/commands.rs",
+      "sha256": "da372a6ac0ac273741fd7fabd3daede2cdf3ae91e104dbb168f48a573678c3fd"
+    },
+    {
+      "file": "src-tauri/src/library/voices.rs",
+      "sha256": "5688c97ac7179f1dd1df17f1a430bcb0192be3ed053c445529758ac272f3905a"
+    },
+    {
+      "file": "Cargo.lock",
+      "sha256": "1cfeeabe9e70a0eb2ebd8ae1da4e7e7f1cee1146d7d9df0920936c6b3c3df73b"
+    }
+  ],
+  "settings": [
+    {
+      "section": "appearance",
+      "id": "theme",
+      "label": "Aparência / tema",
+      "recommendation": "Copiar valor; Restaurar Sistema; escolher tema pelos controles existentes",
+      "menus": [
+        "S01"
+      ]
+    },
+    {
+      "section": "appearance",
+      "id": "accent",
+      "label": "Aparência / destaque",
+      "recommendation": "Copiar nome/hex efetivo; Restaurar Tangerina",
+      "menus": [
+        "S01"
+      ]
+    },
+    {
+      "section": "appearance",
+      "id": "ambient",
+      "label": "Aparência / ambiente visual",
+      "recommendation": "Copiar Ligado/Desligado; Restaurar padrão declarado",
+      "menus": [
+        "S01"
+      ]
+    },
+    {
+      "section": "appearance",
+      "id": "fontSize",
+      "label": "Aparência / tamanho da fonte",
+      "recommendation": "Copiar valor; Restaurar 16; manter slider/teclado normal",
+      "menus": [
+        "S01"
+      ]
+    },
+    {
+      "section": "appearance",
+      "id": "contrast",
+      "label": "Aparência / contraste",
+      "recommendation": "Copiar valor; Restaurar 100%",
+      "menus": [
+        "S01"
+      ]
+    },
+    {
+      "section": "appearance",
+      "id": "fontSans",
+      "label": "Aparência / fonte de interface",
+      "recommendation": "Campo nativo; Copiar família; Restaurar sistema limpa só esse campo",
+      "menus": [
+        "S01"
+      ]
+    },
+    {
+      "section": "appearance",
+      "id": "fontMono",
+      "label": "Aparência / fonte mono",
+      "recommendation": "Campo nativo; Copiar família; Restaurar sistema limpa só esse campo",
+      "menus": [
+        "S01"
+      ]
+    },
+    {
+      "section": "appearance",
+      "id": "language",
+      "label": "Aparência / idioma",
+      "recommendation": "Copiar valor resolvido e preferência; Restaurar Automático",
+      "menus": [
+        "S01"
+      ]
+    },
+    {
+      "section": "shortcuts",
+      "id": "shortcut-new_note",
+      "label": "Atalhos / nova nota",
+      "recommendation": "Alterar; Restaurar padrão; Copiar combinação",
+      "menus": [
+        "S02"
+      ]
+    },
+    {
+      "section": "shortcuts",
+      "id": "shortcut-open_app",
+      "label": "Atalhos / abrir app",
+      "recommendation": "Alterar; Restaurar padrão; Copiar combinação",
+      "menus": [
+        "S02"
+      ]
+    },
+    {
+      "section": "shortcuts",
+      "id": "shortcut-agenda",
+      "label": "Atalhos / agenda",
+      "recommendation": "Alterar; Restaurar padrão; Copiar combinação",
+      "menus": [
+        "S02"
+      ]
+    },
+    {
+      "section": "shortcuts",
+      "id": "shortcut-meetings",
+      "label": "Atalhos / reuniões",
+      "recommendation": "Alterar; Restaurar padrão; Copiar combinação",
+      "menus": [
+        "S02"
+      ]
+    },
+    {
+      "section": "shortcuts",
+      "id": "shortcut-toggle_recording",
+      "label": "Atalhos / alternar gravação",
+      "recommendation": "Alterar; Restaurar padrão; Copiar combinação",
+      "menus": [
+        "S02"
+      ]
+    },
+    {
+      "section": "shortcuts",
+      "id": "shortcuts-all",
+      "label": "Atalhos / todos",
+      "recommendation": "Abrir lista; Copiar combinação da linha, sem alteração em atalho não configurável",
+      "menus": [
+        "S02"
+      ]
+    },
+    {
+      "section": "recording",
+      "id": "mic",
+      "label": "Gravação / microfone",
+      "recommendation": "Copiar nome; Atualizar dispositivos; Usar padrão do sistema quando permitido",
+      "menus": [
+        "S01",
+        "S03"
+      ]
+    },
+    {
+      "section": "recording",
+      "id": "output",
+      "label": "Gravação / saída",
+      "recommendation": "Copiar nome; Atualizar dispositivos; Usar padrão do sistema quando permitido",
+      "menus": [
+        "S01",
+        "S03"
+      ]
+    },
+    {
+      "section": "recording",
+      "id": "detection",
+      "label": "Gravação / detecção",
+      "recommendation": "Abrir configuração; Copiar estado; manter toggle explícito",
+      "menus": [
+        "S01"
+      ]
+    },
+    {
+      "section": "recording",
+      "id": "auto-record",
+      "label": "Gravação / gravar automaticamente",
+      "recommendation": "Copiar estado; manter toggle explícito e a regra de habilitar detecção",
+      "menus": [
+        "S01"
+      ]
+    },
+    {
+      "section": "recording",
+      "id": "auto-stop",
+      "label": "Gravação / parar com a chamada",
+      "recommendation": "Copiar estado; manter toggle explícito, sem afetar captura em andamento por mero menu",
+      "menus": [
+        "S01"
+      ]
+    },
+    {
+      "section": "transcription",
+      "id": "live",
+      "label": "Transcrição / ao vivo",
+      "recommendation": "Copiar estado; abrir controles existentes; distinguir de captura",
+      "menus": [
+        "S01"
+      ]
+    },
+    {
+      "section": "transcription",
+      "id": "live-backlog",
+      "label": "Transcrição / backlog",
+      "recommendation": "Copiar valor; Restaurar padrão declarado pelo backend",
+      "menus": [
+        "S01"
+      ]
+    },
+    {
+      "section": "transcription",
+      "id": "live-model",
+      "label": "Transcrição / modelo ao vivo",
+      "recommendation": "Copiar nome/estado; Abrir configuração; Baixar pelo botão existente, sem disparo implícito",
+      "menus": [
+        "S01",
+        "S03"
+      ]
+    },
+    {
+      "section": "transcription",
+      "id": "live-threads",
+      "label": "Transcrição / threads",
+      "recommendation": "Copiar valor; Restaurar padrão validado",
+      "menus": [
+        "S01"
+      ]
+    },
+    {
+      "section": "transcription",
+      "id": "transcriber",
+      "label": "Transcrição / transcritor",
+      "recommendation": "Copiar engine; seleção normal; sem “baixar modelo” se não houver fluxo nessa opção",
+      "menus": [
+        "S01",
+        "S03"
+      ]
+    },
+    {
+      "section": "transcription",
+      "id": "diarizer",
+      "label": "Transcrição / diarizador",
+      "recommendation": "Copiar engine; seleção normal; respeitar disponibilidade",
+      "menus": [
+        "S01",
+        "S03"
+      ]
+    },
+    {
+      "section": "calendar",
+      "id": "local-zone",
+      "label": "Calendário / fuso local",
+      "recommendation": "Copiar identificador e offset; Restaurar fuso do sistema",
+      "menus": [
+        "S01",
+        "S03"
+      ]
+    },
+    {
+      "section": "calendar",
+      "id": "time-zones",
+      "label": "Calendário / fusos extras",
+      "recommendation": "Por item: Copiar, Subir, Descer, Remover; sem alterar eventos",
+      "menus": [
+        "S01",
+        "S03"
+      ]
+    },
+    {
+      "section": "calendar",
+      "id": "directory-photos",
+      "label": "Calendário / fotos do diretório",
+      "recommendation": "Copiar estado; Abrir permissão/autorizar pelo fluxo atual; não pedir consentimento ao abrir menu",
+      "menus": [
+        "S01"
+      ]
+    },
+    {
+      "section": "integrations",
+      "id": "outlook",
+      "label": "Integrações / Outlook",
+      "recommendation": "Sincronizar; Abrir configuração; Reconectar se necessário; Desconectar pelo fluxo explícito",
+      "menus": [
+        "M09",
+        "S01"
+      ]
+    },
+    {
+      "section": "titles",
+      "id": "titles-target",
+      "label": "Títulos e resumos / destino",
+      "recommendation": "Campo/Select normal; Copiar destino; Restaurar só se houver padrão declarado",
+      "menus": [
+        "S01"
+      ]
+    },
+    {
+      "section": "titles",
+      "id": "titles-port",
+      "label": "Títulos e resumos / porta",
+      "recommendation": "Campo nativo; Copiar; Restaurar porta padrão pelo mesmo validador",
+      "menus": [
+        "S01"
+      ]
+    },
+    {
+      "section": "titles",
+      "id": "titles-model",
+      "label": "Títulos e resumos / modelo",
+      "recommendation": "Campo nativo; Copiar nome; não inventar catálogo remoto",
+      "menus": [
+        "S01"
+      ]
+    },
+    {
+      "section": "titles",
+      "id": "titles-test",
+      "label": "Títulos e resumos / teste",
+      "recommendation": "Copiar resultado; Testar pelo comando existente, consciente do endpoint configurado",
+      "menus": [
+        "S01"
+      ]
+    },
+    {
+      "section": "titles",
+      "id": "suggest-titles",
+      "label": "Títulos e resumos / sugerir títulos",
+      "recommendation": "Copiar estado; abrir configuração; toggle explícito",
+      "menus": [
+        "S01"
+      ]
+    },
+    {
+      "section": "titles",
+      "id": "summaries",
+      "label": "Títulos e resumos / resumos",
+      "recommendation": "Copiar estado; abrir configuração; toggle explícito",
+      "menus": [
+        "S01"
+      ]
+    },
+    {
+      "section": "storage",
+      "id": "vault",
+      "label": "Armazenamento / vault",
+      "recommendation": "Copiar caminho; Abrir pasta requer novo comando; trocar pelo formulário atual",
+      "menus": [
+        "S04"
+      ]
+    },
+    {
+      "section": "storage",
+      "id": "rebuild",
+      "label": "Armazenamento / reindexar",
+      "recommendation": "Abrir ação normal; Copiar resultado; sem reset ou exclusão de arquivos",
+      "menus": [
+        "S04"
+      ]
+    },
+    {
+      "section": "diagnostics",
+      "id": "diagnostics",
+      "label": "Diagnósticos / diagnóstico",
+      "recommendation": "Mostrar; Copiar texto exibido; Copiar caminho do log",
+      "menus": [
+        "S04"
+      ]
+    }
+  ],
+  "nativeSurfaces": [
+    {
+      "target": "window-chrome",
+      "source": "src/components/AppShell/WindowChrome.tsx",
+      "menus": [
+        "G01"
+      ],
+      "recommendation": "Ações de janela na região vazia; close oculta, Quit salva e encerra."
+    },
+    {
+      "target": "tray",
+      "source": "src-tauri/src/tray.rs",
+      "menus": [
+        "N01"
+      ],
+      "recommendation": "Preservar menu nativo existente e protocolo de saída."
+    },
+    {
+      "target": "system-notification",
+      "source": "src-tauri/src/call_detector.rs",
+      "menus": [
+        "N02"
+      ],
+      "recommendation": "Sem ações/clique registrados; preservar menu do sistema. Abrir reunião/app por notificação é recurso novo N."
+    },
+    {
+      "target": "native-file-and-folder-picker",
+      "source": "src/features/items/ItemFiles.tsx",
+      "menus": [
+        "N03"
+      ],
+      "recommendation": "Menu do seletor pertence ao sistema; app recebe apenas escolha confirmada."
+    },
+    {
+      "target": "webview-default-menu",
+      "source": "src-tauri/tauri.conf.json",
+      "menus": [
+        "N04"
+      ],
+      "recommendation": "Suprimir menu genérico nas áreas sem alvo; manter campos, seleção, mídia e UI ativa de biblioteca. Presença deriva de wry/WebView, sem gesto nativo executado."
+    }
+  ],
+  "editorBlocks": [
+    {
+      "type": "audio",
+      "menus": [
+        "E08"
+      ],
+      "recommendation": "Aplicar ações e condições do catálogo; seleção textual prevalece; respeitar schema e persistência do editor."
+    },
+    {
+      "type": "bulletListItem",
+      "menus": [
+        "E03"
+      ],
+      "recommendation": "Aplicar ações e condições do catálogo; seleção textual prevalece; respeitar schema e persistência do editor."
+    },
+    {
+      "type": "checkListItem",
+      "menus": [
+        "E03"
+      ],
+      "recommendation": "Aplicar ações e condições do catálogo; seleção textual prevalece; respeitar schema e persistência do editor."
+    },
+    {
+      "type": "codeBlock",
+      "menus": [
+        "E04"
+      ],
+      "recommendation": "Aplicar ações e condições do catálogo; seleção textual prevalece; respeitar schema e persistência do editor."
+    },
+    {
+      "type": "divider",
+      "menus": [
+        "E02"
+      ],
+      "recommendation": "Aplicar ações e condições do catálogo; seleção textual prevalece; respeitar schema e persistência do editor."
+    },
+    {
+      "type": "file",
+      "menus": [
+        "E07"
+      ],
+      "recommendation": "Aplicar ações e condições do catálogo; seleção textual prevalece; respeitar schema e persistência do editor."
+    },
+    {
+      "type": "heading",
+      "menus": [
+        "E02"
+      ],
+      "recommendation": "Aplicar ações e condições do catálogo; seleção textual prevalece; respeitar schema e persistência do editor."
+    },
+    {
+      "type": "image",
+      "menus": [
+        "E06"
+      ],
+      "recommendation": "Aplicar ações e condições do catálogo; seleção textual prevalece; respeitar schema e persistência do editor."
+    },
+    {
+      "type": "numberedListItem",
+      "menus": [
+        "E03"
+      ],
+      "recommendation": "Aplicar ações e condições do catálogo; seleção textual prevalece; respeitar schema e persistência do editor."
+    },
+    {
+      "type": "paragraph",
+      "menus": [
+        "E02"
+      ],
+      "recommendation": "Aplicar ações e condições do catálogo; seleção textual prevalece; respeitar schema e persistência do editor."
+    },
+    {
+      "type": "quote",
+      "menus": [
+        "E02"
+      ],
+      "recommendation": "Aplicar ações e condições do catálogo; seleção textual prevalece; respeitar schema e persistência do editor."
+    },
+    {
+      "type": "table",
+      "menus": [
+        "E05"
+      ],
+      "recommendation": "Aplicar ações e condições do catálogo; seleção textual prevalece; respeitar schema e persistência do editor."
+    },
+    {
+      "type": "toggleListItem",
+      "menus": [
+        "E03"
+      ],
+      "recommendation": "Aplicar ações e condições do catálogo; seleção textual prevalece; respeitar schema e persistência do editor."
+    },
+    {
+      "type": "video",
+      "menus": [
+        "E08"
+      ],
+      "recommendation": "Aplicar ações e condições do catálogo; seleção textual prevalece; respeitar schema e persistência do editor."
+    },
+    {
+      "type": "meeting",
+      "menus": [
+        "E09",
+        "Z00"
+      ],
+      "recommendation": "Fixture importado no schema; não é recurso funcional/persistente nem tem reunião real para abrir."
+    }
+  ],
+  "routes": [
+    {
+      "path": "/",
+      "recommendation": "Hoje: objetos de reunião/nota/quadro e estatísticas por período."
+    },
+    {
+      "path": "/workspace",
+      "recommendation": "Quadro: resolver fundo, item, área, aresta e gaveta."
+    },
+    {
+      "path": "/workspace/$noteId",
+      "recommendation": "Nota no Workspace com seleção, edição e recuperação."
+    },
+    {
+      "path": "/meetings",
+      "recommendation": "Calendário dia/semana/mês/lista com estados de reunião."
+    },
+    {
+      "path": "/meetings/$sessionId",
+      "recommendation": "Detalhe: objetos específicos prevalecem sobre a reunião."
+    },
+    {
+      "path": "/people",
+      "recommendation": "Lista e detalhe da pessoa, amostras, memória e reuniões recentes."
+    },
+    {
+      "path": "/settings/$section",
+      "recommendation": "Nove páginas; cada uma das 38 linhas tem recomendação própria."
+    },
+    {
+      "path": "/settings",
+      "recommendation": "Redireciona para a seção, sem superfície adicional."
+    },
+    {
+      "path": "/home",
+      "recommendation": "Rotas legadas redirecionam; herdam comportamento do destino, sem menus independentes."
+    },
+    {
+      "path": "/notes",
+      "recommendation": "Rotas legadas redirecionam; herdam comportamento do destino, sem menus independentes."
+    },
+    {
+      "path": "/notes/$noteId",
+      "recommendation": "Rotas legadas redirecionam; herdam comportamento do destino, sem menus independentes."
+    },
+    {
+      "path": "/agenda",
+      "recommendation": "Rotas legadas redirecionam; herdam comportamento do destino, sem menus independentes."
+    },
+    {
+      "path": "/calendar",
+      "recommendation": "Rotas legadas redirecionam; herdam comportamento do destino, sem menus independentes."
+    },
+    {
+      "path": "/sessions/$sessionId",
+      "recommendation": "Rotas legadas redirecionam; herdam comportamento do destino, sem menus independentes."
+    }
+  ],
+  "librarySurfaces": [
+    {
+      "id": "L01",
+      "source": "node_modules/@blocknote/react/src/components/SideMenu/DragHandleMenu/DragHandleMenu.tsx",
+      "sha256": "7bd59bfe995ee40098c9078e838e26b554d9c0629b4a5f67d62f6119c459fa86",
+      "menus": [
+        "L01"
+      ],
+      "recommendation": "Conservar UI da biblioteca, impedir menu sobreposto e aplicar as condições de persistência/identidade descritas no catálogo."
+    },
+    {
+      "id": "L02",
+      "source": "node_modules/@blocknote/react/src/components/SuggestionMenu/getDefaultReactSlashMenuItems.tsx",
+      "sha256": "1578f709f79a8d6eb0973d07d089ab85d0cf5ca77c58ca3688549f9ec6e8e24d",
+      "menus": [
+        "L02"
+      ],
+      "recommendation": "Conservar UI da biblioteca, impedir menu sobreposto e aplicar as condições de persistência/identidade descritas no catálogo."
+    },
+    {
+      "id": "L03",
+      "source": "node_modules/@blocknote/react/src/components/FormattingToolbar/FormattingToolbar.tsx",
+      "sha256": "187efbc5afa180bededdf4e8115fdc702d26ef1a562cf98178ab0612ba4d3f2b",
+      "menus": [
+        "L03"
+      ],
+      "recommendation": "Conservar UI da biblioteca, impedir menu sobreposto e aplicar as condições de persistência/identidade descritas no catálogo."
+    },
+    {
+      "id": "L04",
+      "source": "node_modules/@blocknote/react/src/components/LinkToolbar/LinkToolbar.tsx",
+      "sha256": "8d378be10df1e614a97201e2c36120e32f3e2b186daefd072db85e90f45580df",
+      "menus": [
+        "L04"
+      ],
+      "recommendation": "Conservar UI da biblioteca, impedir menu sobreposto e aplicar as condições de persistência/identidade descritas no catálogo."
+    },
+    {
+      "id": "L05",
+      "source": "node_modules/@blocknote/react/src/components/TableHandles/TableHandleMenu/TableHandleMenu.tsx",
+      "sha256": "5f948542a34cff184fdd2c27184a456340ddc8699dcc798a7cc51d22681164fc",
+      "menus": [
+        "L05"
+      ],
+      "recommendation": "Conservar UI da biblioteca, impedir menu sobreposto e aplicar as condições de persistência/identidade descritas no catálogo."
+    },
+    {
+      "id": "L06",
+      "source": "node_modules/@blocknote/react/src/components/FilePanel/FilePanel.tsx",
+      "sha256": "d8ec16c02623e11153b9dfc40bd8034ceca28f844a06cbe20f3e284e35555cea",
+      "menus": [
+        "L06"
+      ],
+      "recommendation": "Conservar UI da biblioteca, impedir menu sobreposto e aplicar as condições de persistência/identidade descritas no catálogo."
+    },
+    {
+      "id": "L07",
+      "source": "node_modules/@blocknote/react/src/components/SuggestionMenu/GridSuggestionMenu/GridSuggestionMenu.tsx",
+      "sha256": "bfe7bcd14d520322c502c6b4f86b0995c2fcac5951053b86291158bb537a8a64",
+      "menus": [
+        "L07"
+      ],
+      "recommendation": "Conservar UI da biblioteca, impedir menu sobreposto e aplicar as condições de persistência/identidade descritas no catálogo."
+    },
+    {
+      "id": "L08",
+      "source": "node_modules/@xyflow/react/dist/esm/index.mjs",
+      "sha256": "f3dbde0ca152903c841ca95fe40360fea3f4cee9589adcfd01d3a9bc08b4c955",
+      "menus": [
+        "L08"
+      ],
+      "recommendation": "Conservar UI da biblioteca, impedir menu sobreposto e aplicar as condições de persistência/identidade descritas no catálogo."
+    },
+    {
+      "id": "L09",
+      "source": "src/components/ui/Select.tsx",
+      "sha256": "9a8d25ce4d3a4f9aa00bd65d1f4e00b081465fbdb29291bbef8e53b376936650",
+      "menus": [
+        "L09"
+      ],
+      "recommendation": "Conservar UI da biblioteca, impedir menu sobreposto e aplicar as condições de persistência/identidade descritas no catálogo."
+    }
+  ],
+  "dependencyEvidence": [
+    {
+      "file": "node_modules/@blocknote/core/src/blocks/defaultBlocks.ts",
+      "sha256": "8376f26cfaefd23eadfc01e0c93bfc261be88eb2a390cac76bcdb484714500ce"
+    },
+    {
+      "file": "node_modules/@blocknote/react/src/editor/BlockNoteDefaultUI.tsx",
+      "sha256": "40c843fabcb4421e9bfb8dfbc12af47cfa4b7d4930d8cf2f4693d2ad2410135f"
+    },
+    {
+      "file": "node_modules/@blocknote/core/src/api/exporters/markdown/markdownExporter.ts",
+      "sha256": "1d26605ec3444827c756be6c362ae8d43f08cdaab80289c0463e2219c6eb50e3"
+    }
+  ],
+  "review": {
+    "reviewedHead": "52e8f61e389458d50c137eede3de244457d5abdc",
+    "model": "claude-opus-5-5",
+    "provider": "Claude Personal",
+    "findings": 14,
+    "resolution": "Accepted and corrected by author after source verification; no second independent review. Reviewer sampled high-risk recommendations, not every component line.",
+    "runtimeValidation": "No real context-menu gestures executed; isolated BlockNote Markdown round-trip confirmed loss of paragraph color/alignment and image caption ownership."
+  }
+}

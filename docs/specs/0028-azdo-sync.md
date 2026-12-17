@@ -1,6 +1,5 @@
 # Spec 0028: Azure DevOps sync
 
-- **Status:** draft
 - **Phase:** F3
 - **Owner:** Rodolfo
 - **Depends on:** —

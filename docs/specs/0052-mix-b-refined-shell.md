@@ -1,6 +1,6 @@
 # Spec 0052 — Mix B Refined shell (ChromeBar + StatusBar + always-visible AI rail)
 
-Status: implemented (2026-04-21)
+Replaced by: 0096
 Depends on: 0039 (URL routing), 0043 (command palette), 0051 (AI panel)
 
 ## Motivation

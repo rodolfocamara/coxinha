@@ -36,7 +36,6 @@ pub struct AppState {
     pub transcriber: Arc<dyn Transcriber>,
     pub diarizer: Arc<dyn Diarizer>,
     pub summarizer: Arc<Summarizer>,
-    pub active_calls: Vec<ActiveCall>,
 }
 
 impl AppState {
@@ -110,7 +109,6 @@ impl AppState {
             transcriber,
             diarizer,
             summarizer,
-            active_calls: Vec::new(),
         })
     }
 
@@ -141,7 +139,10 @@ impl AppState {
 
 /// Resolves the vault root. `COXINHA_VAULT` wins when set — used by
 /// the boot smoke test to keep runs off the user's real home folder.
-fn default_vault_root() -> Result<PathBuf> {
+pub(crate) fn default_vault_root() -> Result<PathBuf> {
+    if let Some(profile) = crate::app_paths::TestProfile::from_env()? {
+        return Ok(profile.vault());
+    }
     if let Some(custom) = std::env::var_os("COXINHA_VAULT") {
         return Ok(PathBuf::from(custom));
     }

@@ -1,6 +1,5 @@
 # Spec 0034: Long-term memories
 
-- **Status:** draft
 - **Phase:** F4
 - **Owner:** Rodolfo
 - **Depends on:** spec 0032

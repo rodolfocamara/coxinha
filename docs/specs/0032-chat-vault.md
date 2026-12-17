@@ -1,6 +1,5 @@
 # Spec 0032: Chat with the vault
 
-- **Status:** draft
 - **Phase:** F4
 - **Owner:** Rodolfo
 - **Depends on:** spec 0030, spec 0031

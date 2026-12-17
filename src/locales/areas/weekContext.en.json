@@ -1,0 +1,83 @@
+{
+  "weekContext": {
+    "title": "What happened this week?",
+    "lede": "Tell, paste your notes or attach files. Coxinha turns them into activities, people and a note for the week, and you review before saving.",
+    "skip": "Skip",
+    "organize": "Organize",
+    "organizing": "Organizing…",
+    "entry": "Tell about the week",
+    "entryHint": "Bring open items, people and notes from text or a file.",
+    "open": "Open",
+    "palette": "What happened this week",
+    "text": {
+      "label": "Your week",
+      "hint": "Prose, lists, Markdown tables. Dates like 12/07, Friday or tomorrow become due dates.",
+      "placeholder": "E.g.: Meeting with Ana about the dashboard; she will send the numbers by Friday.\n- [ ] Review the supplier contract"
+    },
+    "file": {
+      "attach": "Attach file",
+      "formats": "Accepts {{formats}}, up to 1 MB each.",
+      "heading": "File: {{name}}",
+      "type": "{{name}}: unsupported format. Use .md, .markdown or .txt.",
+      "size": "{{name}}: larger than 1 MB."
+    },
+    "model": {
+      "use": "Use the model on {{target}} to understand prose",
+      "privacy": "The text goes to that computer over SSH, this time only.",
+      "failed": "The model did not answer; the list below comes from the local reading only."
+    },
+    "review": {
+      "lede": "Review what was found. Only checked items are saved.",
+      "activities_one": "{{count}} activity",
+      "activities_other": "{{count}} activities",
+      "people_one": "{{count}} person",
+      "people_other": "{{count}} people",
+      "note": "Week note",
+      "noteTitle": "Note title",
+      "keepOriginal": "Keep the original text in the note",
+      "noActivities": "No activities found.",
+      "noPeople": "No people found.",
+      "noContext": "No meeting or topic",
+      "groupCount_one": "({{count}})",
+      "groupCount_other": "({{count}})",
+      "all": "Include all",
+      "none": "None",
+      "include": "Include: {{title}}",
+      "includePerson": "Include person: {{name}}",
+      "title": "Title",
+      "owner": "Owner",
+      "ownerPlaceholder": "Owner",
+      "due": "Due",
+      "meeting": "Meeting",
+      "noMeeting": "No meeting",
+      "personName": "Name",
+      "existing": "already added",
+      "fromModel": "from the model"
+    },
+    "discard": "Discard",
+    "back": "Back",
+    "save_one": "Save {{count}} item",
+    "save_other": "Save {{count}} items",
+    "saving": "Saving…",
+    "saveFailed": "Part was not saved. What was saved stays; try again for the rest.",
+    "weekTitle": "Week of {{start}} to {{end}}",
+    "areaLabel": "Week of {{start}}",
+    "consent": "Mentioned by you in the week's account",
+    "note": {
+      "owner": "Owner",
+      "due": "Due",
+      "meeting": "Meeting",
+      "from": "From the week's account: {{title}}",
+      "activities": "Activities",
+      "people": "People",
+      "original": "Original text"
+    },
+    "done": {
+      "lede": "Done. Everything is in the Workspace and in People.",
+      "summary": "Saved {{activities}} activities, {{people}} new people and {{links}} meeting links, plus the week note.",
+      "people": "See people",
+      "workspace": "Open the Workspace",
+      "home": "Go to Today"
+    }
+  }
+}

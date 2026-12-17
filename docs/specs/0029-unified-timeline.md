@@ -1,6 +1,6 @@
 # Spec 0029: Unified daily timeline
 
-- **Status:** draft
+- **Replaced by:** 0096
 - **Phase:** F3
 - **Owner:** Rodolfo
 - **Depends on:** 0005, 0026, 0027, 0028

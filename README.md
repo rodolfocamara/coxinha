@@ -96,7 +96,7 @@ Two invariants survive across every phase:
   can reject a memory; nothing in the app can reject a note the
   user actually wrote.
 
-The memory layer arrives in F4 (see [roadmap](./docs/roadmap.md)),
+The memory layer arrives in F4 (see [phases](./docs/specs/README.md#phases)),
 drawing from projects in the Hindsight / memory-palace space:
 extract structured facts from the knowledge corpus, keep them
 linked to their source documents, and surface them as hints on the
@@ -178,8 +178,7 @@ binary must be built on Windows (WebView2, WASAPI). Workflow:
 - [docs/architecture/decisions/](./docs/architecture/decisions/) — ADRs (one per choice)
 - [docs/architecture/conventions.md](./docs/architecture/conventions.md) — code style
 - [docs/specs/](./docs/specs/) — spec-driven design, one feature per file
-- [docs/roadmap.md](./docs/roadmap.md) — phases F1–F5
-- [docs/status.md](./docs/status.md) — current skeleton state
+- [Issues](https://github.com/rodolfocamara/coxinha/issues) — what is left to do
 - [docs/lessons.md](./docs/lessons.md) — lessons learned
 - [CONTRIBUTING.md](./CONTRIBUTING.md) — branch, commit, and PR conventions
 - [CLAUDE.md](./CLAUDE.md) — minimum context for Claude Code

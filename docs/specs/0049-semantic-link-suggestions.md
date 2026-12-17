@@ -1,6 +1,5 @@
 # Spec 0049: Semantic link suggestions
 
-- **Status:** draft
 - **Phase:** F4 (depends on embeddings)
 - **Owner:** Rodolfo
 - **Depends on:** spec 0030 (embeddings), spec 0013 (wiki-links)

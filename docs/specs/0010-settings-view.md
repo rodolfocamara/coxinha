@@ -1,6 +1,6 @@
 # Spec 0010: Settings view UI
 
-- **Status:** in-progress (Vault + Rebuild + Appearance→theme + Shortcuts→read-only shipped)
+- **Replaced by:** 0125, 0128, 0129
 - **Phase:** F1
 - **Owner:** Rodolfo
 - **Depends on:** —

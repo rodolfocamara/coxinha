@@ -1,6 +1,6 @@
 # Spec 0042: UX polish — shortcut, empty state, UI primitives
 
-- **Status:** draft
+- **Replaced by:** 0095, 0096, 0128
 - **Phase:** F1 (incremental housekeeping; can land before or
   after spec 0041 but most naturally alongside spec 0039)
 - **Owner:** Rodolfo

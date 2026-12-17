@@ -1,6 +1,11 @@
 # Spec 0007: Recording & call detection
 
-- **Status:** draft
+> Emenda 2026-10-17: ADR-0018 e spec 0058 prevalecem no domínio de reuniões.
+> Linux+Windows, biblioteca independente de notas, trilhas originais separadas,
+> core sem Tauri, bancos canônicos separados e identidade apenas confirmada.
+> Regras anteriores conflitantes permanecem abaixo como histórico, sem vigência.
+
+
 - **Phase:** F1
 - **Owner:** Rodolfo
 - **Depends on:** spec 0002 (testing baseline), spec 0003 (cold-start benchmarks)

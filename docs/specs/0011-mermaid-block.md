@@ -1,6 +1,5 @@
 # Spec 0011: Mermaid block
 
-- **Status:** draft
 - **Phase:** F1.5
 - **Owner:** Rodolfo
 - **Depends on:** spec 0005

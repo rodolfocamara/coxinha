@@ -1,6 +1,5 @@
 # Spec 0015: Vault import
 
-- **Status:** draft
 - **Phase:** F1.5
 - **Owner:** Rodolfo
 - **Depends on:** spec 0005 (notes, daily, search)

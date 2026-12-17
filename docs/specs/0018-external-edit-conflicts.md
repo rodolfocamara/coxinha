@@ -1,6 +1,5 @@
 # Spec 0018: External edit conflict resolution
 
-- **Status:** draft
 - **Phase:** F1.5
 - **Owner:** Rodolfo
 - **Depends on:** spec 0005 (notes)

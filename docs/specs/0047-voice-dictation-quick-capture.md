@@ -1,6 +1,5 @@
 # Spec 0047: Voice dictation in Quick Capture
 
-- **Status:** draft
 - **Phase:** F2 (depends on transcriber ready)
 - **Owner:** Rodolfo
 - **Depends on:** spec 0038 (embedded dictation), spec 0007

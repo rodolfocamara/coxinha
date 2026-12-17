@@ -1,6 +1,5 @@
 # Spec 0050: Universal slash menu (commands beyond blocks)
 
-- **Status:** draft
 - **Phase:** F2 (after command registry from spec 0043 lands)
 - **Owner:** Rodolfo
 - **Depends on:** spec 0043 (command palette + command

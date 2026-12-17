@@ -1,6 +1,6 @@
 # Spec 0009: Meetings list view
 
-- **Status:** in-progress
+- **Replaced by:** 0096, 0107, 0109, 0126
 - **Phase:** F1
 - **Owner:** Rodolfo
 - **Depends on:** spec 0007 (recording), spec 0008 (meeting pipeline)

@@ -7,6 +7,638 @@
 
 
 export const commands = {
+async calendarStatus() : Promise<Result<Snapshot, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("calendar_status") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async calendarBegin(clientId: string, tenant: string, directoryPhotos: boolean) : Promise<Result<Authorization, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("calendar_begin", { clientId, tenant, directoryPhotos }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Turning the switch off: stops requests and deletes every photo.
+ */
+async directoryPhotosDisable() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("directory_photos_disable") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async calendarComplete(id: string) : Promise<Result<Snapshot, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("calendar_complete", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async calendarCancel(id: string | null) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("calendar_cancel", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async calendarSync() : Promise<Result<Snapshot, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("calendar_sync") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async calendarDisconnect() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("calendar_disconnect") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async calendarSetCategories(eventId: string, categories: string[]) : Promise<Result<Snapshot, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("calendar_set_categories", { eventId, categories }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async calendarCreateEvent(subject: string, startsAt: string, endsAt: string, transactionId: string) : Promise<Result<Snapshot, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("calendar_create_event", { subject, startsAt, endsAt, transactionId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The window names the event, never a URL; the cached one is checked again here.
+ */
+async calendarOpenLink(eventId: string, link: EventLink) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("calendar_open_link", { eventId, link }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async calendarRespond(eventId: string, request: ResponseRequest) : Promise<Result<Snapshot, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("calendar_respond", { eventId, request }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async boardLoad() : Promise<Result<Board, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("board_load") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async boardSave(board: Board) : Promise<Result<Board, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("board_save", { board }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Export only inside the current vault; no arbitrary filesystem capability is granted.
+ */
+async boardExportRecovery(board: Board) : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("board_export_recovery", { board }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async boardAgentsLoad() : Promise<Result<AgentStatus, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("board_agents_load") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Spec 0140 P3: the owner clears a suggestion; the note and the card stay.
+ */
+async boardAgentsClear(noteId: string) : Promise<Result<AgentStatus, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("board_agents_clear", { noteId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Opens the thread or the PR of an entry, checking the scheme again.
+ */
+async boardAgentsOpen(noteId: string, target: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("board_agents_open", { noteId, target }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Cheap change check for the open Workspace and Today (spec 0140 P3).
+ */
+async boardRevisions() : Promise<Result<Revisions, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("board_revisions") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async itemsList(item: ItemRef) : Promise<Result<ItemFiles, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("items_list", { item }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async itemsInclude(item: ItemRef, paths: string[]) : Promise<Result<ItemFiles, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("items_include", { item, paths }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async itemsReference(item: ItemRef, target: string, label: string | null) : Promise<Result<ItemFiles, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("items_reference", { item, target, label }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async itemsRemoveReference(item: ItemRef, target: string) : Promise<Result<ItemFiles, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("items_remove_reference", { item, target }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async itemsRemoveFile(item: ItemRef, name: string) : Promise<Result<ItemFiles, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("items_remove_file", { item, name }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async itemsOpen(item: ItemRef, target: OpenTarget) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("items_open", { item, target }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async itemsReveal(item: ItemRef) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("items_reveal", { item }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async linksList(session: string | null, note: string | null) : Promise<Result<Link[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("links_list", { session, note }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async linksAdd(session: string, note: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("links_add", { session, note }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async linksRemove(session: string, note: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("links_remove", { session, note }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async desktopDiagnostic(category: string, line: number | null, column: number | null) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("desktop_diagnostic", { category, line, column }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async desktopDiagnosticInfo() : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("desktop_diagnostic_info") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async desktopFlushResult(requestId: string, success: boolean, reason: string | null) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("desktop_flush_result", { requestId, success, reason }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async desktopFlushStarted(requestId: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("desktop_flush_started", { requestId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async desktopRecoveryResponse(requestId: string, recoveryId: string, action: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("desktop_recovery_response", { requestId, recoveryId, action }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryImportAudio(title: string, path: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_import_audio", { title, path }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryRecognition(job: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_recognition", { job }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryEnrollmentCandidates(job: string, track: string, speaker: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_enrollment_candidates", { job, track, speaker }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryEnrollSelectedTurns(job: string, track: string, speaker: string, assignmentId: string, personId: string, expectedAssignmentRevision: number, turnIds: string[], humanOrigin: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_enroll_selected_turns", { job, track, speaker, assignmentId, personId, expectedAssignmentRevision, turnIds, humanOrigin }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryVoiceProfiles() : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_voice_profiles") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryVoiceProfilesPage(cursor: string | null, limit: number | null) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_voice_profiles_page", { cursor, limit }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryPersonSamplesPage(personId: string, cursor: string | null, limit: number | null) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_person_samples_page", { personId, cursor, limit }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryPersonSamples(personId: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_person_samples", { personId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryRevokeVoiceSample(personId: string, sampleId: string, humanOrigin: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_revoke_voice_sample", { personId, sampleId, humanOrigin }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryVoiceComparison(job: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_voice_comparison", { job }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryRejectSpeaker(job: string, speaker: string, humanOrigin: string, track: string | null) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_reject_speaker", { job, speaker, humanOrigin, track }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryRetryVoice(assignmentId: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_retry_voice", { assignmentId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryForgetVoice(personId: string, humanOrigin: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_forget_voice", { personId, humanOrigin }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryRememberVoice(personId: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_remember_voice", { personId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryVoiceMemory(personId: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_voice_memory", { personId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async librarySpeakerLevels(job: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_speaker_levels", { job }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryParticipantContext(meetingId: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_participant_context", { meetingId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async librarySetParticipantContext(meetingId: string, participants: JsonValue) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_set_participant_context", { meetingId, participants }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async librarySessions() : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_sessions") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryDeleteLocalSessions(ids: string[]) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_delete_local_sessions", { ids }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async librarySession(sessionId: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_session", { sessionId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryCreateSession(input: JsonValue) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_create_session", { input }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryUpdateSession(sessionId: string, input: JsonValue) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_update_session", { sessionId, input }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryEnsurePersonalNote(sessionId: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_ensure_personal_note", { sessionId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryStartSession(sessionId: string, micSource: string, outputSource: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_start_session", { sessionId, micSource, outputSource }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryList() : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_list") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async librarySources() : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_sources") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryStart(title: string, micSource: string, outputSource: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_start", { title, micSource, outputSource }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryStatus() : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_status") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryPause(paused: boolean) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_pause", { paused }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryStop() : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_stop") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryDetail(meetingId: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_detail", { meetingId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryRecover(meetingId: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_recover", { meetingId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryProcess(meetingId: string, config: JsonValue) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_process", { meetingId, config }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryProcessing(meetingId: string, jobId: string | null) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_processing", { meetingId, jobId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryCreatePerson(name: string, consentOrigin: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_create_person", { name, consentOrigin }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Spec 0110 P4: people from the calendar, only the names nobody has yet.
+ */
+async libraryImportPeople(names: string[], consentOrigin: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_import_people", { names, consentOrigin }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Who has a photo. Invitee lists match by name, like the speaker names (spec 0102).
+ */
+async personPhotoIndex() : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("person_photo_index") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async personPhoto(personId: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("person_photo", { personId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async directoryPhotosStatus() : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("directory_photos_status") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryConfirmSpeaker(job: string, speaker: string, personId: string, humanOrigin: string, enroll: boolean | null, track: string | null) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_confirm_speaker", { job, speaker, personId, humanOrigin, enroll, track }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryRevokeAssignment(assignmentId: string, humanOrigin: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_revoke_assignment", { assignmentId, humanOrigin }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryEditSegment(meetingId: string, target: string, body: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_edit_segment", { meetingId, target, body }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async createNote(title: string, content: string) : Promise<Result<Note, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("create_note", { title, content }) };
@@ -26,6 +658,17 @@ async updateNote(id: string, content: string) : Promise<Result<Note, string>> {
 async deleteNote(id: string) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("delete_note", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Spec 0112 P3: a deleted note goes to `.coxinha/trash/`; this brings it back.
+ */
+async restoreNote(id: string) : Promise<Result<Note, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("restore_note", { id }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -109,9 +752,262 @@ async summarizeMeeting(id: string) : Promise<Result<string, string>> {
     else return { status: "error", error: e  as any };
 }
 },
-async getActiveCalls() : Promise<Result<ActiveCall[], string>> {
+async setCallDetectionEnabled(enabled: boolean) : Promise<Result<DetectionStatus, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("get_active_calls") };
+    return { status: "ok", data: await TAURI_INVOKE("set_call_detection_enabled", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async callDetectionStatus(legacyEnabled: boolean | null) : Promise<Result<DetectionStatus, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("call_detection_status", { legacyEnabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async autoRecordStatus() : Promise<AutoRecordStatus> {
+    return await TAURI_INVOKE("auto_record_status");
+},
+async setAutoRecord(settings: SettingsUpdate) : Promise<Result<AutoRecordStatus, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_auto_record", { settings }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * "Continuar gravando": the end of the followed calls no longer stops it.
+ */
+async autoRecordKeep() : Promise<AutoRecordStatus> {
+    return await TAURI_INVOKE("auto_record_keep");
+},
+async autoRecordAcknowledge() : Promise<AutoRecordStatus> {
+    return await TAURI_INVOKE("auto_record_acknowledge");
+},
+async autoRecordFollow(call: ActiveCall) : Promise<Result<AutoRecordStatus, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("auto_record_follow", { call }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async liveSettings() : Promise<Result<LiveSettings, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("live_settings") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async setLiveSettings(settings: LiveSettings) : Promise<Result<LiveSettings, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_live_settings", { settings }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async audioRetentionSettings() : Promise<AudioRetentionSettings> {
+    return await TAURI_INVOKE("audio_retention_settings");
+},
+async setAudioRetentionSettings(settings: AudioRetentionSettings) : Promise<Result<AudioRetentionSettings, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_audio_retention_settings", { settings }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryKeepAudio(meetingId: string, keep: boolean) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_keep_audio", { meetingId, keep }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryCalendarMatches() : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_calendar_matches") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async universalSearch(query: string, limit: number | null) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("universal_search", { query, limit }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryResolveCalendarMatch(sessionId: string, eventId: string, accept: boolean) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_resolve_calendar_match", { sessionId, eventId, accept }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async speechModelDownload() : Promise<Result<LiveSettings, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("speech_model_download") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The bundled speaker models over the live transcript, for manual processing.
+ */
+async speechDefaultProcessingConfig() : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("speech_default_processing_config") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryLiveTranscript(meetingId: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_live_transcript", { meetingId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Strip status: the shared snapshot only, no file reads (polled with capture).
+ */
+async libraryLiveStatus() : Promise<JsonValue> {
+    return await TAURI_INVOKE("library_live_status");
+},
+async libraryLivePause(paused: boolean) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_live_pause", { paused }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryLiveResume(meetingId: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_live_resume", { meetingId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async titleLlmSettings() : Promise<Result<TitleLlmSettings, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("title_llm_settings") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async setTitleLlmSettings(settings: TitleLlmSettings) : Promise<Result<TitleLlmSettings, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_title_llm_settings", { settings }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * "Testar": a fixed synthetic excerpt, never meeting content.
+ */
+async titleLlmTest(settings: TitleLlmSettings) : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("title_llm_test", { settings }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryTitleSuggestion(meetingId: string) : Promise<Result<TitleSuggestion | null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_title_suggestion", { meetingId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * "Desfazer": back to the placeholder, and no later suggestion is applied.
+ */
+async libraryDismissTitleSuggestion(meetingId: string) : Promise<Result<TitleSuggestion | null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_dismiss_title_suggestion", { meetingId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryMeetingSummary(meetingId: string) : Promise<Result<MeetingSummary | null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_meeting_summary", { meetingId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * "Gerar resumo" / "Gerar de novo": same opt-in as the loop.
+ */
+async librarySummarize(meetingId: string) : Promise<Result<MeetingSummary, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_summarize", { meetingId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async weekContextStatus() : Promise<Result<WeekContextStatus, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("week_context_status") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async weekContextMarkOffered() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("week_context_mark_offered") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Runs only when the title model is on; the frontend asks only after the
+ * person checked the option in this run.
+ */
+async weekContextModelExtract(text: string, today: string) : Promise<Result<ModelExtraction, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("week_context_model_extract", { text, today }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryMeetingSignals() : Promise<Result<SignalsReport, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_meeting_signals") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async librarySetMeetingMark(sessionId: string, mark: Mark | null) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_set_meeting_mark", { sessionId, mark }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -136,6 +1032,22 @@ async getConfig() : Promise<Result<AppConfig, string>> {
 async updateConfig(config: AppConfig) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("update_config", { config }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async shortcutStatus() : Promise<Result<ShortcutReport, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("shortcut_status") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async setShortcut(action: ShortcutAction, chord: string) : Promise<Result<ShortcutChange, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_shortcut", { action, chord }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -217,16 +1129,18 @@ async listNotesByTag(tag: string) : Promise<Result<Note[], string>> {
 
 
 export const events = __makeEvents__<{
-beforeQuit: BeforeQuit,
 callDetected: CallDetected,
+captureChanged: CaptureChanged,
 navigate: Navigate,
 recordingProgress: RecordingProgress,
+sessionsChanged: SessionsChanged,
 transcriptionProgress: TranscriptionProgress
 }>({
-beforeQuit: "before-quit",
 callDetected: "call-detected",
+captureChanged: "capture-changed",
 navigate: "navigate",
 recordingProgress: "recording-progress",
+sessionsChanged: "sessions-changed",
 transcriptionProgress: "transcription-progress"
 })
 
@@ -238,53 +1152,155 @@ transcriptionProgress: "transcription-progress"
 
 export type Accelerator = "cpu" | "cuda" | "directml" | "coreml"
 export type ActiveCall = { app_name: string; process_name: string; pid: number; is_browser: boolean; detected_at: string }
-export type AppConfig = { vault_path: string; 
+export type AgentEntry = { status: string; agent?: string | null; thread?: string | null; threadTitle?: string | null; pr?: string | null; note?: string | null; updatedAt: string }
+export type AgentStatus = { version: number; revision: number; entries: Partial<{ [key in string]: AgentEntry }> }
+export type AppConfig = { vault_path: string;
 /**
  * BCP-47 language tag (e.g. "en", "pt-BR"). Empty means "use OS default".
  */
 locale?: string; transcriber: TranscriberConfig; diarizer: DiarizerConfig; llm: LlmProvider; autostart: boolean; shortcuts: ShortcutsConfig }
+export type AttendeeKind = "required" | "optional" | "resource"
 /**
- * Broadcast from both shutdown paths (tray Quit today,
- * `window::close_for_quit` later). Components that hold
- * pending work (editor debounced saves, drafts, etc.) listen
- * and flush immediately — the host gives a ~600 ms window
- * before calling `app.exit(0)`.
+ * Apart from `attendees`, which is what participants and the CLI read: a
+ * response must never end up stored as a meeting's participant.
  */
-export type BeforeQuit = null
+export type AttendeeResponse = { name: string; email: string | null; response: Response | null; kind: AttendeeKind | null }
+export type AudioRetentionSettings = { enabled: boolean; days: number }
+export type Authorization = { id: string; url: string }
+/**
+ * The live capture and the calls it follows.
+ */
+export type AutoRecordBinding = {
+/**
+ * Set when automatic recording started the capture.
+ */
+sessionId: string | null; meetingId: string; calls: ActiveCall[]; keep: boolean }
+export type AutoRecordStatus = { settings: Settings; binding: AutoRecordBinding | null;
+/**
+ * Milliseconds until the pending automatic stop, if one is counting down.
+ */
+stopInMs: number | null; ended: EndedWithCall | null; prompt: Prompt | null }
+export type Board = { version: number; revision: number; items: Item[]; edges: Edge[] }
 export type CallDetected = { app_name: string; process_name: string }
+export type Candidate = { name: string; email: string | null }
+/**
+ * Live capture or processing state changed; payload-free signal to refetch `library_status`.
+ */
+export type CaptureChanged = { at_ms: number }
+export type Category = { name: string;
+/**
+ * Outlook colour preset 0–24; `None` when the category has no colour.
+ */
+preset: number | null }
+export type CategoryAccess = {
+/**
+ * `MailboxSettings.Read`: the master list and its colours.
+ */
+read: boolean;
+/**
+ * `Calendars.ReadWrite`: changing an event's categories.
+ */
+write: boolean }
+export type DetectionStatus = { enabled: boolean; supported: boolean; unavailable: boolean; calls: ActiveCall[] }
 export type DiarizerConfig = { engine: "none" } | { engine: "pyannote"; segmentation_model: string; embedding_model: string } | { engine: "speakrs"; model_dir: string; accelerator: Accelerator }
+export type Edge = { id: string; source: string; target: string }
+export type EndedWithCall = { meetingId: string; app: string }
+export type Event = { id: string; title: string; startsAt: string; endsAt: string; cancelled: boolean; allDay: boolean; attendees: Candidate[]; organizer?: Candidate | null; seriesMasterId?: string | null; eventType?: string | null; originalStart?: string | null; categories?: string[];
+/**
+ * The owner's own answer (spec 0124 P1).
+ */
+response?: Response | null; attendeeResponses?: AttendeeResponse[]; location?: string | null; joinUrl?: string | null; bodyPreview?: string | null; showAs?: ShowAs | null; isOrganizer?: boolean; webLink?: string | null;
+/**
+ * Spec 0130 P2; `None` in a cache from before it, which Graph's default reads as true.
+ */
+allowNewTimeProposals?: boolean | null; responseRequested?: boolean | null }
+export type EventLink = "join" | "outlook"
+export type FollowUps = {
+/**
+ * Activities linked to the meeting by the owner.
+ */
+linked: number;
+/**
+ * Bullets of the summary's actions section: suggestions, not tasks.
+ */
+actions: number }
+export type Item = { id: string; kind: string; x: number; y: number; width: number; height: number; color: string; label: string; progress?: number; parentId?: string | null; noteId: string | null; notePath: string | null }
+export type ItemFile = { name: string;
+/**
+ * Lowercase extension without the dot, empty when none.
+ */
+kind: string; bytes: number;
+/**
+ * RFC 3339; empty when the filesystem has no modification time.
+ */
+modified: string }
+export type ItemFiles = { folder: string | null; files: ItemFile[]; references: ItemReference[] }
+export type ItemKind = "meeting" | "activity"
+/**
+ * What the frontend knows about the item; the backend derives the name.
+ */
+export type ItemRef = { kind: ItemKind; id: string; title: string;
+/**
+ * `YYYY-MM-DD`, meetings only.
+ */
+date: string | null }
+export type ItemReference = { target: string; label: string | null; addedAt: string; isUrl: boolean; missing: boolean }
+export type JsonValue = null | boolean | number | string | JsonValue[] | Partial<{ [key in string]: JsonValue }>
+export type Link = { session: string; note: string; createdAt: string }
+export type LiveSettings = { enabled: boolean; modelPath: string; nThreads: number;
+/**
+ * Spec 0098: transcribe earlier recordings while idle, without a button.
+ */
+backlog: boolean }
 export type LlmProvider = { kind: "ollama"; endpoint: string; model: string } | { kind: "claude"; model: string } | { kind: "open_ai"; model: string } | { kind: "groq"; model: string } | { kind: "open_router"; model: string }
+export type Mark = "useful" | "notUseful"
 export type Meeting = { id: string; title: string; started_at: string; ended_at: string | null; duration_seconds: number | null; participants: string[]; recording_path: string | null; has_transcript: boolean; has_summary: boolean; source_app: string | null }
+export type MeetingSignals = { sessionId: string; transcript: boolean; speakers: SpeakerCounts; note: boolean; preparation: boolean; diagram: boolean; summary: boolean; followUps: FollowUps;
+/**
+ * Summary, follow-ups, diagram or a note. Never means useful.
+ */
+generatedContent: boolean; mark: Mark | null }
+export type MeetingSummary = { markdown: string; generatedAt: string }
+export type ModelActivity = { title: string; owner: string | null;
+/**
+ * `YYYY-MM-DD`; anything else is dropped.
+ */
+due: string | null; context: string | null }
+export type ModelExtraction = { activities: ModelActivity[]; people: string[] }
 export type Navigate = { route: Route }
 export type Note = { id: string; title: string; path: string; tags: string[]; created_at: string; updated_at: string }
 export type NoteContent = { note: Note; markdown: string }
-export type ObsidianVault = { 
+export type ObsidianVault = {
 /**
  * Stable id Obsidian itself assigns in `obsidian.json` — used
  * only to round-trip selections from the UI.
  */
-id: string; 
+id: string;
 /**
  * Folder name (leaf of `path`), shown in the Settings list.
  */
-name: string; 
+name: string;
 /**
  * Absolute filesystem path.
  */
-path: string; 
+path: string;
 /**
  * Last time Obsidian opened this vault, ms since epoch. `None`
  * when the config has no timestamp — some older installs omit
  * the field.
  */
-last_opened_ms: number | null; 
+last_opened_ms: number | null;
 /**
  * Whether `path` actually exists today. A `false` here means
  * Obsidian still lists the vault but the user deleted or moved
  * the folder.
  */
 exists: boolean }
-export type RebuildStats = { notes_indexed: number; links_indexed: number; 
+export type OpenTarget = { kind: "file"; name: string } | { kind: "reference"; target: string }
+export type Prompt = { meetingId: string; call: ActiveCall; reason: Reason }
+export type ProposedSlot = { startsAt: string; endsAt: string }
+export type Reason = "call" | "silence"
+export type RebuildStats = { notes_indexed: number; links_indexed: number;
 /**
  * Files the walker found but couldn't index (unreadable, invalid
  * UTF-8, symlink loop). Shown in the UI only when non-zero so
@@ -292,28 +1308,76 @@ export type RebuildStats = { notes_indexed: number; links_indexed: number;
  */
 notes_skipped: number }
 export type RecordingProgress = { meeting_id: string; duration_seconds: number; level_db: number }
+export type Response = "none" | "organizer" | "tentativelyAccepted" | "accepted" | "declined" | "notResponded"
+export type ResponseKind = "accept" | "tentative" | "decline"
+export type ResponseRequest = { kind: ResponseKind; scope: ResponseScope; comment?: string | null; notify: boolean; proposed?: ProposedSlot | null }
+export type ResponseScope = "occurrence" | "series"
+export type Revisions = { board: number; agents: number }
 /**
  * Routes the host can ask the frontend to navigate to. Kept as an
  * enum (not a string) so both sides share the same closed set — a
  * typo in tray/shortcut code becomes a compile error, not a silent
  * ignore in `App.tsx`.
  */
-export type Route = 
+export type Route =
 /**
  * Focus the main view and create a blank note.
  */
-"notes-new" | 
+"notes-new" |
 /**
  * Show the main window as-is (last active view).
  */
-"home" | "agenda" | "meetings" | "settings" | 
+"home" | "agenda" | "meetings" | "settings" |
 /**
  * Toggle recording — handled by the recorder, not a view.
  */
 "toggle-recording"
+/**
+ * Session rows changed outside an IPC mutation (a suggested title was applied).
+ */
+export type SessionsChanged = { at_ms: number }
+export type Settings = { enabled: boolean; detectionEnabled: boolean; stopWhenCallEnds: boolean; micSource: string | null; outputSource: string | null }
+/**
+ * Only fields the user changed, so an old device selection cannot re-enable recording.
+ */
+export type SettingsUpdate = { enabled?: boolean | null; stopWhenCallEnds?: boolean | null; micSource?: string | null; outputSource?: string | null }
+export type ShortcutAction = "new_note" | "open_app" | "agenda" | "meetings" | "toggle_recording"
+export type ShortcutChange = { ok: boolean; failure: ShortcutFailure | null; detail: string | null; report: ShortcutReport }
+/**
+ * `Taken` means the OS said another registration holds the chord.
+ */
+export type ShortcutFailure = "invalid" | "taken" | "duplicate" | "failed"
+export type ShortcutReport = { statuses: ShortcutStatus[]; wayland: boolean }
+export type ShortcutStatus = { action: ShortcutAction; chord: string; registered: boolean; failure: ShortcutFailure | null; detail: string | null;
+/**
+ * The desktop gives this chord to another app, where that can be read.
+ */
+conflict: string | null; lastFiredMs: number | null }
 export type ShortcutsConfig = { new_note: string; open_app: string; agenda: string; meetings: string; toggle_recording: string }
+export type ShowAs = "free" | "tentative" | "busy" | "oof" | "workingElsewhere" | "unknown"
+export type SignalsReport = {
+/**
+ * The opt-in of spec 0108: without it no meeting reaches Memory.
+ */
+summariesOn: boolean; sessions: MeetingSignals[] }
+export type Snapshot = { account: string | null; syncedAt: string | null; events: Event[];
+/**
+ * Outlook's master category list (spec 0103).
+ */
+categories?: Category[]; categoryAccess?: CategoryAccess }
+export type SpeakerCounts = { named: number; unnamed: number }
 export type TagCount = { tag: string; count: number }
-export type TranscriberConfig = 
+export type TitleLlmSettings = { enabled: boolean; sshTarget: string; remotePort: number; model: string;
+/**
+ * Spec 0108: whole transcripts go to the same endpoint, so it is its own opt-in.
+ */
+summaries: boolean }
+export type TitleSuggestion = { title: string; placeholder: string; sessionId: string; source: string; model: string; endpointHost: string; at: string; inputTokens: number;
+/**
+ * `first` (5 minutes) or `final` (after the drain).
+ */
+stage: string; applied: boolean; dismissed: boolean }
+export type TranscriberConfig =
 /**
  * No transcription engine. The app still records audio and
  * stores meetings — transcription commands return an explicit
@@ -324,6 +1388,15 @@ export type TranscriberConfig =
 export type Transcript = { meeting_id: string; language: string | null; segments: TranscriptSegment[] }
 export type TranscriptSegment = { start: number; end: number; text: string; speaker: string | null; confidence: number | null }
 export type TranscriptionProgress = { meeting_id: string; percent: number; message: string }
+export type WeekContextStatus = {
+/**
+ * The step already opened by itself once in this profile.
+ */
+offered: boolean;
+/**
+ * The title model's target while it is on; the step offers it per run.
+ */
+modelTarget: string | null }
 
 /** tauri-specta globals **/
 

@@ -1,6 +1,5 @@
 # Spec 0037: Obsidian vault adoption
 
-- **Status:** draft
 - **Phase:** F1.5
 - **Owner:** Rodolfo
 - **Depends on:** 0010 (Settings)

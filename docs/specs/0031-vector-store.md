@@ -1,6 +1,5 @@
 # Spec 0031: Embedded vector store
 
-- **Status:** draft
 - **Phase:** F4
 - **Owner:** Rodolfo
 - **Depends on:** spec 0030

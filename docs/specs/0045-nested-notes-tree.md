@@ -1,6 +1,6 @@
 # Spec 0045: Nested notes tree in the sidebar
 
-- **Status:** draft
+- **Dropped:** 0096 replaced the sidebar it changes
 - **Phase:** F1 (housekeeping, lands with or after spec 0041)
 - **Owner:** Rodolfo
 - **Depends on:** spec 0005 (notes), spec 0041 (workspaces),

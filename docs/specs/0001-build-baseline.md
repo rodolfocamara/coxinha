@@ -1,6 +1,5 @@
 # Spec 0001: Build & dependency baseline
 
-- **Status:** in-progress
 - **Phase:** F1
 - **Owner:** Rodolfo
 - **Depends on:** —

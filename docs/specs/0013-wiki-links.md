@@ -1,6 +1,5 @@
 # Spec 0013: Wiki-links `[[note]]`
 
-- **Status:** in-progress
 - **Phase:** F1.5
 - **Owner:** Rodolfo
 - **Depends on:** spec 0005

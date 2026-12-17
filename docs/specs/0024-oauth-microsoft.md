@@ -1,6 +1,5 @@
 # Spec 0024: Microsoft Graph OAuth
 
-- **Status:** draft
 - **Phase:** F3
 - **Owner:** Rodolfo
 - **Depends on:** —

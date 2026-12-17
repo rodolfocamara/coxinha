@@ -1,0 +1,29 @@
+{
+  "welcome": {
+    "title": "Welcome to Coxinha",
+    "lede": "Coxinha records your meetings, transcribes them on this computer and keeps what comes next in one place. Three steps get you going; each is optional.",
+    "demoAlt": "A short tour: today's agenda, the week's meetings, a meeting's summary and the activities board.",
+    "pause": "Pause demo",
+    "play": "Play demo",
+    "done": "done",
+    "hide": "Hide this welcome",
+    "week": {
+      "title": "Tell what happened this week",
+      "hint": "Paste notes or type freely; you review before anything is saved.",
+      "action": "Tell my week",
+      "again": "Open again"
+    },
+    "outlook": {
+      "title": "Connect Outlook",
+      "hint": "Your agenda and invitees, after you sign in in the browser.",
+      "waiting": "Finish signing in in the browser that opened.",
+      "action": "Connect"
+    },
+    "record": {
+      "title": "Record a meeting",
+      "hint": "Or press {{chord}} from anywhere, even with the window hidden.",
+      "action": "Record now",
+      "stop": "Stop recording"
+    }
+  }
+}
