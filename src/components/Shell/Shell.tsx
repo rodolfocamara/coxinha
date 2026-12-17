@@ -62,7 +62,7 @@ export function ShellFrame({
 
 /**
  * Persistent frame for every route (spec 0096 P2): recorder strip on top
- * (also the window title bar), labelled rail, one main view. Mounted once in
+ * (also the window title bar), icon rail, one main view. Mounted once in
  * the root layout so the rail indicator and the strip survive navigation.
  */
 export function Shell({ children }: { children: ReactNode }) {

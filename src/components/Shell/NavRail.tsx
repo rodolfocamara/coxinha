@@ -1,14 +1,25 @@
 import { useContextActions } from '../ui/ContextMenu';
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { useNavigate, useRouterState } from '@tanstack/react-router';
-import { CalendarDays, LayoutGrid, Mic, Search, Settings, Sun, Users } from 'lucide-react';
+import {
+  CalendarDays,
+  LayoutGrid,
+  Mic,
+  Search,
+  Settings,
+  Square,
+  Sun,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toggleCapture } from '../../features/capture/captureActions';
 import { useCaptureStore } from '../../features/capture/captureStore';
-import { formatChord, useSystemChord } from '../../lib/shortcuts';
+import { formatChord, shortcutAria, shortcutHint, useSystemChord } from '../../lib/shortcuts';
 import { prepareRouteTransition, setZoomOrigin, type TransitionKind } from '../../lib/motion';
 import { openSearch } from '../AppShell/SearchBar';
 import { useAppearanceLayout } from '../../lib/appearance/useAppearanceLayout';
+import './nav-rail.css';
 
 export type NavArea = 'hoje' | 'meetings' | 'workspace' | 'people' | 'settings';
 
@@ -66,12 +77,20 @@ export function NavRail() {
     const first = el.style.opacity !== '1';
     if (first) el.style.transition = 'none';
     el.style.opacity = '1';
-    el.style.height = `${target.offsetHeight}px`;
-    el.style.transform = `translateY(${target.offsetTop}px)`;
+    const align = () => {
+      el.style.transform = `translateY(${target.offsetTop}px)`;
+    };
+    align();
     if (first) {
       void el.offsetWidth;
       el.style.transition = '';
     }
+    // Settings follows the bottom of the rail, even without a route change.
+    if (current !== 'settings' || !el.parentElement || typeof ResizeObserver === 'undefined')
+      return;
+    const observer = new ResizeObserver(align);
+    observer.observe(el.parentElement);
+    return () => observer.disconnect();
   }, [current, layout]);
 
   const go = (area: NavArea) => {
@@ -93,49 +112,60 @@ export function NavRail() {
       },
     ];
   });
-  const item = (area: NavArea, icon: ReactNode, label: string) => (
+  const item = (area: NavArea, Icon: LucideIcon, label: string) => (
     <button
       type="button"
       ref={(el) => {
         items.current[area] = el;
       }}
       className="cx-nav-item"
+      aria-label={label}
       aria-current={current === area ? 'page' : undefined}
       onClick={() => go(area)}
     >
-      {icon}
-      {label}
+      <Icon size={20} aria-hidden="true" />
     </button>
   );
 
   return (
     <nav {...context} className="cx-nav" aria-label={t('a11y.mainNavigation')}>
       <span ref={indicator} className="cx-nav-indicator" aria-hidden="true" />
-      {item('hoje', <Sun size={16} aria-hidden="true" />, t('shell.nav.hoje'))}
-      {item('meetings', <CalendarDays size={16} aria-hidden="true" />, t('shell.nav.meetings'))}
-      {item('workspace', <LayoutGrid size={16} aria-hidden="true" />, t('shell.nav.workspace'))}
-      {item('people', <Users size={16} aria-hidden="true" />, t('shell.nav.people'))}
-      <button type="button" className="cx-nav-item" onClick={openSearch} aria-haspopup="dialog">
-        <Search size={16} aria-hidden="true" />
-        {t('shell.nav.search')}
+      {item('hoje', Sun, t('shell.nav.hoje'))}
+      {item('meetings', CalendarDays, t('shell.nav.meetings'))}
+      {item('workspace', LayoutGrid, t('shell.nav.workspace'))}
+      {item('people', Users, t('shell.nav.people'))}
+      <button
+        type="button"
+        className="cx-nav-item"
+        onClick={openSearch}
+        aria-label={t('shell.nav.search')}
+        aria-keyshortcuts={shortcutAria('app.palette')}
+        data-hint={`${t('shell.nav.search')} (${shortcutHint('app.palette')})`}
+        aria-haspopup="dialog"
+      >
+        <Search size={20} aria-hidden="true" />
       </button>
       <span className="cx-nav-spacer" />
       <button
         type="button"
-        className="cx-rec-button"
+        className="cx-nav-item cx-rec-button"
         aria-pressed={live}
         disabled={busy}
         aria-label={t(live ? 'shell.record.stop' : 'shell.record.start')}
-        title={
+        data-hint={
           live
             ? t('shell.record.stop')
             : t('shell.record.startHint', { keys: formatChord(recordChord) })
         }
         onClick={() => void toggleCapture(quickCaptureTitle(t('shell.record.quickTitle')))}
       >
-        <Mic size={16} aria-hidden="true" />
+        {live ? (
+          <Square size={16} fill="currentColor" aria-hidden="true" />
+        ) : (
+          <Mic size={20} aria-hidden="true" />
+        )}
       </button>
-      {item('settings', <Settings size={16} aria-hidden="true" />, t('shell.nav.settings'))}
+      {item('settings', Settings, t('shell.nav.settings'))}
     </nav>
   );
 }
