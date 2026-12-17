@@ -29,9 +29,12 @@ simpler, standard experience. The audit found:
 
 ## Information architecture
 
-Rail (68px, icon above label, always visible): **Hoje**, **Reuniões**,
+Rail (56px at default scale, icons only, always visible): **Hoje**, **Reuniões**,
 **Workspace**, **Pessoas**, **Buscar** (palette), then the record button and
-**Ajustes** at the bottom. A 38px **recorder strip** sits above everything and
+**Ajustes** at the bottom. Each 40px target has a localized accessible name
+and shows its name on hover and keyboard focus. Center the icons under the
+brand mark and keep the highlight aligned when the window resizes.
+A 38px **recorder strip** sits above everything and
 doubles as the window title bar (drag region and window buttons).
 
 | Route | Screen | Replaces |
@@ -137,7 +140,7 @@ every existing behaviour reachable.
 
 ### P2 Shell, rail, routes, motion foundation
 
-1. New `AppShell`: strip, labelled rail with sliding indicator, ambient
+1. New `AppShell`: strip, icon rail with sliding indicator, ambient
    gradient, no side panel, tabs or breadcrumb.
 2. Routes and redirects from the table above, with router tests.
 3. Motion tokens, `viewTransition` helper (feature detected, reduced-motion

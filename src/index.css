@@ -69,8 +69,8 @@
   --shell-rail-width: 16rem;
   --shell-chrome-height: 3rem;
   --shell-panel-width: 23.75rem;
-  /* Redesigned shell (spec 0096): labelled icon rail and recorder strip. */
-  --shell-nav-width: 4.75rem;
+  /* Redesigned shell (spec 0096): icon rail and recorder strip. */
+  --shell-nav-width: 3.5rem;
   --shell-strip-height: 2.625rem;
 }
 
