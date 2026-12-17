@@ -2,7 +2,6 @@ package app.coxinha.recorder
 
 import android.Manifest
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.ContentValues
 import android.content.Intent
 import android.content.SharedPreferences
@@ -15,7 +14,7 @@ import android.view.WindowInsets
 import android.widget.*
 import java.text.DateFormat
 import java.util.Date
-import java.util.Locale
+import android.view.inputmethod.InputMethodManager
 import kotlin.concurrent.thread
 
 class MainActivity : Activity() {
@@ -25,22 +24,39 @@ class MainActivity : Activity() {
     private lateinit var timer: TextView
     private lateinit var state: TextView
     private val delivery by lazy { Delivery(this) }
-    private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == null || key.startsWith("state/") || key == "failed") recordings()
-    }
+    private val history by lazy { History(this) { showMeeting(it) } }
+    private val player by lazy { Playback(this) }
+    private val notes by lazy { NoteEditor(this) { RecorderService.current?.duration ?: clock(0) } }
     private var previous: Recording? = null
-    private val notes by lazy { NoteEditor(this) { duration(RecorderService.current) } }
+    private var selected: Recording? = null
+    private var browsing = true
+    private var exporting: String? = null
+    private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == null || key.startsWith("state/") || key == "failed") updateDelivery()
+    }
+
+    private fun view(id: Int) = findViewById<View>(id)
+    private fun label(id: Int) = findViewById<TextView>(id)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.main)
-        findViewById<View>(android.R.id.content).setOnApplyWindowInsetsListener { view, insets ->
-            val margins = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-            view.setPadding(margins.left, margins.top, margins.right, margins.bottom)
+        view(R.id.root).setOnApplyWindowInsetsListener { root, insets ->
+            val margins = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+                or WindowInsets.Type.ime())
+            root.setPadding(margins.left, margins.top, margins.right, margins.bottom)
+            view(R.id.wave).show(!insets.isVisible(WindowInsets.Type.ime()) &&
+                resources.configuration.screenHeightDp >= 540)
             insets
         }
-        findViewById<Button>(R.id.settings).setOnClickListener {
-            startActivity(Intent(this, DeliveryActivity::class.java))
+        view(R.id.settings).setOnClickListener { startActivity(Intent(this, DeliveryActivity::class.java)) }
+        view(R.id.create).setOnClickListener { showMeeting(null) }
+        view(R.id.back).setOnClickListener { showHistory() }
+        view(R.id.export).setOnClickListener { selected?.let { exportSaved(it) } }
+        view(R.id.send).setOnClickListener {
+            selected?.let {
+                if (delivery.state(it.id) == null) delivery.enqueue(it) else delivery.schedule(force = true)
+            }
         }
         titleField = findViewById(R.id.title)
         action = findViewById(R.id.action)
@@ -53,7 +69,106 @@ class MainActivity : Activity() {
                 else -> startRecording()
             }
         }
-        stop.setOnClickListener { command(RecorderService.STOP) }
+        stop.setOnClickListener {
+            hideKeyboard()
+            command(RecorderService.STOP)
+        }
+        previous = RecorderService.current
+        val saved = savedInstanceState?.getString("selected")
+        if (saved != null) {
+            val clip = Recording.list(filesDir).find { it.id == saved }
+            if (clip != null) showMeeting(clip) else showHistory()
+        } else if (savedInstanceState?.getBoolean("browsing") == false ||
+            (savedInstanceState == null && previous != null)) {
+            titleField.setText(savedInstanceState?.getString("draft"))
+            showMeeting(null)
+        } else showHistory()
+        if (Build.VERSION.SDK_INT >= 33) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(0) { goBack() }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (RecorderService.current != null) showMeeting(null)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("selected", selected?.id)
+        outState.putBoolean("browsing", browsing)
+        outState.putString("draft", titleField.text.toString())
+        super.onSaveInstanceState(outState)
+    }
+
+    @Deprecated("For Android 12")
+    override fun onBackPressed() = goBack()
+
+    private fun goBack() {
+        if (browsing) moveTaskToBack(true) else showHistory()
+    }
+
+    private fun hideKeyboard() {
+        currentFocus?.clearFocus()
+        getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(view(R.id.root).windowToken, 0)
+    }
+
+    private fun showHistory() {
+        hideKeyboard()
+        player.close()
+        selected = null
+        browsing = true
+        notes.bind(null)
+        view(R.id.meeting).show(false)
+        view(R.id.history).show(true)
+        populate()
+    }
+
+    private fun populate() {
+        val current = RecorderService.current
+        history.render(Recording.list(filesDir).filterNot { it.id == current?.id })
+        updateDelivery()
+        updateTime()
+    }
+
+    private fun showMeeting(saved: Recording?) {
+        hideKeyboard()
+        player.close()
+        selected = saved
+        browsing = false
+        view(R.id.history).show(false)
+        val page = view(R.id.meeting)
+        page.show(true)
+        if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
+            page.translationY = 20f * resources.displayMetrics.density
+            page.alpha = 0.4f
+            page.animate().translationY(0f).alpha(1f).setDuration(180).start()
+        }
+        val current = RecorderService.current
+        val clip = saved ?: current
+        titleField.show(clip == null)
+        label(R.id.name).show(clip != null)
+        label(R.id.name).text = clip?.title
+        label(R.id.date).show(clip != null)
+        if (clip != null) {
+            val date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(clip.date)
+            label(R.id.date).text = if (saved != null) getString(R.string.recorded_at, date, clip.duration) else date
+        }
+        view(R.id.hint).show(clip == null)
+        notes.bind(if (saved == null) current else null)
+        view(R.id.saved_heading).show(saved != null)
+        view(R.id.saved_notes).show(saved != null)
+        view(R.id.player).show(saved != null && current == null)
+        view(R.id.transport).show(saved == null)
+        view(R.id.transfer).show(saved != null)
+        view(R.id.instructions).show(saved != null)
+        if (saved != null) {
+            val body = saved.notes().ifBlank { getString(R.string.no_notes) }
+            state.setText(if (saved.closed.exists()) R.string.saved_here else R.string.recovered)
+            if (current == null) player.bind(saved, body) else label(R.id.saved_notes).text = body
+        }
+        view(R.id.content).scrollTo(0, 0)
+        updateDelivery()
+        updateTime()
     }
 
     private fun startRecording() {
@@ -79,140 +194,105 @@ class MainActivity : Activity() {
             }
             intent.putExtra("title", title.replace(Regex("[\\p{Cntrl}]"), " "))
             startForegroundService(intent)
+            timer.removeCallbacks(refresh)
+            timer.postDelayed(refresh, 120)
         } else startService(intent)
     }
 
     private fun paused() = RecorderService.status == R.string.paused ||
         RecorderService.status == R.string.interruption
 
-    private fun duration(clip: Recording?): String {
-        val seconds = (clip?.bytes ?: 0L) / BYTES_PER_SECOND
-        return String.format(Locale.ROOT, "%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
+    private fun updateTime() {
+        val clip = RecorderService.current
+        val wave = findViewById<SignalView>(R.id.wave)
+        Signal.visible = !browsing && selected == null && clip != null
+        wave.live = Signal.visible && !paused()
+        if (browsing) {
+            label(R.id.create).text = if (clip == null) getString(R.string.new_recording)
+                else getString(R.string.return_to, clip.duration)
+        } else if (selected == null) {
+            timer.text = clip?.duration ?: clock(0)
+            val status = RecorderService.status
+            if (state.text != getString(status)) state.setText(status)
+            val caption = if (clip == null) R.string.record else if (paused()) R.string.resume else R.string.pause
+            if (action.tag != caption) {
+                action.tag = caption
+                action.setText(caption)
+                val icon = if (clip == null) R.drawable.mic else if (paused()) R.drawable.play else R.drawable.pause
+                action.setCompoundDrawablesWithIntrinsicBounds(icon, 0, 0, 0)
+            }
+            stop.show(clip != null)
+        }
     }
 
     private val refresh = object : Runnable {
         override fun run() {
             val clip = RecorderService.current
-            val wave = findViewById<SignalView>(R.id.wave)
-            if (clip != previous) {
-                titleField.setText(clip?.title.orEmpty())
+            if (clip !== previous) {
+                val finished = previous?.takeIf { clip == null && it.bytes > 0 }
                 previous = clip
-                notes.bind(clip)
-                if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
-                    wave.alpha = 0.55f
-                    wave.scaleX = 0.96f
-                    wave.animate().alpha(1f).scaleX(1f).setDuration(220).start()
-                }
-                wave.invalidate()
-                recordings()
+                if (clip != null) titleField.setText("")
+                if (browsing) populate() else showMeeting(selected ?: finished)
+                if (RecorderService.status == R.string.error || RecorderService.status == R.string.limit)
+                    Toast.makeText(this@MainActivity, RecorderService.status, Toast.LENGTH_LONG).show()
             }
-            wave.live = clip != null && !paused()
-            titleField.isEnabled = clip == null
-            timer.text = duration(clip)
-            state.setText(RecorderService.status)
-            action.setText(if (clip == null) R.string.record else if (paused()) R.string.resume else R.string.pause)
-            stop.visibility = if (clip == null) View.GONE else View.VISIBLE
-            timer.postDelayed(this, if (clip == null) 500 else 250)
+            updateTime()
+            if (clip != null || !browsing && selected == null) timer.postDelayed(this, 250)
         }
     }
 
     override fun onResume() {
         super.onResume()
-        Signal.visible = true
         delivery.schedule()
         delivery.prefs.registerOnSharedPreferenceChangeListener(listener)
-        findViewById<Button>(R.id.settings).setText(if (delivery.enabled) R.string.provider else R.string.local)
-        recordings()
+        if (browsing) populate() else updateDelivery()
         refresh.run()
     }
 
     override fun onPause() {
         Signal.visible = false
+        player.close()
         findViewById<SignalView>(R.id.wave).live = false
         delivery.prefs.unregisterOnSharedPreferenceChangeListener(listener)
         timer.removeCallbacks(refresh)
         super.onPause()
     }
 
-    private fun recordings() {
-        val list = findViewById<LinearLayout>(R.id.list)
-        list.removeAllViews()
-        val clips = Recording.list(filesDir)
-        if (clips.none { it.id != RecorderService.current?.id }) {
-            list.addView(TextView(this).apply {
-                setPadding(0, dp(16), 0, 0)
-                setText(R.string.empty)
-                setTextColor(getColor(R.color.muted))
-            })
+    private fun updateDelivery() {
+        label(R.id.settings).setText(if (delivery.enabled) R.string.provider else R.string.local)
+        view(R.id.delay).show(delivery.prefs.getBoolean("failed", false))
+        val clip = selected ?: return
+        label(R.id.export).apply {
+            isEnabled = exporting == null
+            setText(if (exporting == clip.id) R.string.exporting else R.string.export)
         }
-        if (delivery.prefs.getBoolean("failed", false)) list.addView(TextView(this).apply { setText(R.string.delay) })
-        for (clip in clips) {
-            if (clip.id == RecorderService.current?.id) continue
-            val whenRecorded = DateFormat.getDateTimeInstance().format(Date(clip.started * 1000))
-            list.addView(TextView(this).apply {
-                setTextColor(getColor(R.color.ink))
-                textSize = 17f
-                setPadding(0, (24 * resources.displayMetrics.density).toInt(), 0, 0)
-                text = getString(R.string.clip, clip.title, whenRecorded, duration(clip))
-                if (!clip.closed.exists()) append("\n" + getString(R.string.recovered))
-            })
-            if (clip.hasNotes) list.addView(link().apply {
-                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT)
-                setText(R.string.note_view)
-                setOnClickListener {
-                    AlertDialog.Builder(this@MainActivity).setTitle(R.string.notes)
-                        .setMessage(clip.notes()).setPositiveButton(R.string.done, null).show()
-                }
-            })
-            val actions = LinearLayout(this).apply { gravity = android.view.Gravity.CENTER_VERTICAL }
-            list.addView(actions)
-            if (delivery.enabled) {
-                val stage = delivery.state(clip.id)
-                actions.addView(link().apply {
-                    text = when (stage) {
-                        null -> getString(R.string.send)
-                        "queued" -> getString(if (delivery.mobile) R.string.queued else R.string.wifi)
-                        "sent" -> getString(R.string.sent)
-                        "encrypting" -> getString(R.string.encrypting)
-                        "received" -> getString(R.string.received)
-                        "retry" -> getString(R.string.retry)
-                        else -> getString(R.string.progress, stage.substringAfter('/'))
-                    }
-                    isEnabled = stage != "received"
-                    setOnClickListener {
-                        if (stage == null) delivery.enqueue(clip) else delivery.schedule(force = true)
-                    }
-                })
-            }
-            actions.addView(link().apply {
-                setText(R.string.export)
-                setOnClickListener {
-                    isEnabled = false
-                    setText(R.string.exporting)
-                    thread {
-                        val result = runCatching { export(clip) }
-                        runOnUiThread {
-                            isEnabled = true
-                            setText(R.string.export)
-                            Toast.makeText(context, if (result.isSuccess) R.string.exported else R.string.failed,
-                                Toast.LENGTH_LONG).show()
-                        }
-                    }
-                }
-            })
+        val send = label(R.id.send)
+        send.show(delivery.enabled)
+        val stage = delivery.state(clip.id)
+        send.isEnabled = stage != "received"
+        send.text = when (stage) {
+            null -> getString(R.string.send)
+            "queued" -> getString(if (delivery.mobile) R.string.queued else R.string.wifi)
+            "sent" -> getString(R.string.sent)
+            "encrypting" -> getString(R.string.encrypting)
+            "received" -> getString(R.string.received)
+            "retry" -> getString(R.string.retry)
+            else -> getString(R.string.progress, stage.substringAfter('/'))
         }
     }
 
-    private fun dp(size: Int) = (size * resources.displayMetrics.density).toInt()
-
-    private fun link() = Button(this, null, android.R.attr.borderlessButtonStyle).apply {
-        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        gravity = android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
-        minHeight = dp(48)
-        setPadding(0, 0, dp(6), 0)
-        isAllCaps = false
-        setTextColor(getColor(R.color.accent))
+    private fun exportSaved(clip: Recording) {
+        exporting = clip.id
+        updateDelivery()
+        thread {
+            val result = runCatching { export(clip) }
+            runOnUiThread {
+                exporting = null
+                updateDelivery()
+                Toast.makeText(this, if (result.isSuccess) R.string.exported else R.string.failed,
+                    Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     private fun export(clip: Recording) {

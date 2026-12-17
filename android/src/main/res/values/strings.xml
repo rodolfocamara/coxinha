@@ -4,8 +4,8 @@
         <item name="android:windowBackground">@color/canvas</item>
     </style>
     <string name="app">Coxinha Recorder</string>
-    <string name="title">Name this recording</string>
-    <string name="hint">Room mic only · Calls may interrupt · 2 hour limit.</string>
+    <string name="title">Meeting title (optional)</string>
+    <string name="hint">Room microphone · Up to 2 hours\nCalls may interrupt recording.</string>
     <string name="record">Record</string>
     <string name="pause">Pause</string>
     <string name="resume">Resume</string>
@@ -17,17 +17,16 @@
     <string name="error">Capture failed. Check microphone access and storage. Saved audio stays on this device.</string>
     <string name="limit">Two-hour limit reached. Recording saved.</string>
     <string name="permission">Allow microphone access to record.</string>
-    <string name="saved">Recordings</string>
+    <string name="saved">Meetings</string>
     <string name="export">Export for Coxinha</string>
     <string name="exporting">Saving WAV…</string>
     <string name="failed">Export failed. Check free space and try again.</string>
     <string name="exported">WAV saved to shared storage. Original kept.</string>
     <string name="instructions">USB export saves a WAV with readable notes to Download/Coxinha. Copy it to your computer and choose Import audio.</string>
-    <string name="clip">%1$s\n%2$s  ·  %3$s</string>
     <string name="recovered">Interrupted recording</string>
     <string name="brand">Coxinha</string>
     <string name="default_title">Recording · %1$s</string>
-    <string name="empty">Your recordings will appear here.</string>
+    <string name="empty">Your meetings will appear here.</string>
     <string name="local">On device</string>
     <string name="delivery">Recording delivery</string>
     <string name="provider">OneDrive</string>
@@ -60,6 +59,16 @@
     <string name="note_progress">Saving…</string>
     <string name="note_saved">Saved on device · %1$d / 8192</string>
     <string name="note_failed">Could not save notes. Check storage before stopping.</string>
-    <string name="note_view">View notes</string>
     <string name="note_limit">Note limit reached</string>
+    <string name="new_recording">New recording</string>
+    <string name="return_to">Return to recording · %1$s</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="saved_here">Saved on device</string>
+    <string name="play">Play recording</string>
+    <string name="position">Playback position</string>
+    <string name="play_error">Could not play recording.</string>
+    <string name="no_notes">No notes for this meeting.</string>
+    <string name="recorded_at">%1$s · %2$s</string>
+    <string name="row_notes">%1$s · Notes</string>
 </resources>

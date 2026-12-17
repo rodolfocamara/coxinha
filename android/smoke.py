@@ -22,7 +22,7 @@ def shell(*args):
 
 
 def ui():
-    shell("uiautomator", "dump", "/sdcard/recorder-test.xml")
+    assert "dumped" in shell("uiautomator", "dump", "/sdcard/recorder-test.xml")
     doc = ET.fromstring(shell("cat", "/sdcard/recorder-test.xml"))
     return {
         node.get("resource-id").split("/")[-1] or node.get("text").lower(): node
@@ -31,7 +31,10 @@ def ui():
 
 
 def tap(key):
-    node = ui()[key]
+    tap_node(ui()[key])
+
+
+def tap_node(node):
     x, y, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
     shell("input", "tap", str((x + right) // 2), str((y + bottom) // 2))
     time.sleep(1)
@@ -48,6 +51,7 @@ def launch():
 
 
 def record():
+    tap("create")
     tap("title")
     shell("input", "text", "Synthetic")
     shell("input", "keyevent", "BACK")
@@ -98,10 +102,15 @@ def main():
         shell("input", "keyevent", "BACK")
         launch()
     record()
+    assert "history" not in ui()
     tap("notes")
     shell("input", "text", "Draft")
     shell("input", "keyevent", "BACK")
     assert "Saved on device" in ui()["note_status"].get("text")
+    tap("back")
+    assert "Return to recording" in ui()["create"].get("text")
+    tap("create")
+    assert ui()["notes"].get("text") == "Draft"
     before = size()
     shell("input", "keyevent", "SLEEP")
     seconds = int(os.getenv("LOCK_SECONDS", "90"))
@@ -137,17 +146,28 @@ def main():
     shell("am", "force-stop", PACKAGE)
     launch()
     assert size() >= saved and "interrupted recording" in " ".join(ui())
-    tap("view notes")
+    tap("synthetic")
     assert any("Draft" in n.get("text", "") and "Review" in n.get("text", "") for n in ui().values())
-    shell("input", "keyevent", "BACK")
-    tap("export for coxinha")
+    # The moving seek bar prevents UI Automator from reaching idle during playback.
+    play = ui()["play"]
+    tap_node(play)
+    time.sleep(2)
+    tap_node(play)
+    nodes = ui()
+    elapsed = nodes["elapsed"].get("text")
+    assert nodes["play"].get("content-desc") == "Play recording"
+    assert elapsed != "00:00:00" and ui()["elapsed"].get("text") == elapsed
+    tap("export")
     for _ in range(90):
-        if "export for coxinha" in ui():
+        if ui()["export"].get("enabled") == "true":
             break
     transfer()
+    tap("back")
     record()
     tap("stop")
-    assert "stop" not in ui()
+    assert "stop" not in ui() and "export" in ui()
+    shell("input", "keyevent", "BACK")
+    assert "history" in ui() and "notes" not in ui()
     assert ".closed" in shell("run-as", PACKAGE, "ls", "files")
     print("Pause, call interruption, recovery, export and stop passed")
 

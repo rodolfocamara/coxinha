@@ -24,13 +24,16 @@ test device. Use synthetic audio with debug builds.
 
 1. Allow microphone and notifications. Check the device's background battery
    limits. Reserve at least 1.5 GB free for a two-hour recording and export.
-2. Tap Record, lock the screen, then unlock to pause or stop. An optional
-   title replaces the default timestamp. The meter displays microphone peaks.
+2. From Meetings tap New recording. Optionally replace the timestamp with
+   a title, then tap Record. The meter displays microphone peaks. Lock the
+   screen, then unlock to pause or stop. Back shows history while recording.
+   Tap Return to recording to continue taking notes.
    The two-hour limit counts captured samples. An interrupted recording
    appears in the list on relaunch. The last in-flight buffer can be lost.
-3. Tap Export for Coxinha. The WAV in Download/Coxinha is a shared copy
-   with the title inside it. Keep private recordings safe by keeping the
-   app and its data installed. This version never deletes originals.
+3. Open a saved meeting and tap Export for Coxinha. The WAV in
+   Download/Coxinha is a shared copy with the title inside it. Keep
+   private recordings safe by keeping the app and its data installed.
+   This version never deletes originals.
 4. Choose USB file transfer. Copy the WAV to the computer and choose Import
    audio in a desktop build containing [0141](../docs/specs/0141-android-recorder.md).
    Leave the filename as the default title to use the title from the phone.
@@ -47,7 +50,10 @@ test device. Use synthetic audio with debug builds.
 While recording or paused, type in Notes. Tap + Timestamp to append the
 current position in the recording, excluding paused time. Wait for Saved
 on device before closing the app. The editor accepts 8,192 UTF-16 units.
-After stop or recovery, choose View notes. Make further edits in the
+After stop or recovery, open the meeting to read the notes. Tap a timestamp
+to move the playhead to that position. Press Play to listen. Playback reads
+the local audio without making another copy. It stops when leaving the app
+or meeting and is unavailable during recording. Make further edits in the
 desktop meeting. Repeating a transfer keeps those edits.
 
 Use a matching desktop build with [0143](../docs/specs/0143-recorder-notes.md).
@@ -103,9 +109,9 @@ Use an English system image, an unlocked screen, 1080 by 2400 resolution
 and density 340. With the APK and CLI built, set ANDROID_SERIAL to that
 emulator and run `python3 android/smoke.py`. The script exercises the app,
 a screen-off interval, timestamped notes, a simulated call, forced process
-death, export and
-repeated CLI import into a temporary profile. It never uses the desktop
-installation. A short run verifies lifecycle behavior, not battery endurance.
+death, navigation, local playback, export and repeated CLI import into a
+temporary profile. It never uses the desktop installation.
+A short run verifies lifecycle behavior, not battery endurance.
 
 For a manual check without the desktop UI, use a separate profile and an
 explicit path to a synthetic export. The CLI verifies and lists the recording.
