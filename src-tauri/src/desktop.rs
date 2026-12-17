@@ -204,7 +204,32 @@ pub fn close_requested(app: &AppHandle) {
     }
 }
 pub fn request_exit(app: &AppHandle) {
+    request_close(app, false);
+}
+#[cfg(target_os = "linux")]
+pub fn request_update(app: &AppHandle) {
+    if update_dir().is_some() {
+        request_close(app, true);
+    }
+}
+#[cfg(target_os = "linux")]
+fn update_dir() -> Option<PathBuf> {
+    let dir = PathBuf::from(std::env::var_os("XDG_RUNTIME_DIR")?)
+        .join(format!("coxinha-update-{}", std::process::id()));
+    dir.is_dir().then_some(dir)
+}
+#[cfg(target_os = "linux")]
+fn cancel_update() {
+    if let Some(dir) = update_dir() {
+        let _ = fs::remove_dir(dir);
+    }
+}
+fn request_close(app: &AppHandle, update: bool) {
     if !app.state::<Desktop>().try_begin() {
+        #[cfg(target_os = "linux")]
+        if update {
+            cancel_update();
+        }
         return;
     }
     crate::window::show_main(app);
@@ -215,10 +240,10 @@ pub fn request_exit(app: &AppHandle) {
             state: &state,
             app: &handle,
         };
-        protocol::run(&NativeHost(&handle)).await;
+        protocol::run(&NativeHost(&handle, update)).await;
     });
 }
-struct NativeHost<'a>(&'a AppHandle);
+struct NativeHost<'a>(&'a AppHandle, bool);
 #[async_trait::async_trait]
 impl protocol::Host for NativeHost<'_> {
     fn begin(
@@ -247,6 +272,10 @@ impl protocol::Host for NativeHost<'_> {
         );
     }
     fn finish(&self, id: &str) {
+        #[cfg(target_os = "linux")]
+        if self.1 {
+            cancel_update();
+        }
         self.0.state::<Desktop>().pending_guard().take();
         abort(self.0, id);
     }
@@ -257,7 +286,7 @@ impl protocol::Host for NativeHost<'_> {
         fallback(self.0, reason).await
     }
     async fn complete(&self, discard: bool) -> Result<(), String> {
-        complete_exit(self.0, discard).await?;
+        complete_exit(self.0, discard, self.1).await?;
         self.0.state::<Desktop>().pending_guard().take();
         Ok(())
     }

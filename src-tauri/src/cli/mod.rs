@@ -39,6 +39,7 @@ const HELP: &str = "Coxinha cli <command> [--vault DIR] [--data DIR]
       STATUS: --status todo|working|waiting|blocked|done --agent TEXT --thread t3-thread://…
               --thread-title TEXT --pr https://… --note TEXT (an empty value clears a field)
   board
+  recorder-protocol
   add-file <meeting|activity> <id> <path>...
   add-ref <meeting|activity> <id> <path-or-url> [--label TEXT]
   link <session-id> <note-id>
@@ -82,6 +83,10 @@ pub fn run(raw: &[String]) -> Result<Value, String> {
     let args = args::parse(raw)?;
     if args.command == "help" || args.switch("help") {
         return Ok(json!({ "usage": HELP }));
+    }
+    #[cfg(target_os = "linux")]
+    if args.command == "recorder-protocol" {
+        return Ok(json!(1));
     }
     let paths = paths::resolve(args.flag("vault"), args.flag("data"))?;
     match args.command.as_str() {

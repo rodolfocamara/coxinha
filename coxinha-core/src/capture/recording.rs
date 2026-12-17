@@ -91,80 +91,8 @@ impl Recording {
             !mic.is_empty() && !output.is_empty() && mic != output,
             "two distinct explicit sources required"
         );
-        let running: i64 = store.db.query_row(
-            "SELECT count(*) FROM job WHERE state='running' AND stage='local-processing'",
-            [],
-            |r| r.get(0),
-        )?;
-        ensure!(running == 0, "busy: local processing active");
-        uuid::Uuid::parse_str(meeting)?;
-        ensure!(
-            store.db.execute(
-                "UPDATE meeting SET capture_state='recording' WHERE id=?1 AND capture_state='new'",
-                [meeting]
-            )? == 1,
-            "meeting already captured or not found"
-        );
-        let result = (|| {
-            let directory = store.root.join("raw").join(meeting);
-            std::fs::create_dir_all(&directory)?;
-            let mut tracks = [
-                OpenOptions::new()
-                    .write(true)
-                    .create_new(true)
-                    .open(directory.join("mic.wav"))?,
-                OpenOptions::new()
-                    .write(true)
-                    .create_new(true)
-                    .open(directory.join("output.wav"))?,
-            ];
-            for f in &mut tracks {
-                write_header(f, 0)?;
-                f.sync_all()?;
-            }
-            let journal = OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(directory.join("timing.jsonl"))?;
-            let manifest = CaptureManifest {
-                version: 1,
-                meeting: meeting.into(),
-                state: "recording".into(),
-                sample_rate: RATE,
-                channels: 1,
-                clock: "monotonic arrival at reader; hardware timestamps unavailable".into(),
-                alignment: "unmeasured device latency and drift; no correction applied".into(),
-                tracks: vec![
-                    TrackCheckpoint {
-                        source: mic.into(),
-                        file: "mic.wav".into(),
-                        frames: 0,
-                        first_arrival_ns: None,
-                        last_arrival_ns: None,
-                        sha256: None,
-                    },
-                    TrackCheckpoint {
-                        source: output.into(),
-                        file: "output.wav".into(),
-                        frames: 0,
-                        first_arrival_ns: None,
-                        last_arrival_ns: None,
-                        sha256: None,
-                    },
-                ],
-            };
-            save_manifest(&directory, &manifest)?;
-            Ok(Self {
-                directory,
-                tracks,
-                journal,
-                manifest,
-                paused: false,
-                closed: false,
-                last_timestamp: [None, None],
-                checkpoint_job: None,
-            })
-        })();
+        store.reserve_recording(meeting)?;
+        let result = Self::create_raw(&store.root, meeting, mic, output);
         if result.is_err() {
             store.db.execute(
                 "UPDATE meeting SET capture_state='interrupted' WHERE id=?1",
@@ -172,6 +100,73 @@ impl Recording {
             )?;
         }
         result
+    }
+
+    pub(super) fn create_raw(
+        root: &std::path::Path,
+        meeting: &str,
+        mic: &str,
+        output: &str,
+    ) -> Result<Self> {
+        uuid::Uuid::parse_str(meeting)?;
+        let directory = root.join("raw").join(meeting);
+        std::fs::create_dir_all(&directory)?;
+        let mut tracks = [
+            OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(directory.join("mic.wav"))?,
+            OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(directory.join("output.wav"))?,
+        ];
+        for f in &mut tracks {
+            write_header(f, 0)?;
+            f.sync_all()?;
+        }
+        let journal = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(directory.join("timing.jsonl"))?;
+        let manifest = CaptureManifest {
+            version: 1,
+            meeting: meeting.into(),
+            state: "recording".into(),
+            sample_rate: RATE,
+            channels: 1,
+            clock: "monotonic arrival at reader; hardware timestamps unavailable".into(),
+            alignment: "unmeasured device latency and drift; no correction applied".into(),
+            tracks: vec![
+                TrackCheckpoint {
+                    source: mic.into(),
+                    file: "mic.wav".into(),
+                    frames: 0,
+                    first_arrival_ns: None,
+                    last_arrival_ns: None,
+                    sha256: None,
+                },
+                TrackCheckpoint {
+                    source: output.into(),
+                    file: "output.wav".into(),
+                    frames: 0,
+                    first_arrival_ns: None,
+                    last_arrival_ns: None,
+                    sha256: None,
+                },
+            ],
+        };
+        save_manifest(&directory, &manifest)?;
+        Ok(Self {
+            directory,
+            tracks,
+            journal,
+            manifest,
+            paused: false,
+            closed: false,
+            last_timestamp: [None, None],
+            checkpoint_job: None,
+        })
     }
     fn event(&mut self, event: serde_json::Value) -> Result<()> {
         serde_json::to_writer(&mut self.journal, &event)?;
@@ -282,6 +277,11 @@ impl Recording {
         save_manifest(&self.directory, &self.manifest)
     }
     pub fn finish(&mut self, store: &Store, interrupted: bool) -> Result<CaptureManifest> {
+        let manifest = self.finish_raw(interrupted)?;
+        store.commit_recording(&manifest)?;
+        Ok(manifest)
+    }
+    pub(super) fn finish_raw(&mut self, interrupted: bool) -> Result<CaptureManifest> {
         ensure!(!self.closed, "capture is closed");
         ensure!(
             interrupted || self.manifest.tracks.iter().all(|t| t.frames > 0),
@@ -298,10 +298,6 @@ impl Recording {
         }
         .into();
         save_manifest(&self.directory, &self.manifest)?;
-        store.db.execute(
-            "UPDATE meeting SET capture_state=?2 WHERE id=?1",
-            rusqlite::params![self.manifest.meeting, self.manifest.state],
-        )?;
         self.closed = true;
         Ok(self.manifest.clone())
     }
@@ -314,6 +310,12 @@ impl Drop for Recording {
 }
 impl Store {
     pub fn recover_capture(&self, meeting: &str) -> Result<CaptureManifest> {
+        #[cfg(target_os = "linux")]
+        let _guard = super::writer_lock(&self.root)?
+            .ok_or_else(|| anyhow::anyhow!("recorder still owns the audio"))?;
+        self.recover_unlocked(meeting)
+    }
+    pub(super) fn recover_unlocked(&self, meeting: &str) -> Result<CaptureManifest> {
         uuid::Uuid::parse_str(meeting)?;
         let directory = super::imported::recovery_directory(&self.root, meeting)?;
         let mut manifest: CaptureManifest =

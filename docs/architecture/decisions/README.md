@@ -42,6 +42,7 @@ file. Lean format (look at any existing ADR as a template).
 | 0026 | [Raw meeting audio has a retention period](./0026-raw-audio-retention.md) | Accepted |
 | 0027 | [Week context may use the user-owned LLM, per run](./0027-week-context-through-the-owned-llm.md) | Accepted |
 | 0028 | [The assistant's status on the board is Memory; its cards are Knowledge](./0028-assistant-status-on-the-board.md) | Accepted |
+| 0031 | [Give each Linux recording a temporary process](./0031-independent-recorder.md) | Proposed |
 
 ## Template
 

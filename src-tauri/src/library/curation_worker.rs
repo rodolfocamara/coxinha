@@ -66,6 +66,8 @@ impl Worker {
             }
             action => {
                 let shutdown = matches!(action, Action::Shutdown { .. });
+                #[cfg(target_os = "linux")]
+                let shutdown = shutdown || matches!(action, Action::Detach);
                 if shutdown {
                     self.cancel_comparison();
                 }

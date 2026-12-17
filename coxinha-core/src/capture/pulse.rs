@@ -80,20 +80,41 @@ pub struct PulseCapture {
     stopping: Arc<AtomicBool>,
     failed_source: Arc<AtomicBool>,
 }
+fn validate(mic: &str, monitor: &str) -> Result<()> {
+    let sources = list_sources()?;
+    ensure!(
+        sources.iter().any(|s| s.name == mic && !s.monitor),
+        "selected microphone is not an enumerated input"
+    );
+    ensure!(
+        sources.iter().any(|s| s.name == monitor && s.monitor),
+        "selected output is not an enumerated monitor"
+    );
+    ensure!(mic != monitor, "microphone and monitor must differ");
+    Ok(())
+}
 impl PulseCapture {
     /// Explicit opt-in API: never called during startup or device enumeration.
     pub fn start(store: &Store, meeting: &str, mic: &str, monitor: &str) -> Result<Self> {
-        let sources = list_sources()?;
-        ensure!(
-            sources.iter().any(|s| s.name == mic && !s.monitor),
-            "selected microphone is not an enumerated input"
-        );
-        ensure!(
-            sources.iter().any(|s| s.name == monitor && s.monitor),
-            "selected output is not an enumerated monitor"
-        );
-        ensure!(mic != monitor, "microphone and monitor must differ");
+        validate(mic, monitor)?;
         let recording = Recording::start(store, meeting, mic, monitor)?;
+        Self::open(recording, mic, monitor)
+    }
+    /// The desktop reserves the row while the headless writer owns the raw files.
+    pub fn start_reserved(
+        root: &std::path::Path,
+        meeting: &str,
+        mic: &str,
+        monitor: &str,
+    ) -> Result<Self> {
+        validate(mic, monitor)?;
+        Self::open(
+            Recording::create_raw(root, meeting, mic, monitor)?,
+            mic,
+            monitor,
+        )
+    }
+    fn open(recording: Recording, mic: &str, monitor: &str) -> Result<Self> {
         let (sender, receiver) = mpsc::sync_channel(64);
         let overflow = Arc::new(AtomicBool::new(false));
         let epoch = Instant::now();
@@ -119,6 +140,7 @@ impl PulseCapture {
                     "--device",
                     source,
                 ])
+                .stdin(Stdio::null())
                 .stdout(Stdio::piped())
                 .stderr(Stdio::null())
                 .spawn();
@@ -219,7 +241,12 @@ impl PulseCapture {
             }
         }
     }
-    pub fn finish(mut self, store: &Store, interrupted: bool) -> Result<super::CaptureManifest> {
+    pub fn finish(self, store: &Store, interrupted: bool) -> Result<super::CaptureManifest> {
+        let manifest = self.finish_raw(interrupted)?;
+        store.commit_recording(&manifest)?;
+        Ok(manifest)
+    }
+    pub fn finish_raw(mut self, interrupted: bool) -> Result<super::CaptureManifest> {
         // Observe unexpected child exit before sending our own stop signal.
         let exited = self
             .children
@@ -248,7 +275,7 @@ impl PulseCapture {
             "source processes stopped; trailing partial block under 20 ms is not retained",
             self.elapsed_ns(),
         )?;
-        self.recording.finish(store, interrupted)
+        self.recording.finish_raw(interrupted)
     }
 }
 impl Drop for PulseCapture {

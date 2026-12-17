@@ -59,6 +59,13 @@ rust_i18n::i18n!("locales", fallback = "en");
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(target_os = "linux")]
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--record-v1")) {
+        let ok = std::env::args_os()
+            .nth(2)
+            .is_some_and(|root| library::recorder::run(std::path::Path::new(&root)).is_ok());
+        std::process::exit(if ok { 0 } else { 1 });
+    }
     if cli::requested() {
         std::process::exit(cli::main());
     }
@@ -93,7 +100,12 @@ pub fn run() {
     // Registered first so a second launch only reveals the running one (ADR 0025).
     // Native test profiles run side by side, so they skip it.
     if test_profile.is_none() {
-        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _| {
+            #[cfg(target_os = "linux")]
+            if _args.len() == 2 && _args[1] == "--prepare-update-v1" {
+                desktop::request_update(app);
+                return;
+            }
             window::show_main(app);
         }));
     }

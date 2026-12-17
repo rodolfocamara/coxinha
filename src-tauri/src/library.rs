@@ -1,4 +1,4 @@
-//! A single dedicated thread owns the library DB and capture subprocesses.
+//! A single dedicated thread owns the library DB and controls the recorder.
 //! IPC never waits on a SQLite mutex and never performs audio IO on the runtime.
 use coxinha_core::{capture::CaptureManifest, store::Store};
 use serde_json::{json, Value};
@@ -55,6 +55,10 @@ enum Action {
     LivePause(bool),
     LiveResume(String),
     Retention(retention::RetentionAction),
+    #[cfg(target_os = "linux")]
+    Detach,
+    #[cfg(target_os = "linux")]
+    Keep(String),
     Shutdown {
         allow_interrupted: bool,
     },
@@ -87,7 +91,14 @@ impl Library {
             .spawn(move || {
                 let store = match Store::open(root).and_then(|store| {
                     store.recover_jobs()?;
+                    #[cfg(target_os = "linux")]
+                    let active = Active::reconnect(&store)?;
                     watch::reconcile_orphans(&store);
+                    #[cfg(target_os = "linux")]
+                    {
+                        Ok((store, active))
+                    }
+                    #[cfg(not(target_os = "linux"))]
                     Ok(store)
                 }) {
                     Ok(store) => {
@@ -99,13 +110,15 @@ impl Library {
                         return;
                     }
                 };
+                #[cfg(target_os = "linux")]
+                let (store, active) = store;
                 let mut worker = Worker {
                     curation: Default::default(),
                     processing: None,
                     resume: Default::default(),
                     store,
                     #[cfg(target_os = "linux")]
-                    active: None,
+                    active,
                     error: None,
                     finalization_failed: None,
                     live: live_slot,
@@ -115,9 +128,6 @@ impl Library {
                 };
                 let mut watch = watch::CaptureWatch::new(&worker, notify);
                 loop {
-                    #[cfg(target_os = "linux")]
-                    let wait = if worker.active.is_some() { 0 } else { 100 };
-                    #[cfg(not(target_os = "linux"))]
                     let wait = 100;
                     match receiver.recv_timeout(std::time::Duration::from_millis(wait)) {
                         Ok(request) => {
@@ -159,15 +169,23 @@ impl Library {
         self.shutdown_mode(true).await
     }
     async fn shutdown_mode(&self, allow_interrupted: bool) -> Result<Value, String> {
+        self.close(Action::Shutdown { allow_interrupted }).await
+    }
+    #[cfg(target_os = "linux")]
+    pub(crate) async fn keep(&self, meeting: String) -> Result<(), String> {
+        self.ask(Action::Keep(meeting)).await.map(|_| ())
+    }
+    #[cfg(target_os = "linux")]
+    pub(crate) async fn detach(&self) -> Result<(), String> {
+        self.close(Action::Detach).await.map(|_| ())
+    }
+    async fn close(&self, action: Action) -> Result<Value, String> {
         let (reply, receive) = tokio::sync::oneshot::channel();
         let sender = self.sender.clone();
         // A saturated queue delays acknowledgement; it never masquerades as successful shutdown.
         tauri::async_runtime::spawn_blocking(move || {
             sender
-                .send(Request {
-                    action: Action::Shutdown { allow_interrupted },
-                    reply,
-                })
+                .send(Request { action, reply })
                 .map_err(|_| "library worker unavailable")
         })
         .await
@@ -291,6 +309,8 @@ impl Worker {
             action @ (Action::LiveConfigure(_) | Action::LivePause(_) | Action::LiveResume(_)) => {
                 self.live_action(action)
             }
+            #[cfg(target_os = "linux")]
+            action @ (Action::Detach | Action::Keep(_)) => self.capture_action(action),
             action @ (Action::Start { .. }
             | Action::Pause(_)
             | Action::Shutdown { .. }
@@ -325,6 +345,8 @@ pub use calendar_match::*;
 mod reconcile;
 pub use reconcile::reconcile_agenda;
 mod capture;
+#[cfg(target_os = "linux")]
+pub(crate) use capture::recorder;
 #[cfg(target_os = "linux")]
 use capture::Active;
 mod live;
