@@ -27,6 +27,7 @@ class DeliveryProbe : Instrumentation() {
 
     private fun exercise() {
         check(Build.HARDWARE.startsWith("ranchu") || Build.HARDWARE.startsWith("goldfish"))
+        exerciseCloudAdapters()
         val context = targetContext
         val settings = Delivery(context)
         check(!settings.enabled)
@@ -57,7 +58,7 @@ class DeliveryProbe : Instrumentation() {
             }
             override fun received(name: String, key: ByteArray) = confirmed
             override fun session(url: String) = object : UploadSession {
-                override fun offset() = remote.length()
+                override fun offset(total: Long) = remote.length()
                 override fun send(offset: Long, bytes: ByteArray, length: Int, total: Long): Long {
                     check(offset == remote.length())
                     if (!failed && offset > 0) {

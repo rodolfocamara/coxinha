@@ -35,13 +35,13 @@ class DeliveryTest {
         val remote = ByteArrayOutputStream()
         val session = object : UploadSession {
             var fail = true
-            override fun offset() = remote.size().toLong()
+            override fun offset(total: Long) = remote.size().toLong()
             override fun send(offset: Long, bytes: ByteArray, length: Int, total: Long): Long {
-                assertEquals(offset, this.offset())
+                assertEquals(offset, this.offset(total))
                 if (offset == FRAGMENT.toLong() && fail) throw IOException()
                 if (offset + length < total) assertEquals(0, length % (320 * 1024))
                 remote.write(bytes, 0, length)
-                return this.offset()
+                return this.offset(total)
             }
         }
         assertThrows(IOException::class.java) { upload(file, session) {} }
@@ -51,7 +51,7 @@ class DeliveryTest {
         assertArrayEquals(file.readBytes(), remote.toByteArray())
         assertArrayEquals(samples, clip.pcm.readBytes())
         assertFalse(upload(file, object : UploadSession by session {
-            override fun offset(): Long? = null
+            override fun offset(total: Long): Long? = null
         }) {})
     }
 }

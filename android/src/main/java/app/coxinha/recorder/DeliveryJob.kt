@@ -23,12 +23,8 @@ class DeliveryJob : JobService() {
             val failed = runCatching {
                 val network = checkNotNull(params.network)
                 if (!settings.mobile) requireWifi(network)
-                val drive = OneDrive(network, active)
                 val account = settings.account()
-                val auth = drive.refresh(account.getString("client"), account.getString("refresh"))
-                if (auth.has("refresh_token"))
-                    settings.rotate(generation, account.put("refresh", auth.getString("refresh_token")))
-                drive.open(auth.getString("access_token"), account.getString("folder"))
+                val drive = openRelay(account, network, active) { settings.rotate(generation, it) }
                 val key = decode(account.getString("key"))
                 for (id in settings.pending()) {
                     if (!active()) break

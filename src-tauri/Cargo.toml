@@ -13,6 +13,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+quick-xml = "0.38.4"
 tempfile = "3"
 # Shared types
 shared = { path = "../shared" }

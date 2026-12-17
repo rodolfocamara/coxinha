@@ -22,6 +22,7 @@ mod photo_graph;
 pub(crate) mod photos;
 pub(crate) mod respond;
 mod store;
+pub(crate) use auth::callback;
 use auth::*;
 pub use background::{fresh, spawn as spawn_refresh};
 use categories::*;

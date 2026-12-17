@@ -1,5 +1,7 @@
 # 0142 Recorder and encrypted OneDrive delivery
 
+[0147](0147-personal-cloud.md) extends provider selection and permits a temporary loopback callback for sign-in.
+
 Record away from the computer, including without a network. Keep the
 [USB workflow](0141-android-recorder.md) and private originals. OneDrive is
 the first optional transport. No account is necessary for local use.

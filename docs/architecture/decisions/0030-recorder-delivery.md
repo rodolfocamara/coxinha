@@ -1,5 +1,7 @@
 # 0030 Opt-in encrypted recorder delivery
 
+[ADR 0031](0031-personal-cloud.md) supersedes the provider and sign-in choices.
+
 Keep capture, UI and persistent jobs native to Android. Use the desktop Rust
 actor for import and the existing backlog. No mobile Rust runtime or always-on
 server. Use a separate public client, device authorization and delegated

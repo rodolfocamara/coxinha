@@ -45,6 +45,11 @@ internal class Delivery(private val context: Context) {
     val prefs = context.getSharedPreferences("delivery", Context.MODE_PRIVATE)
     private val scheduler = context.getSystemService(JobScheduler::class.java)
     val enabled get() = prefs.contains("account")
+    val provider get() = when (prefs.getString("provider", null)) {
+        GOOGLE -> R.string.google_drive
+        DAV -> R.string.webdav
+        else -> R.string.provider
+    }
     val automatic get() = prefs.getBoolean("automatic", false)
     val mobile get() = prefs.getBoolean("mobile", false)
     val generation get() = prefs.getString("generation", null)
@@ -58,6 +63,7 @@ internal class Delivery(private val context: Context) {
     fun connect(account: JSONObject, automatic: Boolean, mobile: Boolean) = synchronized(Delivery::class.java) {
         check(!enabled)
         check(prefs.edit().putString("generation", UUID.randomUUID().toString())
+            .putString("provider", account.optString("provider", MICROSOFT))
             .putString("account", protect(account.toString())).putBoolean("automatic", automatic)
             .putBoolean("mobile", mobile).commit())
     }

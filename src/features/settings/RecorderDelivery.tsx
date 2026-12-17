@@ -15,7 +15,9 @@ import {
   Input,
 } from '../../components/ui';
 
-type Status = { connected: boolean; failed: boolean };
+const providers = ['onedrive', 'google', 'webdav'] as const;
+type Provider = (typeof providers)[number];
+type Status = { connected: boolean; failed: boolean; provider?: Provider };
 type Pair = { qr: string; text: string };
 const send = <T = Status,>(action: string, value = '') =>
   invoke<T>('recorder_delivery', { action, value });
@@ -25,6 +27,18 @@ export function RecorderDelivery() {
   const [status, setStatus] = useState<Status>({ connected: false, failed: false });
   const [client, setClient] = useState('');
   const [code, setCode] = useState('');
+  const [provider, setProvider] = useState<Provider>('onedrive');
+  const [user, setUser] = useState('');
+  const [password, setPassword] = useState('');
+  const dav = provider === 'webdav';
+  const preset = dav
+    ? ''
+    : (provider === 'google'
+        ? import.meta.env.VITE_RECORDER_GOOGLE_CLIENT_ID
+        : import.meta.env.VITE_RECORDER_MICROSOFT_CLIENT_ID
+      )?.trim() || '';
+  const registration = client.trim() || preset;
+  const label = (id: Provider) => t('delivery.' + id);
   const [pair, setPair] = useState<Pair>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -37,7 +51,7 @@ export function RecorderDelivery() {
     let timer: ReturnType<typeof setTimeout>;
     async function refresh() {
       try {
-        const current = await send(code ? 'poll' : 'status');
+        const current = await send(code ? 'poll' : 'status', code);
         if (ended) return;
         setStatus(current);
         if (current.connected && code) {
@@ -57,6 +71,7 @@ export function RecorderDelivery() {
     return () => {
       ended = true;
       clearTimeout(timer);
+      if (code) void send('cancel', code).catch(() => {});
     };
   }, [code]);
 
@@ -72,12 +87,31 @@ export function RecorderDelivery() {
     setBusy(true);
     try {
       if (action === 'begin') {
-        setCode((await send<{ code: string }>(action, client.trim().toLowerCase())).code);
+        const input = dav
+          ? { provider, client: registration, user: user.trim(), password }
+          : { provider, client: registration };
+        setPassword('');
+        const result = await send<Status | { id: string; url: string }>(
+          action,
+          JSON.stringify(input)
+        );
+        if ('url' in result) {
+          try {
+            await open(result.url);
+          } catch (e) {
+            await send('cancel', result.id);
+            throw e;
+          }
+          setCode(result.id);
+        } else {
+          setStatus(result);
+          setSetup(false);
+        }
       } else if (action === 'pair') {
         setPair(await send<Pair>(action));
       } else {
         setPair(undefined);
-        setStatus(await send(action));
+        setStatus(await send(action, code));
         setCode('');
         setRequested(action === 'sync');
       }
@@ -102,32 +136,78 @@ export function RecorderDelivery() {
         description={t('delivery.description')}
         actions={
           <Badge tone={status.connected ? 'success' : 'neutral'} dot>
-            {t(status.connected ? 'delivery.enabled' : 'delivery.off')}
+            {status.connected ? label(status.provider ?? 'onedrive') : t('delivery.off')}
           </Badge>
         }
       />
       <CardBody className="space-y-3 text-ui text-muted-foreground">
         {setup && !code && !status.connected && (
           <>
-            <p>{t('delivery.setup')}</p>
-            <Field label={t('delivery.client')}>
-              <Input disabled={busy} value={client} onChange={(e) => setClient(e.target.value)} />
-            </Field>
+            <div className="flex flex-wrap gap-2" role="group" aria-label={t('delivery.storage')}>
+              {providers.map((id) => (
+                <Button
+                  key={id}
+                  disabled={busy}
+                  aria-pressed={id === provider}
+                  variant={id === provider ? 'primary' : 'secondary'}
+                  onClick={() => {
+                    if (provider === id) return;
+                    setProvider(id);
+                    setError(false);
+                    setClient('');
+                    setPassword('');
+                    setUser('');
+                  }}
+                >
+                  {label(id)}
+                </Button>
+              ))}
+            </div>
+            <p>{t('delivery.' + provider + 'Help')}</p>
+            {dav ? (
+              <>
+                <Field label={t('delivery.url')}>
+                  <Input
+                    disabled={busy}
+                    type="url"
+                    value={client}
+                    onChange={(e) => setClient(e.target.value)}
+                  />
+                </Field>
+                <Field label={t('delivery.user')}>
+                  <Input
+                    disabled={busy}
+                    autoComplete="off"
+                    value={user}
+                    onChange={(e) => setUser(e.target.value)}
+                  />
+                </Field>
+                <Field label={t('delivery.password')}>
+                  <Input
+                    disabled={busy}
+                    type="password"
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                </Field>
+              </>
+            ) : (
+              <details key={provider} open={!preset}>
+                <summary>{t(preset ? 'delivery.override' : 'delivery.missing')}</summary>
+                <Field label={t('delivery.client')} hint={t('delivery.setup')}>
+                  <Input
+                    disabled={busy}
+                    placeholder={preset}
+                    value={client}
+                    onChange={(e) => setClient(e.target.value)}
+                  />
+                </Field>
+              </details>
+            )}
           </>
         )}
-        {code && (
-          <div role="status">
-            <p>{t('delivery.signIn')}</p>
-            <p className="my-3 select-text font-mono text-xl text-foreground">{code}</p>
-            <Button
-              onClick={() =>
-                void open('https://microsoft.com/devicelogin').catch(() => setError(true))
-              }
-            >
-              {t('delivery.open')}
-            </Button>
-          </div>
-        )}
+        {code && <p role="status">{t('delivery.signIn')}</p>}
         {pair && (
           <div>
             <p>{t('delivery.private')}</p>
@@ -171,15 +251,21 @@ export function RecorderDelivery() {
           </Button>
         ) : setup ? (
           <>
-            <Button disabled={busy} onClick={() => setSetup(false)}>
+            <Button
+              disabled={busy}
+              onClick={() => {
+                setPassword('');
+                setSetup(false);
+              }}
+            >
               {t('delivery.cancel')}
             </Button>
             <Button
               variant="primary"
-              disabled={busy || !client.trim()}
+              disabled={busy || !registration || (dav && (!user.trim() || !password))}
               onClick={() => void act('begin')}
             >
-              {t('delivery.connect')}
+              {t('delivery.connect', { provider: label(provider) })}
             </Button>
           </>
         ) : (

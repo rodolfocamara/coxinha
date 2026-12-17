@@ -1,20 +1,15 @@
-use super::{envelope, Account, Delivery};
+use super::{
+    envelope,
+    inbox::{copy, Inbox},
+};
 use anyhow::{ensure, Context, Result};
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD as B64, Engine};
 use reqwest::{Client, Url};
-use serde_json::{json, Value};
+use serde_json::Value;
 use sha2::{Digest, Sha256};
-use std::{
-    collections::HashSet,
-    io::{Seek, Write},
-    time::Duration,
-};
-use tauri::Manager;
+use std::{collections::HashSet, time::Duration};
 
 const DRIVE: &str = "https://graph.microsoft.com/v1.0/me/drive";
-const AUTH: &str = "https://login.microsoftonline.com/common/oauth2/v2.0";
-const SCOPE: &str = "offline_access https://graph.microsoft.com/Files.ReadWrite.AppFolder";
-
 pub(super) fn client() -> Result<Client> {
     Ok(Client::builder()
         .https_only(true)
@@ -22,33 +17,6 @@ pub(super) fn client() -> Result<Client> {
         .connect_timeout(Duration::from_secs(15))
         .timeout(Duration::from_secs(45))
         .build()?)
-}
-
-pub(super) async fn begin(client_id: &str) -> Result<Value> {
-    Ok(client()?
-        .post(format!("{AUTH}/devicecode"))
-        .form(&[("client_id", client_id), ("scope", SCOPE)])
-        .send()
-        .await?
-        .error_for_status()?
-        .json()
-        .await?)
-}
-
-pub(super) async fn token(client_id: &str, grant: &str, code: &str) -> Result<Value> {
-    let mut form = vec![("client_id", client_id), (grant, code)];
-    if grant == "refresh_token" {
-        form.extend([("scope", SCOPE), ("grant_type", "refresh_token")]);
-    } else {
-        form.push(("grant_type", "urn:ietf:params:oauth:grant-type:device_code"));
-    }
-    Ok(client()?
-        .post(format!("{AUTH}/token"))
-        .form(&form)
-        .send()
-        .await?
-        .json()
-        .await?)
 }
 
 pub(super) struct Drive {
@@ -79,7 +47,8 @@ impl Drive {
             folder: B64.encode(Sha256::digest(id)),
         })
     }
-
+}
+impl Inbox for Drive {
     async fn files(&self) -> Result<HashSet<String>> {
         let mut next = Some(format!("{}/children?$select=name", self.root));
         let mut files = HashSet::new();
@@ -104,7 +73,7 @@ impl Drive {
         Ok(files)
     }
 
-    async fn download(&self, name: &str, key: Vec<u8>) -> Result<tempfile::NamedTempFile> {
+    async fn download(&self, name: &str, out: &mut std::fs::File) -> Result<()> {
         let item: Value = self
             .http
             .get(format!("{}:/{name}.cxr", self.root))
@@ -119,74 +88,25 @@ impl Drive {
         let url = item["@microsoft.graph.downloadUrl"]
             .as_str()
             .context("download")?;
-        let mut response = self
+        let response = self
             .http
             .get(url)
             .timeout(Duration::from_secs(1800))
             .send()
-            .await?
-            .error_for_status()?;
-        let mut file = tempfile::tempfile()?;
-        let mut count = 0;
-        while let Some(chunk) = response.chunk().await? {
-            count += chunk.len() as u64;
-            ensure!(count <= size);
-            file.write_all(&chunk)?;
-        }
-        ensure!(count == size);
-        let name = name.to_owned();
-        tokio::task::spawn_blocking(move || {
-            file.rewind()?;
-            let mut wav = tempfile::Builder::new().suffix(".wav").tempfile()?;
-            envelope::decrypt(file, &mut wav, &key, &name)?;
-            Ok(wav)
-        })
-        .await?
+            .await?;
+        copy(response, out, size).await
     }
 
-    async fn receive(&self, app: &tauri::AppHandle, name: &str, key: &[u8]) -> Result<()> {
-        let wav = self.download(name, key.to_vec()).await?;
-        let path = wav.path().to_str().context("path")?;
-        let title = wav
-            .path()
-            .file_stem()
-            .and_then(|s| s.to_str())
-            .context("title")?;
-        crate::library::library_import_audio(app.clone(), app.state(), title.into(), path.into())
-            .await
-            .map_err(|_| anyhow::anyhow!("import"))?;
-        let _ = tauri_specta::Event::emit(&crate::events::CaptureChanged::now(), app);
-        self.http
-            .put(format!("{}:/{name}.ack:/content", self.root))
+    async fn put(&self, name: &str, data: Value) -> Result<()> {
+        let response = self
+            .http
+            .put(format!("{}:/{name}:/content", self.root))
             .bearer_auth(&self.token)
-            .json(&json!({"mac": envelope::receipt(key, name)}))
+            .json(&data)
             .send()
             .await?
             .error_for_status()?;
+        ensure!(response.status().is_success());
         Ok(())
     }
-}
-
-pub(super) async fn sync(app: &tauri::AppHandle, state: &Delivery) -> Result<()> {
-    let mut account: Account = state.load()?;
-    let auth = token(&account.client, "refresh_token", &account.refresh).await?;
-    let drive = Drive::open(auth["access_token"].as_str().context("login")?).await?;
-    ensure!(drive.folder == account.folder);
-    if let Some(refresh) = auth["refresh_token"].as_str() {
-        account.refresh = refresh.into();
-        state.save(&account)?;
-    }
-    let key = B64.decode(account.key)?;
-    let files = drive.files().await?;
-    let mut failed = false;
-    for name in files.iter().filter_map(|s| s.strip_suffix(".cxr")) {
-        if uuid::Uuid::parse_str(name).is_ok_and(|id| id.to_string() == name)
-            && !files.contains(&format!("{name}.ack"))
-            && drive.receive(app, name, &key).await.is_err()
-        {
-            failed = true;
-        }
-    }
-    ensure!(!failed);
-    Ok(())
 }

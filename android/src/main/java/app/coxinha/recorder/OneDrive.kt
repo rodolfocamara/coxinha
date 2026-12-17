@@ -8,9 +8,9 @@ import java.net.URLEncoder
 import java.security.MessageDigest
 import javax.net.ssl.HttpsURLConnection
 
-private const val AUTH = "https://login.microsoftonline.com/common/oauth2/v2.0"
+internal const val AUTH = "https://login.microsoftonline.com/common/oauth2/v2.0"
 private const val DRIVE = "https://graph.microsoft.com/v1.0/me/drive"
-private const val SCOPE = "offline_access https://graph.microsoft.com/Files.ReadWrite.AppFolder"
+internal const val SCOPE = "offline_access https://graph.microsoft.com/Files.ReadWrite.AppFolder"
 
 internal class OneDrive(private val network: Network? = null, private val active: () -> Boolean = { true }) : Relay {
     private var token: String? = null
@@ -55,10 +55,9 @@ internal class OneDrive(private val network: Network? = null, private val active
         return request("$AUTH/$path", "POST", body.toByteArray(), type = "application/x-www-form-urlencoded")
     }
 
-    fun begin(client: String) = authorize("devicecode", "client_id" to client, "scope" to SCOPE)
-
-    fun poll(client: String, code: String) = authorize("token", "client_id" to client,
-        "grant_type" to "urn:ietf:params:oauth:grant-type:device_code", "device_code" to code)
+    fun exchange(client: String, code: String, redirect: String, verifier: String) =
+        authorize("token", "client_id" to client, "grant_type" to "authorization_code",
+            "redirect_uri" to redirect, "code" to code, "code_verifier" to verifier)
 
     fun refresh(client: String, refresh: String) = authorize("token", "client_id" to client,
         "grant_type" to "refresh_token", "refresh_token" to refresh, "scope" to SCOPE)
@@ -88,7 +87,7 @@ internal class OneDrive(private val network: Network? = null, private val active
         private fun next(value: JSONObject) =
             value.getJSONArray("nextExpectedRanges").getString(0).substringBefore('-').toLong()
 
-        override fun offset(): Long? {
+        override fun offset(total: Long): Long? {
             val value = request(url, allowMissing = true)
             return if (value.optBoolean("missing")) null else next(value)
         }

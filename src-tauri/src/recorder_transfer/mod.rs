@@ -1,8 +1,14 @@
-//! Optional OneDrive inbox. Only explicit connection creates an enable marker.
+//! Optional encrypted inbox. Only explicit connection creates an enable marker.
+mod connection;
 mod envelope;
+mod google;
 mod graph;
+mod inbox;
+mod oauth;
+mod webdav;
+use oauth::Attempt;
 
-use anyhow::{ensure, Context, Result};
+use anyhow::{ensure, Result};
 use base64::{
     engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD as B64},
     Engine,
@@ -14,30 +20,39 @@ use sha2::{Digest, Sha256};
 use std::{
     path::PathBuf,
     sync::atomic::{AtomicBool, Ordering},
-    time::{Duration, Instant},
+    time::Duration,
 };
 use tauri::Manager;
 use tokio::sync::{Mutex, Notify};
 
+#[derive(Default, Copy, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum Provider {
+    #[default]
+    Onedrive,
+    Google,
+    Webdav,
+}
 #[derive(Serialize, Deserialize)]
 struct Account {
+    #[serde(default)]
+    provider: Provider,
+    #[serde(default)]
+    user: String,
     client: String,
     folder: String,
     key: String,
     refresh: String,
 }
 
-struct Attempt {
-    client: String,
-    code: String,
-    deadline: Instant,
-    interval: Duration,
-    next: Instant,
+struct Pending {
+    id: String,
+    attempt: Option<Attempt>,
 }
 
 struct Delivery {
     marker: PathBuf,
-    pending: Mutex<Option<Attempt>>,
+    pending: Mutex<Option<Pending>>,
     wake: Notify,
     failed: AtomicBool,
     // Cancellation drops network futures before any further credential write.
@@ -79,67 +94,27 @@ impl Delivery {
         }
     }
     fn status(&self) -> Value {
-        json!({"connected": self.marker.is_file(), "failed": self.failed.load(Ordering::Relaxed)})
-    }
-    async fn begin(&self, client: &str) -> Result<Value> {
-        ensure!(uuid::Uuid::parse_str(client)?.to_string() == client && !self.marker.exists());
-        let mut pending = self.pending.lock().await;
-        let response = graph::begin(client).await?;
-        let interval = Duration::from_secs(response["interval"].as_u64().unwrap_or(5).clamp(5, 60));
-        let code = response["user_code"].as_str().context("user code")?;
-        *pending = Some(Attempt {
-            client: client.into(),
-            code: response["device_code"].as_str().context("code")?.into(),
-            deadline: Instant::now()
-                + Duration::from_secs(response["expires_in"].as_u64().unwrap_or(900).min(1800)),
-            interval,
-            next: Instant::now() + interval,
-        });
-        Ok(json!({"code":code}))
-    }
-    async fn poll(&self) -> Result<Value> {
-        let mut pending = self.pending.lock().await;
-        let attempt = pending.as_mut().context("cancelled")?;
-        ensure!(Instant::now() < attempt.deadline && !self.marker.exists());
-        if Instant::now() < attempt.next {
-            return Ok(self.status());
-        }
-        let auth = graph::token(&attempt.client, "device_code", &attempt.code).await?;
-        if auth["error"] == "slow_down" {
-            attempt.interval += Duration::from_secs(5);
-        }
-        attempt.next = Instant::now() + attempt.interval;
-        if auth["error"] == "authorization_pending" || auth["error"] == "slow_down" {
-            return Ok(self.status());
-        }
-        let folder = graph::Drive::open(auth["access_token"].as_str().context("login")?)
-            .await?
-            .folder;
-        let account = Account {
-            key: self.pairing_key(&folder)?,
-            client: attempt.client.clone(),
-            folder,
-            refresh: auth["refresh_token"]
-                .as_str()
-                .context("offline access")?
-                .into(),
+        let provider = match std::fs::read_to_string(&self.marker).as_deref() {
+            Ok("google") => "google",
+            Ok("webdav") => "webdav",
+            _ => "onedrive",
         };
-        self.save(&account)?;
-        std::fs::create_dir_all(self.marker.parent().context("profile")?)?;
-        std::fs::write(&self.marker, b"enabled")?;
-        *pending = None;
-        self.wake.notify_one();
-        Ok(self.status())
+        json!({"connected": self.marker.is_file(), "provider":provider,"failed": self.failed.load(Ordering::Relaxed)})
     }
     async fn command(&self, action: &str, value: &str) -> Result<Value> {
         match action {
             "status" => {}
             "begin" => return self.begin(value).await,
-            "poll" => return self.poll().await,
-            "cancel" => *self.pending.lock().await = None,
+            "poll" => return self.poll(value).await,
+            "cancel" => {
+                let mut pending = self.pending.lock().await;
+                if pending.as_ref().is_some_and(|attempt| attempt.id == value) {
+                    *pending = None;
+                }
+            }
             "pair" => {
                 let account = self.load()?;
-                let code = format!("CX1.{}.{}.{}", account.client, account.folder, account.key);
+                let code = account.code();
                 let svg = qrcode::QrCode::new(code.as_bytes())?
                     .render::<qrcode::render::svg::Color>()
                     .build();
@@ -203,7 +178,7 @@ pub(super) fn start(
                 if state.marker.is_file() {
                     tokio::select! {
                         _ = state.wake.notified() => continue,
-                        result = graph::sync(&app, &state) => {
+                        result = inbox::sync(&app, &state) => {
                             state.failed.store(result.is_err(), Ordering::Relaxed);
                         }
                     }

@@ -259,7 +259,7 @@ class MainActivity : Activity() {
     }
 
     private fun updateDelivery() {
-        label(R.id.settings).setText(if (delivery.enabled) R.string.provider else R.string.local)
+        label(R.id.settings).setText(if (delivery.enabled) delivery.provider else R.string.local)
         view(R.id.delay).show(delivery.prefs.getBoolean("failed", false))
         val clip = selected ?: return
         label(R.id.export).apply {
@@ -271,7 +271,7 @@ class MainActivity : Activity() {
         val stage = delivery.state(clip.id)
         send.isEnabled = stage != "received"
         send.text = when (stage) {
-            null -> getString(R.string.send)
+            null -> getString(R.string.send, getString(delivery.provider))
             "queued" -> getString(if (delivery.mobile) R.string.queued else R.string.wifi)
             "sent" -> getString(R.string.sent)
             "encrypting" -> getString(R.string.encrypting)

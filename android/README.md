@@ -58,11 +58,11 @@ desktop meeting. Repeating a transfer keeps those edits.
 
 Use a matching desktop build with [0143](../docs/specs/0143-recorder-notes.md).
 The WAV contains readable Markdown in its metadata. Anyone with a USB copy
-can read it. OneDrive delivery encrypts the notes and audio together. The
+can read it. Cloud delivery encrypts the notes and audio together. The
 desktop app publishes the note before confirming receipt. A standalone
 CLI import reserves it for the next desktop opening of that library.
 
-## Optional OneDrive delivery
+## Optional personal cloud delivery
 
 The default is local. The USB export above stays available and is never
 uploaded by the recorder. Delivery builds a separate encrypted snapshot
@@ -71,36 +71,35 @@ The provider can observe file sizes and timing. Desktop processing still
 uses the configured speech and summary providers. Leave remote summary
 providers off for local processing only.
 
-1. Register a dedicated Microsoft Entra application supporting multitenant
-   and personal Microsoft accounts. Enable public client flows for
-   [device sign-in](https://learn.microsoft.com/entra/identity-platform/v2-oauth2-device-code).
-   Add Microsoft Graph delegated
-   [Files.ReadWrite.AppFolder](https://learn.microsoft.com/graph/onedrive-sharepoint-appfolder).
-   The two devices request this scope and offline access. No client secret,
-   calendar access or redirect listener is needed. Account policies can
-   prevent device sign-in.
-2. In the matching desktop build, open Settings › Integrations › Set up
-   OneDrive. Enter the application client ID, connect and approve sign-in.
-   The desktop system credential store must be available. Choose Pair phone.
-3. On Android tap On device. Scan the desktop QR with a trusted offline
-   reader and paste the text or enter the private pairing text manually.
-   Treat this like a password. Keep it out of shared clipboards, screenshots
-   and cloud backups. Sign in with the same Microsoft account. A mismatch
-   refuses the connection. The installed apps need separate consent.
-4. Choose Send to OneDrive per recording or enable automatic delivery
-   for future finished recordings. Earlier and interrupted recordings
-   require a manual send. Wi-Fi is the default. Mobile data is optional.
-   Android schedules work when connectivity and battery policy allow it.
-   Failed transfers retry. A valid session resumes at the server offset.
-   An expired session restarts from the encrypted copy.
+1. Use matching builds with [personal cloud support](../docs/specs/0147-personal-cloud.md).
+   Under Settings › Integrations › Phone recordings choose storage. Select
+   OneDrive, Google Drive or a dedicated HTTPS WebDAV collection. A build
+   without defaults prompts for a [public client ID](cloud-setup.md).
+   The desktop needs an unlocked system credential store. Sign in through
+   the browser or provide the WebDAV URL, username and app password.
+2. Choose Pair phone. On Android tap On device, then Scan pairing code.
+   Grant camera access only for scanning, or enter the private text.
+   The QR carries a decryption key. Only scan your own computer. Keep
+   pairing data out of shared clipboards, screenshots and cloud backups.
+   Hiding the code does not invalidate the key.
+3. Use the same account on both devices. Google requires Play services
+   and the corresponding signed Android registration. For WebDAV, check
+   the server address before entering an app password. Use a dedicated
+   account since the password may grant access outside the collection.
+4. Choose Send per recording or enable automatic delivery for future
+   finished recordings. Earlier and interrupted recordings require a manual
+   send. Wi-Fi is the default. Mobile data is optional. Android schedules
+   work when connectivity and battery policy allow it. Failed transfers
+   retry. A valid session resumes at the server offset. An expired session
+   restarts from the encrypted copy.
 5. Leave the desktop running or start it later. Check inbox requests an
-   immediate pass. Sent means OneDrive received the file. Received on
-   computer requires a matching authenticated receipt after import.
-   Neither status removes the private original. Clean up cloud files
-   manually only after confirmation. Stopping reception keeps the desktop
-   pairing key in the credential store for reconnecting. Disconnect each
-   side separately. Disconnecting Android clears queue and session state,
-   so send pending recordings again after reconnecting.
+   immediate pass. Sent means the provider received the file. Received on
+   computer requires an authenticated receipt after import. Neither status
+   removes the private original. Both the phone and cloud retain data.
+   Drive app data is hidden. The app does not reclaim cloud quota.
+   Disconnect each side separately. Stopping reception keeps the desktop
+   pairing key in the credential store for reconnecting. Disconnecting
+   Android clears the queue. Resend pending recordings after reconnecting.
 
 ## Isolated smoke test
 
@@ -129,7 +128,8 @@ persisted Wi-Fi job and Keystore, interrupts a simulated relay, restores
 the session, then feeds the encrypted result to a Rust test in a temporary
 library. It checks the note binding and preserves a desktop edit on replay.
 The shared test vector checks both encryption and receipt formats.
-The probe does not exercise Microsoft sign-in or live Graph traffic.
+The probe also simulates Drive and WebDAV requests, account mismatch,
+partial files and authenticated receipts. No live sign-in is exercised.
 For a provider check, pair a disposable account, record a synthetic signal
 offline, reconnect and interrupt the transfer, then start the desktop.
 Confirm one session, a receipt, and a retained local copy.
