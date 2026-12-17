@@ -1,0 +1,30 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fitsSystemWindows="true">
+    <LinearLayout android:orientation="vertical" android:padding="24dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView style="@style/Heading" android:text="@string/delivery" />
+        <TextView style="@style/Text" android:text="@string/consent" android:layout_marginTop="16dp" />
+        <CheckBox style="@style/Text" android:id="@+id/automatic" android:text="@string/automatic"
+            android:layout_marginTop="20dp" android:minHeight="52dp" android:textColor="@color/ink" />
+        <CheckBox style="@style/Text" android:id="@+id/mobile" android:text="@string/mobile"
+            android:minHeight="52dp" android:textColor="@color/ink" />
+        <TextView style="@style/Text" android:text="@string/network_hint" />
+        <TextView style="@style/Text" android:id="@+id/instructions" android:text="@string/pair"
+            android:layout_marginTop="26dp" />
+        <Button android:id="@+id/scan" style="@style/Control" android:text="@string/scan"
+            android:layout_marginTop="14dp" />
+        <EditText android:id="@+id/pairing" android:hint="@string/pair_code" android:minHeight="56dp"
+            android:inputType="textPassword" android:importantForAutofill="no" android:saveEnabled="false"
+            android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <EditText android:id="@+id/user" android:hint="@string/user" android:minHeight="56dp"
+            android:inputType="textNoSuggestions" android:importantForAutofill="no" android:saveEnabled="false"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
+        <EditText android:id="@+id/password" android:hint="@string/password" android:minHeight="56dp"
+            android:inputType="textPassword" android:importantForAutofill="no" android:saveEnabled="false"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
+        <TextView style="@style/Text" android:id="@+id/message" android:layout_marginTop="16dp"
+            android:textColor="@color/accent" android:textIsSelectable="true" android:accessibilityLiveRegion="polite" />
+        <Button style="@style/Primary" android:id="@+id/connect" android:layout_marginTop="20dp" />
+        <Button style="@style/Control" android:id="@+id/done" android:text="@string/done" android:layout_marginTop="12dp" />
+    </LinearLayout>
+</ScrollView>

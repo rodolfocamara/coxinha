@@ -7,6 +7,14 @@
 
 
 export const commands = {
+async recorderDelivery(action: string, value: string) : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("recorder_delivery", { action, value }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async calendarStatus() : Promise<Result<Snapshot, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("calendar_status") };

@@ -52,7 +52,7 @@ pub struct Recording {
     last_timestamp: [Option<u64>; 2],
     checkpoint_job: Option<std::thread::JoinHandle<Result<()>>>,
 }
-fn write_header(file: &mut File, frames: u64) -> Result<()> {
+pub(super) fn write_header(file: &mut File, frames: u64) -> Result<()> {
     let bytes = u32::try_from(
         frames
             .checked_mul(2)
@@ -75,7 +75,7 @@ fn write_header(file: &mut File, frames: u64) -> Result<()> {
     file.seek(SeekFrom::End(0))?;
     Ok(())
 }
-fn save_manifest(directory: &std::path::Path, manifest: &CaptureManifest) -> Result<()> {
+pub(super) fn save_manifest(directory: &std::path::Path, manifest: &CaptureManifest) -> Result<()> {
     let path = directory.join("manifest.pending");
     let mut f = File::create(&path)?;
     f.write_all(&serde_json::to_vec_pretty(manifest)?)?;

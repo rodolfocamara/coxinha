@@ -15,6 +15,7 @@ pub use recording::{CaptureManifest, Recording, Track};
 pub use sources::{list_sources, Source};
 
 mod imported;
+mod phone;
 pub use recording::TrackCheckpoint;
 
 mod ownership;

@@ -3,6 +3,7 @@ import { OutlookConnectionCard } from '../agenda/OutlookConnectionCard';
 import { useOutlookConnection } from '../agenda/useOutlookConnection';
 import { SettingsSection } from './controls';
 import { sectionHeadingId } from './settingsIndex';
+import { RecorderDelivery } from './RecorderDelivery';
 import { TitleLlmSettings } from '../live/TitleLlmSettings';
 
 /** External accounts. Mounting reads only local caches; nothing connects implicitly. */
@@ -21,6 +22,7 @@ export function IntegrationsSection({ onOpenAgenda }: { onOpenAgenda?: () => voi
         onOpenAgenda={onOpenAgenda}
         titleId="integrations-outlook-heading"
       />
+      <RecorderDelivery />
     </SettingsSection>
   );
 }

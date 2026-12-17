@@ -1,7 +1,7 @@
 //! Token exchange and the loopback redirect. Errors never carry provider bodies.
 use super::*;
 
-pub(super) fn callback(request: &str, redirect: &str, state: &str) -> Result<String, String> {
+pub(crate) fn callback(request: &str, redirect: &str, state: &str) -> Result<String, String> {
     let first = request.lines().next().ok_or(SAFE_ERROR)?;
     let target = first
         .strip_prefix("GET ")
@@ -11,7 +11,11 @@ pub(super) fn callback(request: &str, redirect: &str, state: &str) -> Result<Str
         return Err(SAFE_ERROR.into());
     }
     let base = reqwest::Url::parse(redirect).map_err(|_| SAFE_ERROR)?;
-    let expected_host = format!("localhost:{}", base.port().ok_or(SAFE_ERROR)?);
+    let expected_host = format!(
+        "{}:{}",
+        base.host_str().ok_or(SAFE_ERROR)?,
+        base.port().ok_or(SAFE_ERROR)?
+    );
     let hosts: Vec<_> = request
         .lines()
         .filter_map(|line| line.split_once(':'))

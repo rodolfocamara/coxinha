@@ -189,7 +189,27 @@ pub async fn library_import_audio(
     title: String,
     path: String,
 ) -> Result<Value, String> {
-    grant_audio(&app, state.ask(Action::ImportAudio(title, path)).await?).await
+    let storage = app.state::<std::sync::Arc<crate::storage::Storage>>();
+    let detail = state
+        .import_with_notes(storage.inner().clone(), title, path)
+        .await?;
+    grant_audio(&app, detail).await
+}
+
+impl Library {
+    pub(crate) async fn import_with_notes(
+        &self,
+        storage: std::sync::Arc<crate::storage::Storage>,
+        title: String,
+        path: String,
+    ) -> Result<Value, String> {
+        let mut detail = self.ask(Action::ImportAudio(title, path)).await?;
+        if let Some(id) = detail["pendingNote"].as_str() {
+            self.ensure_note(storage, id.to_owned()).await?;
+            detail.as_object_mut().unwrap().remove("pendingNote");
+        }
+        Ok(detail)
+    }
 }
 #[tauri::command]
 #[specta::specta]
