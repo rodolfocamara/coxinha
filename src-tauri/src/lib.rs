@@ -298,6 +298,7 @@ pub fn build_specta() -> tauri_specta::Builder<tauri::Wry> {
             library::library_remember_voice,
             library::library_voice_memory,
             library::library_speaker_levels,
+            library::library_voice_inbox,
             library::library_participant_context,
             library::library_set_participant_context,
             library::library_sessions,

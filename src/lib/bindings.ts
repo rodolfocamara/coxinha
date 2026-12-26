@@ -417,6 +417,17 @@ async librarySpeakerLevels(job: string) : Promise<Result<JsonValue, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Spec 0149: unnamed voices of every recording that still has audio.
+ */
+async libraryVoiceInbox() : Promise<Result<JsonValue, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_voice_inbox") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async libraryParticipantContext(meetingId: string) : Promise<Result<JsonValue, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("library_participant_context", { meetingId }) };

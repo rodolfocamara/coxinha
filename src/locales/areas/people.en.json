@@ -361,5 +361,27 @@
       "retry": "Try again"
     },
     "photoAlt": "Photo of {{name}}"
+  },
+  "voiceInbox": {
+    "title": "Unnamed voices",
+    "intro": "Listen and say who it is. The name applies to every checked recording, and the voice is remembered.",
+    "recordings_one": "{{count}} recording",
+    "recordings_other": "{{count}} recordings",
+    "alike": "These sound like the same voice. Listen and uncheck any that is not.",
+    "speech": "{{minutes}} min of speech",
+    "speechShort": "less than 1 min of speech",
+    "until": "audio until {{date}}",
+    "kept": "audio kept",
+    "listen": "Listen to {{title}}",
+    "stop": "Stop listening",
+    "include": "Include {{title}}",
+    "confirm": "Confirm",
+    "empty": "No unnamed voices in the recordings that still have audio.",
+    "skipped_one": "Could not read {{count}} recording.",
+    "skipped_other": "Could not read {{count}} recordings.",
+    "failed": "Could not update the list.",
+    "retry": "Try again",
+    "origin": "Confirmed by you in the list of unnamed voices",
+    "rowLabel": "Voice in {{title}}"
   }
 }

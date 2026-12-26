@@ -17,10 +17,12 @@ mod report_collections;
 pub use errors::CurationError;
 pub use paging::InventoryPager;
 mod comparison;
+mod inbox;
 mod inventory;
 mod remembered;
 mod selected;
 pub use comparison::PreparedComparison;
+pub use inbox::{InboxReader, UnnamedVoice, VoiceInbox, SAME_VOICE};
 pub use remembered::{Remembered, MIN_SAMPLE_MS, PER_CONFIRMATION};
 pub use selected::SelectedEnrollment;
 

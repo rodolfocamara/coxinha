@@ -62,8 +62,6 @@ pub fn median(mut values: Vec<f64>) -> Option<f64> {
 }
 
 impl Store {
-    /// Median level of each named microphone cluster of a job; empty when the
-    /// recording has no microphone track (imports).
     pub fn speaker_levels(&self, job: &str) -> Result<Vec<SpeakerLevel>> {
         let report = self.processing_report_by_job(job)?;
         let meeting: String =
@@ -71,38 +69,47 @@ impl Store {
                 .query_row("SELECT meeting_id FROM job WHERE id=?1", [job], |r| {
                     r.get(0)
                 })?;
-        let Ok(mut track) = CommittedTrack::open(&self.root, &meeting, Track::Mic) else {
-            return Ok(vec![]);
-        };
-        let mut turns: BTreeMap<&str, Vec<(u64, u64)>> = BTreeMap::new();
-        for turn in report.turns.iter().filter(|t| t.track == "mic") {
-            if turn.speaker != "unknown" && !turn.speaker.trim().is_empty() {
-                turns
-                    .entry(&turn.speaker)
-                    .or_default()
-                    .push((turn.start_ms, turn.end_ms));
-            }
-        }
-        let mut levels = Vec::new();
-        for (speaker, spans) in turns {
-            let mut values = Vec::new();
-            for (start, end) in level_windows(&spans) {
-                let frames = (start * 48, (end * 48).min(track.frames()));
-                if frames.1 <= frames.0 {
-                    continue;
-                }
-                values.push(rms_db(&track.read_frames(frames.0, frames.1)?));
-            }
-            if let Some(level_db) = median(values) {
-                levels.push(SpeakerLevel {
-                    track: "mic".into(),
-                    speaker: speaker.to_owned(),
-                    level_db,
-                });
-            }
-        }
-        Ok(levels)
+        speaker_levels(&self.root, &meeting, &report)
     }
+}
+/// Median level of each named microphone cluster of a report; empty when the
+/// recording has no microphone track (imports).
+pub fn speaker_levels(
+    root: &std::path::Path,
+    meeting: &str,
+    report: &ProcessingReport,
+) -> Result<Vec<SpeakerLevel>> {
+    let Ok(mut track) = CommittedTrack::open(root, meeting, Track::Mic) else {
+        return Ok(vec![]);
+    };
+    let mut turns: BTreeMap<&str, Vec<(u64, u64)>> = BTreeMap::new();
+    for turn in report.turns.iter().filter(|t| t.track == "mic") {
+        if turn.speaker != "unknown" && !turn.speaker.trim().is_empty() {
+            turns
+                .entry(&turn.speaker)
+                .or_default()
+                .push((turn.start_ms, turn.end_ms));
+        }
+    }
+    let mut levels = Vec::new();
+    for (speaker, spans) in turns {
+        let mut values = Vec::new();
+        for (start, end) in level_windows(&spans) {
+            let frames = (start * 48, (end * 48).min(track.frames()));
+            if frames.1 <= frames.0 {
+                continue;
+            }
+            values.push(rms_db(&track.read_frames(frames.0, frames.1)?));
+        }
+        if let Some(level_db) = median(values) {
+            levels.push(SpeakerLevel {
+                track: "mic".into(),
+                speaker: speaker.to_owned(),
+                level_db,
+            });
+        }
+    }
+    Ok(levels)
 }
 
 #[cfg(test)]
