@@ -71,7 +71,7 @@ fn owner(events: &[Event]) -> Option<Candidate> {
 fn words(text: &str) -> impl Iterator<Item = String> {
     fold(text)
         .split(|c: char| !c.is_alphanumeric())
-        .filter(|w| w.chars().count() >= SHORTEST_TERM)
+        .filter(|w| w.chars().filter(|c| c.is_alphabetic()).count() >= SHORTEST_TERM)
         .map(str::to_owned)
         .collect::<Vec<_>>()
         .into_iter()
@@ -163,25 +163,11 @@ pub(super) async fn link(
 ) -> Result<(), String> {
     let path = data.join(matching::DECISIONS);
     let mut decisions: Decisions = crate::settings_file::load(&path);
+    resume(library, &path, &mut decisions).await?;
     // Without it the owner's own name could pass for evidence.
     let Some(owner) = owner(events) else {
         return Ok(());
     };
-    // The app closed before the link was written: nothing to undo yet.
-    let unwritten: Vec<_> = recordings
-        .iter()
-        .filter(|r| {
-            let linked = decisions.applied.get(&r.session);
-            linked.is_some_and(|l| !l.written && l.before.title == r.title)
-        })
-        .map(|r| r.session.clone())
-        .collect();
-    if !unwritten.is_empty() {
-        for session in &unwritten {
-            decisions.applied.remove(session);
-        }
-        crate::settings_file::save(&path, &decisions)?;
-    }
     let proposals: Vec<_> = propose(recordings, events, &decisions.dismissed)
         .into_iter()
         .filter(|(index, event)| {
@@ -257,6 +243,47 @@ pub(super) async fn link(
             // Partly written and not reverted: the undo stays.
             Err(error) => tracing::warn!("recording half linked to its event: {error}"),
         }
+    }
+    Ok(())
+}
+
+/// Links the app closed on: forgotten when nothing was written, finished when
+/// the title was, and left to the undo when the owner already changed them.
+async fn resume(library: &Library, path: &Path, decisions: &mut Decisions) -> Result<(), String> {
+    let open: Vec<_> = decisions
+        .applied
+        .iter()
+        .filter(|(_, linked)| !linked.written)
+        .map(|(session, linked)| (session.clone(), linked.clone()))
+        .collect();
+    for (session, linked) in open {
+        let detail = SessionAction::Detail(session.clone());
+        let now = match library.ask(Action::Session(detail)).await {
+            Ok(now) => session_input(&now)?,
+            // The owner deleted the recording: nothing to finish.
+            Err(error) if error.contains("session not found") => {
+                decisions.applied.remove(&session);
+                crate::settings_file::save(path, decisions)?;
+                continue;
+            }
+            Err(error) => return Err(error),
+        };
+        let same = |saved: &NewSession| {
+            (&now.title, &now.starts_at, &now.ends_at)
+                == (&saved.title, &saved.starts_at, &saved.ends_at)
+        };
+        if same(&linked.before) {
+            decisions.applied.remove(&session);
+        } else {
+            if same(&linked.after) {
+                let people = SessionAction::AddPeople(linked.meeting, linked.added);
+                library.ask(Action::Session(people)).await?;
+            }
+            if let Some(link) = decisions.applied.get_mut(&session) {
+                link.written = true;
+            }
+        }
+        crate::settings_file::save(path, decisions)?;
     }
     Ok(())
 }

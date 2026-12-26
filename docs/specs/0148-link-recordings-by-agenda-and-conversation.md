@@ -58,7 +58,7 @@ All of these must hold:
   event of theirs; without one, nothing links by itself.
 
 An edit made while the pass runs wins. A link that cannot be written whole is
-taken back.
+taken back. When the app closes halfway, the next pass finishes the link.
 
 The link writes what "É essa reunião" writes: title, time and invitees.
 

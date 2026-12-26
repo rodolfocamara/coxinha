@@ -81,6 +81,9 @@ fn two_terms_said_during_the_event_agree() {
         &e,
         &[said(10, "Júlia e Bruno"), said(175, "Bruno")]
     ));
+    // Numbers are not terms.
+    let years = event("y", "2026 2027", (10, 0), (11, 0), &["Ana", "Otto Reis"]);
+    assert!(!agrees(&years, &[said(70, "de 2026 para 2027")]));
     // A name inside another word is not that name.
     assert!(!agrees(&e, &[said(70, "Brunoro e Juliana")]));
     assert!(!agrees(&e, &[]));
@@ -510,4 +513,70 @@ async fn a_failed_or_interrupted_link_leaves_the_recording_as_it_was() {
         .unwrap();
     assert_eq!(detail().await.unwrap()["title"], "Roadmap");
     library.shutdown().await.unwrap();
+}
+
+/// Closed after the title was written, before or after the invitees were.
+#[tokio::test]
+async fn a_link_interrupted_after_the_title_is_finished_and_keeps_its_undo() {
+    for invitees_saved in [false, true] {
+        let f = linked().await;
+        let mut decisions = f.decisions();
+        let link_now = decisions.applied.get_mut(&f.session).unwrap();
+        link_now.written = false;
+        let added = link_now.added.clone();
+        crate::settings_file::save(&f.path(), &decisions).unwrap();
+        if !invitees_saved {
+            let people = SessionAction::RemovePeople(f.meeting.clone(), added);
+            f.library.ask(Action::Session(people)).await.unwrap();
+        }
+        link(&f.library, &f.storage, &f.data, &[], &mut [])
+            .await
+            .unwrap();
+        assert_eq!(f.people().await.as_array().unwrap().len(), 3);
+        assert!(f.decisions().applied[&f.session].written);
+        undo(&f.library, &f.storage, &f.path(), &f.session)
+            .await
+            .unwrap();
+        assert_eq!(f.detail().await["title"], "Meeting in Google Chrome");
+        assert_eq!(f.people().await.as_array().unwrap().len(), 1);
+        f.library.shutdown().await.unwrap();
+    }
+}
+
+/// Closed before the mark, and the owner typed the old title back.
+#[tokio::test]
+async fn an_unmarked_link_the_owner_renamed_keeps_its_undo() {
+    let f = linked().await;
+    let mut decisions = f.decisions();
+    decisions.applied.get_mut(&f.session).unwrap().written = false;
+    crate::settings_file::save(&f.path(), &decisions).unwrap();
+    let mut input = session_input(&f.detail().await).unwrap();
+    input.title = "Meeting in Google Chrome".into();
+    f.library
+        .update_session(&f.storage, &f.session, input)
+        .await
+        .unwrap();
+    link(&f.library, &f.storage, &f.data, &[], &mut [])
+        .await
+        .unwrap();
+    assert!(f.decisions().applied[&f.session].written);
+    assert_eq!(f.detail().await["title"], "Meeting in Google Chrome");
+
+    // A recording deleted meanwhile does not stop the next passes.
+    let mut decisions = f.decisions();
+    let gone = decisions.applied.remove(&f.session).unwrap();
+    let id = uuid::Uuid::new_v4().to_string();
+    decisions.applied.insert(
+        id,
+        Linked {
+            written: false,
+            ..gone
+        },
+    );
+    crate::settings_file::save(&f.path(), &decisions).unwrap();
+    link(&f.library, &f.storage, &f.data, &[], &mut [])
+        .await
+        .unwrap();
+    assert!(f.decisions().applied.is_empty());
+    f.library.shutdown().await.unwrap();
 }
