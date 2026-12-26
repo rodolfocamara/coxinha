@@ -131,12 +131,16 @@
   const candidate = event({ id: 'd-candidate', title: 'Vendor call about the rollout, with a title long enough to wrap', startsAt: at(-1, 11, 45), endsAt: at(-1, 12, 45), attendeeResponses: small });
   events.push(candidate);
   f.library_calendar_matches = () => [{ sessionId: 'd-match', meetingId: 'm-d-match', title: 'Meeting in Google Chrome', startsAt: at(-1, 12), endsAt: at(-1, 12, 40), event: candidate }];
+  // Spec 0148: one recording linked without a question.
+  f.library_automatic_links = () => ['d-past'];
+  f.library_undo_automatic_link = () => null;
   f.library_sessions = () => sessions;
   f.library_session = ({ sessionId }) => sessions.find((s) => s.id === sessionId) ?? null;
   f.library_list = () => sessions.flatMap((s) => (s.recording ? [s.recording] : []));
   f.calendar_status = () => ({
     account: 'me@example.test',
-    syncedAt: at(0, 8),
+    syncedAt: at(window.__cxStopped ? -4 : 0, 8),
+    needsReconnect: !!window.__cxStopped,
     events,
     categories: [{ id: 'c1', name: 'Leadership', preset: 4 }],
     masterCategories: [{ id: 'c1', name: 'Leadership', preset: 4 }],

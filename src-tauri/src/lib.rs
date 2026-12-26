@@ -351,6 +351,8 @@ pub fn build_specta() -> tauri_specta::Builder<tauri::Wry> {
             library::set_audio_retention_settings,
             library::library_keep_audio,
             library::library_calendar_matches,
+            library::library_automatic_links,
+            library::library_undo_automatic_link,
             library::universal_search,
             library::library_resolve_calendar_match,
             speech_download::speech_model_download,

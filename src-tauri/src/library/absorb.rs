@@ -1,11 +1,13 @@
 //! Spec 0115 P3: a recording confirmed for a calendar event joins the session
 //! already prepared for that event, so the agenda shows the meeting once.
+use super::calendar_match::Linked;
 use super::*;
 use crate::auto_record::plan;
 use crate::calendar::Event;
 use crate::items::folder::{self, ItemKind, ItemRef};
 use crate::storage::Storage;
 use sessions::SessionAction;
+use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::Arc;
 
@@ -110,7 +112,13 @@ pub(super) async fn into_prepared(
 
 /// Recordings confirmed before spec 0115 still sit next to the prepared
 /// session of their event; each one is joined once its event is in view.
-pub(super) async fn sweep(library: &Library, storage: &Arc<Storage>, events: &[Event]) {
+/// Links made without a question stay apart, so their undo keeps working.
+pub(super) async fn sweep(
+    library: &Library,
+    storage: &Arc<Storage>,
+    events: &[Event],
+    automatic: &BTreeMap<String, Linked>,
+) {
     let Ok(sessions) = library.session_list().await else {
         return;
     };
@@ -135,7 +143,7 @@ pub(super) async fn sweep(library: &Library, storage: &Arc<Storage>, events: &[E
             let recorded = !s["meeting_id"].is_null();
             let same = s["title"].as_str().map(|t| t.trim().to_lowercase()) == Some(title.clone());
             if recorded && same && near(s) {
-                if let Some(id) = s["id"].as_str() {
+                if let Some(id) = s["id"].as_str().filter(|id| !automatic.contains_key(*id)) {
                     pairs.push((id.to_owned(), event.clone()));
                 }
             }

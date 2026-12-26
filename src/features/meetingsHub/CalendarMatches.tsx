@@ -7,18 +7,21 @@ import { refreshSessionList } from '../sessions/sessions';
 
 /**
  * Spec 0100: earlier recordings that overlap a calendar event. Read again
- * when the Outlook cache changes; nothing is applied without an answer.
+ * when the Outlook cache changes. Reading also links the ones the agenda and
+ * the conversation agree on (spec 0148), listed in `automatic` for the undo.
  * Reading also joins confirmed recordings to their prepared session (spec
  * 0115 P3), so the session list is read again after it.
  */
 export function useCalendarMatches(enabled: boolean) {
   const [matches, setMatches] = useState<CalendarMatch[]>([]);
+  const [automatic, setAutomatic] = useState<string[]>([]);
   const reload = useCallback(() => {
     if (!enabled) return;
     library.calendarMatches().then(
       (next) => {
         setMatches(next);
         void refreshSessionList();
+        library.automaticLinks().then(setAutomatic, () => setAutomatic([]));
       },
       () => setMatches([])
     );
@@ -27,7 +30,7 @@ export function useCalendarMatches(enabled: boolean) {
     reload();
     return onCalendarChanged(reload);
   }, [reload]);
-  return { matches, reload };
+  return { matches, automatic, reload };
 }
 
 /** The rail's entry to the recordings to link (spec 0111 P2), shaped like "A revisar". */

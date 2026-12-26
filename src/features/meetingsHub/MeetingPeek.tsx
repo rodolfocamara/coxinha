@@ -23,6 +23,7 @@ import { PreparationRow, PresentRow } from './PeekSections';
 import { OutcomeText, ResultRows } from './PeekResult';
 import { PropGroup } from './PropertySheet';
 import { PeekCalendarMatch } from './PeekCalendarMatch';
+import { AutomaticLink } from './AutomaticLink';
 import { PeekHead } from './PeekHead';
 import './calendarPeek.css';
 import './meetingDetail.css';
@@ -37,6 +38,7 @@ type Props = {
   /** The Outlook cache and the open proposals, to ask which event a recording is (spec 0111). */
   events?: CalendarEvent[];
   matches?: CalendarMatch[];
+  automaticLinks?: string[];
   onMatchResolved?: (kept?: string) => void;
   onMatchFocus?: (eventId: string | null) => void;
 };
@@ -54,6 +56,7 @@ export function MeetingPeek({
   onOpenSession,
   events = [],
   matches = [],
+  automaticLinks = [],
   onMatchResolved = () => undefined,
   onMatchFocus,
 }: Props) {
@@ -177,6 +180,9 @@ export function MeetingPeek({
                 onResolved={onMatchResolved}
                 onFocus={onMatchFocus}
               />
+            )}
+            {session && automaticLinks.includes(session.id) && (
+              <AutomaticLink sessionId={session.id} onUndone={() => onMatchResolved()} />
             )}
             <PropGroup title={r('result')} data-outcome="">
               <ResultRows

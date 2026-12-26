@@ -1,17 +1,18 @@
 //! Spec 0100: offers each earlier recording the calendar event it overlaps
-//! and applies the owner's answer. Nothing changes before "É essa reunião".
+//! and applies the owner's answer. `calendar_auto` applies the ones that need
+//! no question (spec 0148).
 use super::*;
 use crate::auto_record::plan;
 use crate::calendar::{Candidate, Event};
 use crate::storage::Storage;
 use chrono::{DateTime, Duration, NaiveDateTime, Utc};
 use coxinha_core::store::session::NewSession;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 const MIN_RECORDING_SECONDS: i64 = 60;
-const ENOUGH_OVERLAP_MINUTES: i64 = 10;
-const DECISIONS: &str = "calendar-matches.json";
+pub(super) const ENOUGH_OVERLAP_MINUTES: i64 = 10;
+pub(super) const DECISIONS: &str = "calendar-matches.json";
 
 pub(super) struct Recording {
     pub session: String,
@@ -22,9 +23,22 @@ pub(super) struct Recording {
 }
 
 #[derive(Default, serde::Serialize, serde::Deserialize)]
-struct Decisions {
+#[serde(default)]
+pub(super) struct Decisions {
     /// `session:event` pairs the owner said are different meetings.
-    dismissed: BTreeSet<String>,
+    pub dismissed: BTreeSet<String>,
+    /// Spec 0148: links made without a question, by session.
+    pub applied: BTreeMap<String, Linked>,
+}
+/// An automatic link and what it replaced.
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
+pub(super) struct Linked {
+    pub event: String,
+    pub meeting: String,
+    /// The title the link wrote; another one means the owner renamed it.
+    pub title: String,
+    pub before: NewSession,
+    pub participants: Vec<Candidate>,
 }
 
 fn instant(value: &str) -> Option<DateTime<Utc>> {
@@ -32,11 +46,24 @@ fn instant(value: &str) -> Option<DateTime<Utc>> {
         .ok()
         .map(|d| d.with_timezone(&Utc))
 }
-fn key(session: &str, event: &str) -> String {
+pub(super) fn key(session: &str, event: &str) -> String {
     format!("{session}:{event}")
 }
-fn same_title(a: &str, b: &str) -> bool {
+pub(super) fn same_title(a: &str, b: &str) -> bool {
     a.trim().to_lowercase() == b.trim().to_lowercase()
+}
+
+pub(super) fn span(event: &Event) -> Option<(DateTime<Utc>, DateTime<Utc>)> {
+    Some((instant(&event.starts_at)?, instant(&event.ends_at)?))
+}
+/// Negative when they do not meet.
+pub(super) fn overlap(recording: &Recording, event: &Event) -> Option<Duration> {
+    let (start, end) = span(event)?;
+    Some(end.min(recording.end) - start.max(recording.start))
+}
+/// Events without invitees (lunch, focus time) are personal blocks.
+pub(super) fn qualifies(e: &Event) -> bool {
+    !e.cancelled && !e.all_day && !e.title.trim().is_empty() && !e.attendees.is_empty()
 }
 
 /// The event each recording overlaps most, when the overlap is at least half
@@ -57,12 +84,10 @@ pub(super) fn propose<'a>(
         let needed = (length / 2).min(Duration::minutes(ENOUGH_OVERLAP_MINUTES));
         let candidates: Vec<_> = events
             .iter()
-            .filter(|e| {
-                !e.cancelled && !e.all_day && !e.title.trim().is_empty() && !e.attendees.is_empty()
-            })
+            .filter(|e| qualifies(e))
             .filter_map(|e| {
-                let (start, end) = (instant(&e.starts_at)?, instant(&e.ends_at)?);
-                let overlap = end.min(recording.end) - start.max(recording.start);
+                let (start, _) = span(e)?;
+                let overlap = overlap(recording, e)?;
                 let distance = (start - recording.start).num_seconds().abs();
                 (overlap >= needed).then_some((e, overlap, distance))
             })
@@ -140,6 +165,32 @@ pub(super) fn recordings(root: &std::path::Path, sessions: &Value) -> Vec<Record
         .collect()
 }
 
+/// Title, time and invitees of `event` on the session of a recording.
+pub(super) async fn apply(
+    library: &Library,
+    storage: &Arc<Storage>,
+    session_id: &str,
+    session: &Value,
+    event: &Event,
+) -> Result<Value, String> {
+    let input = NewSession {
+        title: event.title.trim().to_owned(),
+        starts_at: plan::session_time(&event.starts_at),
+        ends_at: plan::session_time(&event.ends_at),
+        status: serde_json::from_value(session["status"].clone()).map_err(|e| e.to_string())?,
+    };
+    let updated = library.update_session(storage, session_id, input).await?;
+    if let Some(meeting) = updated["meeting_id"].as_str() {
+        let existing = library
+            .ask(Action::ParticipantContext(meeting.to_owned()))
+            .await?;
+        let existing = serde_json::from_value(existing).unwrap_or_default();
+        let people = merge(existing, plan::invitees(event));
+        library.set_participants(meeting, json!(people)).await?;
+    }
+    Ok(updated)
+}
+
 #[tauri::command]
 #[specta::specta]
 pub async fn library_calendar_matches(
@@ -185,6 +236,8 @@ pub async fn library_resolve_calendar_match(
     event_id: String,
     accept: bool,
 ) -> Result<Value, String> {
+    // The background pass rewrites the same decisions.
+    let _pass = super::reconcile::PASS.lock().await;
     if !accept {
         let path = crate::settings_file::app_file(&app, DECISIONS)?;
         let mut decisions: Decisions = crate::settings_file::load(&path);
@@ -200,23 +253,7 @@ pub async fn library_resolve_calendar_match(
     let session = state
         .ask(Action::Session(SessionAction::Detail(session_id.clone())))
         .await?;
-    let input = NewSession {
-        title: event.title.trim().to_owned(),
-        starts_at: plan::session_time(&event.starts_at),
-        ends_at: plan::session_time(&event.ends_at),
-        status: serde_json::from_value(session["status"].clone()).map_err(|e| e.to_string())?,
-    };
-    let updated = state
-        .update_session(storage.inner(), &session_id, input)
-        .await?;
-    if let Some(meeting) = updated["meeting_id"].as_str() {
-        let existing = state
-            .ask(Action::ParticipantContext(meeting.to_owned()))
-            .await?;
-        let existing = serde_json::from_value(existing).unwrap_or_default();
-        let people = merge(existing, plan::invitees(&event));
-        state.set_participants(meeting, json!(people)).await?;
-    }
+    let updated = apply(&state, storage.inner(), &session_id, &session, &event).await?;
     // Spec 0115 P3: the session prepared for the event takes the recording.
     match super::absorb::into_prepared(&state, storage.inner(), &session_id, &event).await? {
         Some(kept) => {

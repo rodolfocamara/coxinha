@@ -39,7 +39,9 @@ export function useOutlookConnection({ onReset }: Options = {}) {
     calendar
       .status()
       .then((s) => {
-        if (active) setSnapshot(s);
+        if (!active) return;
+        setSnapshot(s);
+        setNeedsReconnect(!!s.needsReconnect);
       })
       .catch(() => {
         if (active) setError(t('outlook.loadError'));

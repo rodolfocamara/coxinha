@@ -50,6 +50,8 @@ export type Db = {
   defaultConfig: unknown;
   /** Spec 0100: recordings the backend matched to calendar events. */
   calendarMatches: CalendarMatch[];
+  automaticLinks: string[];
+  needsReconnect: boolean;
   failUpdate: boolean;
   /** Spec 0103: master list, granted access and the category PATCH outcome. */
   categories: OutlookCategory[];
@@ -88,6 +90,8 @@ export function freshDb(): Db {
     failImport: false,
     defaultConfig: null,
     calendarMatches: [],
+    automaticLinks: [],
+    needsReconnect: false,
     failUpdate: false,
     categories: [],
     categoryAccess: { read: true, write: true },
@@ -140,6 +144,7 @@ const calendarSnapshot = (db: Db) => ({
   events: db.events,
   categories: db.categories,
   categoryAccess: db.categoryAccess,
+  needsReconnect: db.needsReconnect,
 });
 
 export function backend(db: Db) {
@@ -216,6 +221,14 @@ export function backend(db: Db) {
         return db.processing[String(args.meetingId)] ?? { jobs: [], report: null, people: [] };
       case 'library_calendar_matches':
         return db.calendarMatches;
+      case 'library_automatic_links':
+        return db.automaticLinks;
+      case 'library_undo_automatic_link':
+        db.automaticLinks = db.automaticLinks.filter((id) => id !== args.sessionId);
+        db.sessions = db.sessions.map((s) =>
+          s.id === args.sessionId ? { ...s, title: 'Meeting in Google Chrome' } : s
+        );
+        return null;
       case 'library_resolve_calendar_match':
         db.calendarMatches = db.calendarMatches.filter((m) => m.sessionId !== args.sessionId);
         return null;

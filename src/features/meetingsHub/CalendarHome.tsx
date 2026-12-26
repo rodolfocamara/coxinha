@@ -41,6 +41,8 @@ type Props = {
   events: CalendarEvent[];
   /** Recordings that look like calendar meetings (spec 0100), answered in the peek. */
   matches: CalendarMatch[];
+  /** Sessions linked without a question (spec 0148), undone in the peek. */
+  automaticLinks: string[];
   onMatchResolved: () => void;
 };
 
@@ -180,6 +182,7 @@ export function CalendarHome(p: Props) {
             onOpenSession={p.onOpenSession}
             events={p.events}
             matches={p.matches}
+            automaticLinks={p.automaticLinks}
             onMatchResolved={(kept) => {
               if (kept) setSelectedKey(rowKey.session(kept));
               p.onMatchResolved();

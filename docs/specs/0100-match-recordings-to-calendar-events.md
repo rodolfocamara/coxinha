@@ -14,7 +14,8 @@ earlier recordings were left behind.
 ## Non-goals
 
 - Changing anything without a confirmation. A match is a suggestion until
-  the owner says it is the same meeting.
+  the owner says it is the same meeting. Spec 0148 adds the one exception,
+  where the agenda and the conversation agree, and it can be undone.
 - An event ID column on sessions. The list already links a session to an
   event by title and start (`matchEvent`, spec 0096 P4); confirming writes
   exactly that.
