@@ -123,7 +123,7 @@ async fn linked() -> Fixture {
         Arc::new(Db::open(&dir.path().join("index.db")).unwrap()),
     ));
     let data = dir.path().join("app");
-    let store = Store::open(&data.join("library")).unwrap();
+    let store = Store::open(data.join("library")).unwrap();
     let session = store
         .create_session(&NewSession {
             title: "Meeting in Google Chrome".into(),
