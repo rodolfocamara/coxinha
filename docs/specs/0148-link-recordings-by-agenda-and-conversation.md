@@ -41,7 +41,7 @@ for the case below only. Every other match is still a question.
 All of these must hold:
 
 - The session still has the automatic title "Meeting in <app>", in any locale
-  the app ships. A title typed by the owner or suggested from the transcript
+  the app ships and with an app the call detector names. A title typed by the owner or suggested from the transcript
   is never replaced.
 - The proposal of spec 0100 exists, and its event covers the recording for at
   least 10 minutes and at least half of the event's own length.
@@ -54,7 +54,11 @@ All of these must hold:
   of the invitees and the words of the title. With a single other invitee, that
   person's first name is enough. Terms have at least four letters; case and
   accents are ignored; the owner's own name and generic meeting words
-  ("weekly", "alinhamento") do not count.
+  ("weekly", "alinhamento") do not count. The owner is the organizer of any
+  event of theirs; without one, nothing links by itself.
+
+An edit made while the pass runs wins. A link that cannot be written whole is
+taken back.
 
 The link writes what "É essa reunião" writes: title, time and invitees.
 
@@ -63,8 +67,11 @@ The link writes what "É essa reunião" writes: title, time and invitees.
 - The peek of a linked recording says "Vínculo automático" with
   "Desfazer". Undo restores the previous title, time and participants, and the
   pair is not linked or proposed again.
-- If the owner changed the title after the link, undo keeps the owner's title
-  and time and only restores the participants.
+- Undo restores only what the link wrote. A title, a time or a participant the
+  owner changed after the link stays.
+- A question already on screen when the pass links its recording can still be
+  answered. "No" undoes the link, "yes" makes it the owner's, and another event
+  replaces it.
 - An automatic link is not joined to a session prepared later, so undo keeps
   working.
 

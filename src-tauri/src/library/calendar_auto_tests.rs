@@ -37,15 +37,22 @@ fn said(minute: u64, text: &str) -> (u64, String, String) {
     (minute * 60_000, "output".into(), text.into())
 }
 fn agrees(event: &Event, lines: &[(u64, String, String)]) -> bool {
-    let me = owner(std::slice::from_ref(event));
-    conversation_agrees(&recording((9, 0), (12, 0)), event, me.as_ref(), lines)
+    let me = owner(std::slice::from_ref(event)).unwrap();
+    conversation_agrees(&recording((9, 0), (12, 0)), event, &me, lines)
 }
 
 #[test]
 fn only_the_automatic_title_may_be_replaced() {
     assert!(automatic_title("Meeting in Google Chrome"));
     assert!(automatic_title("Reunião no Zoom"));
-    for chosen in ["Roadmap", "Meeting in", "Meeting with Ana", ""] {
+    for chosen in [
+        "Roadmap",
+        "Meeting in",
+        "Meeting with Ana",
+        "Reunião no escritório",
+        "Meeting in Google Chrome with Ana",
+        "",
+    ] {
         assert!(!automatic_title(chosen), "{chosen}");
     }
 }
@@ -145,18 +152,16 @@ async fn linked() -> Fixture {
         Linked {
             event: e.id.clone(),
             meeting: meeting.clone(),
-            title: e.title.clone(),
             before: session_input(&before).unwrap(),
-            participants: vec![Candidate {
-                name: "Guest".into(),
-                email: None,
-            }],
+            after: named_after(&e, SessionStatus::Completed),
+            added: plan::invitees(&e),
         },
     );
     crate::settings_file::save(&data.join(matching::DECISIONS), &decisions).unwrap();
-    matching::apply(&library, &storage, &session.id, &before, &e)
+    let linked = &decisions.applied[&session.id];
+    assert!(write(&library, &storage, &session.id, linked)
         .await
-        .unwrap();
+        .unwrap());
     Fixture {
         _dir: dir,
         data,
@@ -179,8 +184,11 @@ impl Fixture {
             .await
             .unwrap()
     }
+    fn path(&self) -> std::path::PathBuf {
+        self.data.join(matching::DECISIONS)
+    }
     fn decisions(&self) -> Decisions {
-        crate::settings_file::load(&self.data.join(matching::DECISIONS))
+        crate::settings_file::load(&self.path())
     }
 }
 
@@ -192,7 +200,7 @@ async fn undo_restores_what_the_link_replaced_and_is_remembered() {
     assert_eq!(after["starts_at"], "2026-11-03T10:00:00Z");
     assert_eq!(f.people().await.as_array().unwrap().len(), 3);
 
-    undo(&f.library, &f.storage, &f.data, &f.session)
+    undo(&f.library, &f.storage, &f.path(), &f.session)
         .await
         .unwrap();
     let back = f.detail().await;
@@ -208,7 +216,7 @@ async fn undo_restores_what_the_link_replaced_and_is_remembered() {
     assert!(decisions
         .dismissed
         .contains(&matching::key(&f.session, "e")));
-    assert!(undo(&f.library, &f.storage, &f.data, &f.session)
+    assert!(undo(&f.library, &f.storage, &f.path(), &f.session)
         .await
         .is_err());
     f.library.shutdown().await.unwrap();
@@ -223,7 +231,7 @@ async fn undo_keeps_a_title_the_owner_typed_after_the_link() {
         .update_session(&f.storage, &f.session, input)
         .await
         .unwrap();
-    undo(&f.library, &f.storage, &f.data, &f.session)
+    undo(&f.library, &f.storage, &f.path(), &f.session)
         .await
         .unwrap();
     assert_eq!(f.detail().await["title"], "Roadmap with the board");
@@ -318,10 +326,166 @@ async fn a_pass_links_only_what_the_conversation_confirms_and_never_twice() {
     assert_eq!(title(agreed.clone()).await, "Roadmap");
     assert_eq!(title(silent.clone()).await, "Meeting in Google Chrome");
 
-    undo(&library, &storage, &data, &agreed).await.unwrap();
+    undo(&library, &storage, &data.join(matching::DECISIONS), &agreed)
+        .await
+        .unwrap();
     link(&library, &storage, &data, &events, &mut recordings())
         .await
         .unwrap();
     assert_eq!(title(agreed.clone()).await, "Meeting in Google Chrome");
+    library.shutdown().await.unwrap();
+}
+
+#[tokio::test]
+async fn an_edit_made_before_the_write_wins() {
+    let f = linked().await;
+    let mut linked = f.decisions().applied[&f.session].clone();
+    linked.after.title = "Another event".into();
+    // `before` still says "Meeting in Google Chrome"; the session moved on.
+    assert!(!write(&f.library, &f.storage, &f.session, &linked)
+        .await
+        .unwrap());
+    assert_eq!(f.detail().await["title"], "Roadmap");
+    f.library.shutdown().await.unwrap();
+}
+
+#[tokio::test]
+async fn undo_keeps_the_time_and_the_people_the_owner_changed_after_the_link() {
+    let f = linked().await;
+    let mut input = session_input(&f.detail().await).unwrap();
+    input.ends_at = Some("2026-11-03T11:30:00Z".into());
+    f.library
+        .update_session(&f.storage, &f.session, input)
+        .await
+        .unwrap();
+    let mut people = f.people().await;
+    let extra = json!({ "name": "Carla", "email": null });
+    people.as_array_mut().unwrap().push(extra.clone());
+    f.library
+        .set_participants(&f.meeting, people)
+        .await
+        .unwrap();
+    undo(&f.library, &f.storage, &f.path(), &f.session)
+        .await
+        .unwrap();
+    let back = f.detail().await;
+    assert_eq!(back["title"], "Meeting in Google Chrome");
+    assert_eq!(back["ends_at"], "2026-11-03T11:30:00Z");
+    assert_eq!(
+        f.people().await,
+        json!([{ "name": "Guest", "email": null }, extra])
+    );
+    f.library.shutdown().await.unwrap();
+}
+
+/// The question was on screen when the pass linked the recording.
+#[tokio::test]
+async fn an_answer_given_after_the_link_wins() {
+    let e = event("e", "Roadmap", (10, 0), (11, 0), &["Bruno"]);
+    let other = event("o", "Budget", (10, 0), (11, 0), &["Carla"]);
+
+    let f = linked().await;
+    matching::resolve(&f.library, &f.storage, &f.path(), &f.session, "e", None)
+        .await
+        .unwrap();
+    assert_eq!(f.detail().await["title"], "Meeting in Google Chrome");
+    assert!(f.decisions().applied.is_empty());
+    f.library.shutdown().await.unwrap();
+
+    let f = linked().await;
+    matching::resolve(&f.library, &f.storage, &f.path(), &f.session, "e", Some(&e))
+        .await
+        .unwrap();
+    assert_eq!(f.detail().await["title"], "Roadmap");
+    assert!(f.decisions().applied.is_empty());
+    f.library.shutdown().await.unwrap();
+
+    let f = linked().await;
+    matching::resolve(
+        &f.library,
+        &f.storage,
+        &f.path(),
+        &f.session,
+        "o",
+        Some(&other),
+    )
+    .await
+    .unwrap();
+    assert_eq!(f.detail().await["title"], "Budget");
+    assert!(f.decisions().applied.is_empty());
+    let people = f.people().await.to_string();
+    assert!(
+        people.contains("Carla") && !people.contains("Bruno"),
+        "{people}"
+    );
+    f.library.shutdown().await.unwrap();
+}
+
+#[tokio::test]
+async fn a_failed_or_interrupted_link_leaves_the_recording_as_it_was() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::create_dir(dir.path().join("notes")).unwrap();
+    let storage = Arc::new(Storage::new(
+        dir.path().into(),
+        Arc::new(Db::open(&dir.path().join("index.db")).unwrap()),
+    ));
+    let data = dir.path().join("app");
+    let root = data.join("library");
+    let (session, meeting) = processed(&root, &["Oi, Bruno", "sobre o roadmap"]);
+    let library = Library::open(root, None).unwrap();
+    let path = data.join(matching::DECISIONS);
+    let recordings = || {
+        [Recording {
+            session: session.clone(),
+            meeting: meeting.clone(),
+            ..recording((10, 0), (11, 0))
+        }]
+    };
+    let detail = || library.ask(Action::Session(SessionAction::Detail(session.clone())));
+    // The library refuses a name this long, after the title was written.
+    let long = "x".repeat(600);
+    let broken = [event(
+        "b",
+        "Roadmap",
+        (10, 0),
+        (11, 0),
+        &["Bruno Sá", &long],
+    )];
+    link(&library, &storage, &data, &broken, &mut recordings())
+        .await
+        .unwrap();
+    let after = detail().await.unwrap();
+    assert_eq!(after["title"], "Meeting in Google Chrome");
+    assert!(after["starts_at"].is_null());
+    let decisions: Decisions = crate::settings_file::load(&path);
+    assert!(decisions.applied.is_empty());
+
+    // Closed between the saved decision and the write: the next pass links it.
+    let events = [event("e", "Roadmap", (10, 0), (11, 0), &["Bruno Sá"])];
+    let mut decisions = Decisions::default();
+    decisions.applied.insert(
+        session.clone(),
+        Linked {
+            event: "e".into(),
+            meeting: meeting.clone(),
+            before: session_input(&after).unwrap(),
+            after: named_after(&events[0], SessionStatus::Planned),
+            added: vec![],
+        },
+    );
+    crate::settings_file::save(&path, &decisions).unwrap();
+
+    // Without the owner's own name there is no telling evidence apart.
+    let mut anonymous = events.clone();
+    anonymous[0].is_organizer = false;
+    link(&library, &storage, &data, &anonymous, &mut recordings())
+        .await
+        .unwrap();
+    assert_eq!(detail().await.unwrap()["title"], "Meeting in Google Chrome");
+
+    link(&library, &storage, &data, &events, &mut recordings())
+        .await
+        .unwrap();
+    assert_eq!(detail().await.unwrap()["title"], "Roadmap");
     library.shutdown().await.unwrap();
 }

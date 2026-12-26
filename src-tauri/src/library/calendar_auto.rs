@@ -1,10 +1,11 @@
 //! Spec 0148: links a recording to its calendar event without a question when
 //! the agenda and the conversation agree, and undoes that link.
-use super::calendar_match::{self as matching, propose, same_title, Decisions, Linked, Recording};
+use super::calendar_match::{self as matching, named_after, propose, Decisions, Linked, Recording};
 use super::summaries::{SummaryAction, SummarySource};
 use super::*;
 use crate::auto_record::plan;
 use crate::calendar::{Candidate, Event};
+use crate::call_detector::APP_NAMES;
 use crate::cli::fold;
 use crate::storage::Storage;
 use chrono::Duration;
@@ -49,12 +50,13 @@ const GENERIC: &[&str] = &[
 /// Pairs whose finished transcript did not agree, so later passes skip them.
 static REFUSED: Mutex<Option<HashSet<String>>> = Mutex::new(None);
 
-/// "Meeting in <app>", in any shipped locale: nobody chose that title.
+/// "Meeting in <app>" with an app the detector names, in any shipped locale.
+/// "Reunião no escritório" is a title somebody typed.
 fn automatic_title(title: &str) -> bool {
     rust_i18n::available_locales!().into_iter().any(|locale| {
         let prefix = rust_i18n::t!("autoRecord.title", locale = locale, app = "");
         let app = title.trim().strip_prefix(prefix.as_ref());
-        !prefix.trim().is_empty() && app.is_some_and(|app| !app.is_empty())
+        app.is_some_and(|app| APP_NAMES.contains(&app))
     })
 }
 
@@ -86,7 +88,7 @@ fn first_name(person: &Candidate) -> Option<String> {
 fn conversation_agrees(
     recording: &Recording,
     event: &Event,
-    owner: Option<&Candidate>,
+    owner: &Candidate,
     lines: &[(u64, String, String)],
 ) -> bool {
     let Some((start, end)) = matching::span(event) else {
@@ -101,16 +103,11 @@ fn conversation_agrees(
         })
         .flat_map(|(_, _, text)| words(text))
         .collect();
-    let me = owner.and_then(first_name);
+    let me = first_name(owner);
     let others: Vec<_> = plan::invitees(event)
         .into_iter()
-        .filter(|p| match (owner, &p.email) {
-            (
-                Some(Candidate {
-                    email: Some(own), ..
-                }),
-                Some(email),
-            ) => !own.eq_ignore_ascii_case(email),
+        .filter(|p| match (&owner.email, &p.email) {
+            (Some(own), Some(email)) => !own.eq_ignore_ascii_case(email),
             _ => first_name(p) != me,
         })
         .collect();
@@ -166,7 +163,25 @@ pub(super) async fn link(
 ) -> Result<(), String> {
     let path = data.join(matching::DECISIONS);
     let mut decisions: Decisions = crate::settings_file::load(&path);
-    let owner = owner(events);
+    // Without it the owner's own name could pass for evidence.
+    let Some(owner) = owner(events) else {
+        return Ok(());
+    };
+    // The app closed before the link was written: nothing to undo yet.
+    let unwritten: Vec<_> = recordings
+        .iter()
+        .filter(|r| {
+            let linked = decisions.applied.get(&r.session);
+            linked.is_some_and(|l| l.before.title == r.title && l.after.title != r.title)
+        })
+        .map(|r| r.session.clone())
+        .collect();
+    if !unwritten.is_empty() {
+        for session in &unwritten {
+            decisions.applied.remove(session);
+        }
+        crate::settings_file::save(&path, &decisions)?;
+    }
     let proposals: Vec<_> = propose(recordings, events, &decisions.dismissed)
         .into_iter()
         .filter(|(index, event)| {
@@ -193,7 +208,7 @@ pub(super) async fn link(
             continue;
         };
         let source: SummarySource = serde_json::from_value(source).map_err(|e| e.to_string())?;
-        if !conversation_agrees(recording, &event, owner.as_ref(), &source.lines) {
+        if !conversation_agrees(recording, &event, &owner, &source.lines) {
             refuse(matching::key(&recording.session, &event.id));
             continue;
         }
@@ -209,28 +224,63 @@ pub(super) async fn link(
         let participants = library
             .ask(Action::ParticipantContext(recording.meeting.clone()))
             .await?;
-        let title = event.title.trim().to_owned();
+        let before = session_input(&before)?;
+        let after = named_after(&event, before.status);
+        let existing: Vec<Candidate> =
+            serde_json::from_value(participants).map_err(|e| e.to_string())?;
+        let known = existing.len();
         let linked = Linked {
             event: event.id.clone(),
             meeting: recording.meeting.clone(),
-            title: title.clone(),
-            before: session_input(&before)?,
-            participants: serde_json::from_value(participants).unwrap_or_default(),
+            before,
+            after,
+            added: matching::merge(existing, plan::invitees(&event)).split_off(known),
         };
         // Saved first: a link without its way back must not exist.
-        decisions.applied.insert(recording.session.clone(), linked);
+        decisions
+            .applied
+            .insert(recording.session.clone(), linked.clone());
         crate::settings_file::save(&path, &decisions)?;
-        if let Err(error) =
-            matching::apply(library, storage, &recording.session, &before, &event).await
-        {
-            decisions.applied.remove(&recording.session);
-            crate::settings_file::save(&path, &decisions)?;
-            tracing::warn!("recording not linked to its event: {error}");
-            continue;
+        match write(library, storage, &recording.session, &linked).await {
+            Ok(true) => recording.title = linked.after.title,
+            Ok(false) => {
+                decisions.applied.remove(&recording.session);
+                crate::settings_file::save(&path, &decisions)?;
+            }
+            // Partly written and not reverted: the undo stays.
+            Err(error) => tracing::warn!("recording half linked to its event: {error}"),
         }
-        recording.title = title;
     }
     Ok(())
+}
+
+/// Whether the link was written. An edit made meanwhile wins, and a failure
+/// halfway puts the session back.
+async fn write(
+    library: &Library,
+    storage: &Arc<Storage>,
+    session: &str,
+    linked: &Linked,
+) -> Result<bool, String> {
+    let (before, after) = (&linked.before, &linked.after);
+    if !library
+        .replace_session_if(storage, session, before.clone(), after.clone())
+        .await?
+    {
+        return Ok(false);
+    }
+    let people = SessionAction::AddPeople(linked.meeting.clone(), linked.added.clone());
+    let Err(error) = library.ask(Action::Session(people)).await else {
+        return Ok(true);
+    };
+    tracing::warn!("invitees not saved: {error}");
+    match library
+        .replace_session_if(storage, session, after.clone(), before.clone())
+        .await?
+    {
+        true => Ok(false),
+        false => Err(error),
+    }
 }
 
 /// The session's own values, as an update.
@@ -248,34 +298,50 @@ fn session_input(session: &Value) -> Result<NewSession, String> {
 pub(super) async fn undo(
     library: &Library,
     storage: &Arc<Storage>,
-    data: &Path,
+    path: &Path,
     session: &str,
 ) -> Result<(), String> {
     let _pass = super::reconcile::PASS.lock().await;
-    let path = data.join(matching::DECISIONS);
-    let mut decisions: Decisions = crate::settings_file::load(&path);
+    undo_held(library, storage, path, session).await
+}
+
+/// `undo` for a caller that holds the pass lock. What the owner changed after
+/// the link stays.
+pub(super) async fn undo_held(
+    library: &Library,
+    storage: &Arc<Storage>,
+    path: &Path,
+    session: &str,
+) -> Result<(), String> {
+    let mut decisions: Decisions = crate::settings_file::load(path);
     let Some(linked) = decisions.applied.get(session).cloned() else {
         return Err("this recording was not linked automatically".into());
     };
     let now = library
         .ask(Action::Session(SessionAction::Detail(session.to_owned())))
         .await?;
-    if now["title"]
-        .as_str()
-        .is_some_and(|title| same_title(title, &linked.title))
-    {
-        let mut input = linked.before.clone();
-        input.status = session_input(&now)?.status;
-        library.update_session(storage, session, input).await?;
+    let now = session_input(&now)?;
+    let (before, after) = (linked.before, linked.after);
+    let mut input = now.clone();
+    if now.title == after.title {
+        input.title = before.title;
     }
-    library
-        .set_participants(&linked.meeting, json!(linked.participants))
-        .await?;
+    if (&now.starts_at, &now.ends_at) == (&after.starts_at, &after.ends_at) {
+        (input.starts_at, input.ends_at) = (before.starts_at, before.ends_at);
+    }
+    let people = SessionAction::RemovePeople(linked.meeting, linked.added);
+    library.ask(Action::Session(people)).await?;
+    if !library
+        .replace_session_if(storage, session, now, input)
+        .await?
+    {
+        return Err("the meeting changed during the undo".into());
+    }
     decisions
         .dismissed
         .insert(matching::key(session, &linked.event));
     decisions.applied.remove(session);
-    crate::settings_file::save(&path, &decisions)
+    crate::settings_file::save(path, &decisions)
 }
 
 /// Sessions linked without a question, for the peek to offer the undo.
@@ -296,8 +362,7 @@ pub async fn library_undo_automatic_link(
     session_id: String,
 ) -> Result<(), String> {
     let path = crate::settings_file::app_file(&app, matching::DECISIONS)?;
-    let data = path.parent().ok_or("settings path has no parent")?;
-    undo(&state, storage.inner(), data, &session_id).await
+    undo(&state, storage.inner(), &path, &session_id).await
 }
 
 #[cfg(test)]

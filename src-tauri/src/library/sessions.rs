@@ -1,5 +1,6 @@
 //! Session IPC orchestration. The worker never locks/waits for Storage.
 use super::*;
+use crate::calendar::Candidate;
 use crate::storage::Storage;
 use coxinha_core::store::session::{note_intent::PersonalNoteIntent, NewSession, PersonalNoteRef};
 use std::sync::Arc;
@@ -16,6 +17,11 @@ pub(super) enum SessionAction {
     Pending,
     ProtectsNote(uuid::Uuid, Option<String>),
     RetitleIf(String, String, String),
+    /// Spec 0148: (session, expected, new title and time).
+    ReplaceIf(String, NewSession, NewSession),
+    /// Spec 0148: (meeting, people), read and written in one step.
+    AddPeople(String, Vec<Candidate>),
+    RemovePeople(String, Vec<Candidate>),
     /// Spec 0115 P3: (kept, retired).
     Absorb(String, String),
     /// Spec 0115 P4: (meeting, UTC end).
@@ -52,6 +58,17 @@ impl Worker {
             .find(|m| Some(m["id"].as_str().unwrap_or("")) == session.meeting_id.as_deref()));
         value["live"] = self.live(session.meeting_id.as_deref());
         Ok(value)
+    }
+    fn edit_people(
+        &self,
+        meeting: &str,
+        edit: impl FnOnce(Vec<Candidate>) -> Vec<Candidate>,
+    ) -> anyhow::Result<Value> {
+        let now = serde_json::from_value(json!(self.store.participant_context(meeting)?))?;
+        let people: Vec<coxinha_core::recognition::ParticipantContext> =
+            serde_json::from_value(json!(edit(now)))?;
+        self.store.set_participant_context(meeting, &people)?;
+        Ok(json!(people))
     }
     pub(super) fn session_action(&self, action: SessionAction) -> anyhow::Result<Value> {
         match action {
@@ -145,6 +162,16 @@ impl Worker {
             SessionAction::RetitleIf(id, expected, title) => {
                 Ok(json!(self.store.retitle_if(&id, &expected, &title)?))
             }
+            SessionAction::ReplaceIf(id, expected, input) => {
+                Ok(json!(self.store.replace_if(&id, &expected, &input)?))
+            }
+            SessionAction::AddPeople(meeting, people) => {
+                self.edit_people(&meeting, |now| calendar_match::merge(now, people))
+            }
+            SessionAction::RemovePeople(meeting, people) => self.edit_people(&meeting, |now| {
+                let gone = |p: &Candidate| people.iter().any(|q| calendar_match::same_person(p, q));
+                now.into_iter().filter(|p| !gone(p)).collect()
+            }),
             SessionAction::Absorb(keep, retired) => {
                 Ok(json!(self.store.absorb_session(&keep, &retired)?))
             }
