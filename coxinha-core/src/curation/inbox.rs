@@ -1,7 +1,7 @@
 //! Unnamed voices of every recording that still has audio (spec 0149).
 //! Read-only: grouping decides what is shown together, never who it is.
 use super::*;
-use crate::processing::{latest_report, median, SpeakerLevel};
+use crate::processing::{latest_report, median, speaker_levels, SpeakerLevel};
 use crate::store::retention::{self, Policy};
 
 /// Between voices of one person (0.69 and up) and of different people (0.58
@@ -49,38 +49,40 @@ fn similarity(a: &UnnamedVoice, b: &UnnamedVoice) -> Option<f32> {
     let ((space_a, a), (space_b, b)) = (a.print.as_ref()?, b.print.as_ref()?);
     (space_a == space_b && a.len() == b.len()).then(|| a.iter().zip(b).map(|(x, y)| x * y).sum())
 }
-/// Lowest similarity across two groups; None when they must stay apart.
-fn linkage(a: &[UnnamedVoice], b: &[UnnamedVoice]) -> Option<f32> {
-    let mut lowest = f32::MAX;
-    for x in a {
-        for y in b {
-            if x.job == y.job && x.track == y.track {
-                return None;
-            }
-            lowest = lowest.min(similarity(x, y)?);
+/// Complete linkage, closest pair first. `near[i][j]` (i < j) is the lowest
+/// similarity across two groups; None keeps them apart.
+fn group(voices: Vec<UnnamedVoice>) -> Vec<Vec<UnnamedVoice>> {
+    let count = voices.len();
+    let mut near = vec![vec![None::<f32>; count]; count];
+    for i in 0..count {
+        for j in i + 1..count {
+            let (a, b) = (&voices[i], &voices[j]);
+            let apart = a.job == b.job && a.track == b.track;
+            near[i][j] = similarity(a, b).filter(|score| !apart && *score >= SAME_VOICE);
         }
     }
-    (lowest >= SAME_VOICE).then_some(lowest)
-}
-/// Complete linkage, closest pair first.
-fn group(voices: Vec<UnnamedVoice>) -> Vec<Vec<UnnamedVoice>> {
     let mut groups: Vec<_> = voices.into_iter().map(|v| vec![v]).collect();
     loop {
         let mut best: Option<(f32, usize, usize)> = None;
-        for i in 0..groups.len() {
-            for j in i + 1..groups.len() {
-                if let Some(score) = linkage(&groups[i], &groups[j]) {
-                    if best.is_none_or(|(top, _, _)| score > top) {
-                        best = Some((score, i, j));
-                    }
+        for (i, row) in near.iter().enumerate() {
+            for (j, score) in row.iter().enumerate() {
+                if let Some(score) = score.filter(|s| best.is_none_or(|(top, ..)| *s > top)) {
+                    best = Some((score, i, j));
                 }
             }
         }
         let Some((_, i, j)) = best else {
+            groups.retain(|g| !g.is_empty());
             return groups;
         };
-        let joined = groups.remove(j);
+        let joined = std::mem::take(&mut groups[j]);
         groups[i].extend(joined);
+        for k in (0..count).filter(|k| *k != i && *k != j) {
+            let far = near[j.min(k)][j.max(k)].take();
+            let own = &mut near[i.min(k)][i.max(k)];
+            *own = own.zip(far).map(|(a, b)| a.min(b));
+        }
+        near[i][j] = None;
     }
 }
 /// Microphone clusters far below the loudest talker of the track.
@@ -102,15 +104,22 @@ fn bleed(speech: &BTreeMap<(String, String), u64>, levels: &[SpeakerLevel]) -> B
         .collect()
 }
 
-impl Store {
-    pub fn voice_inbox(&self, policy: Policy) -> Result<VoiceInbox> {
+/// Reads the library through its own connections, so a caller can scan it
+/// without holding the library actor.
+pub struct InboxReader<'a> {
+    pub db: &'a rusqlite::Connection,
+    pub profiles: &'a rusqlite::Connection,
+    pub root: &'a std::path::Path,
+}
+impl InboxReader<'_> {
+    pub fn read(&self, policy: Policy) -> Result<VoiceInbox> {
         let mut q = self.db.prepare("SELECT id,title,created_at FROM meeting WHERE capture_state IN ('finished','interrupted') ORDER BY rowid DESC")?;
         let meetings = q
             .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
             .collect::<rusqlite::Result<Vec<(String, String, String)>>>()?;
         let (mut voices, mut skipped) = (Vec::new(), 0);
         for (id, title, created_at) in meetings {
-            if retention::removed(&self.root, &id) {
+            if retention::removed(self.root, &id) {
                 continue;
             }
             match self.unnamed_voices(&id, &title, &created_at, policy) {
@@ -138,7 +147,7 @@ impl Store {
         created_at: &str,
         policy: Policy,
     ) -> Result<Vec<UnnamedVoice>> {
-        let Some(report) = latest_report(&self.db, &self.profiles, meeting)? else {
+        let Some(report) = latest_report(self.db, self.profiles, meeting)? else {
             return Ok(vec![]);
         };
         let decided: BTreeSet<_> = report
@@ -170,12 +179,12 @@ impl Store {
             return Ok(vec![]);
         }
         let quiet = if open.iter().any(|((track, _), _)| track == "mic") {
-            bleed(&speech, &self.speaker_levels(&report.job)?)
+            bleed(&speech, &speaker_levels(self.root, meeting, &report)?)
         } else {
             BTreeSet::new()
         };
-        let remove_after = retention::read_state(&self.root, meeting)?
-            .remove_after(policy, retention::kept(&self.root, meeting));
+        let remove_after = retention::read_state(self.root, meeting)?
+            .remove_after(policy, retention::kept(self.root, meeting));
         let mut stored = self.profiles.prepare(
             "SELECT space_json,vector_json FROM processed_candidate WHERE job_id=?1 AND turn_id=?2",
         )?;
@@ -198,8 +207,13 @@ impl Store {
                 })
                 .collect();
             clean.sort_by_key(|t| (std::cmp::Reverse(t.end_ms - t.start_ms), t.start_ms));
-            // Nothing to listen to alone: the meeting itself is the place to decide.
-            let Some(first) = clean.first() else {
+            // Always spoken over: still shown, with its longest turn to hear.
+            let longest = report
+                .turns
+                .iter()
+                .filter(|t| t.track == *track && t.speaker == *speaker)
+                .max_by_key(|t| t.end_ms.saturating_sub(t.start_ms));
+            let Some(first) = clean.first().copied().or(longest) else {
                 continue;
             };
             let (start_ms, end_ms) = (

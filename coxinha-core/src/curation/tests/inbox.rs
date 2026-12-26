@@ -52,6 +52,14 @@ fn shown(inbox: &VoiceInbox) -> Vec<Vec<(String, String)>> {
         })
         .collect()
 }
+fn inbox(store: &Store) -> Result<VoiceInbox> {
+    InboxReader {
+        db: &store.db,
+        profiles: &store.profiles,
+        root: &store.root,
+    }
+    .read(Policy::default())
+}
 fn pair(title: &str, speaker: &str) -> (String, String) {
     (title.into(), speaker.into())
 }
@@ -94,7 +102,7 @@ fn groups_one_voice_across_recordings_and_keeps_others_apart() -> Result<()> {
             ("output", "speaker-8", [0.95, 0.2], 9),
         ],
     )?;
-    let inbox = store.voice_inbox(Policy::default())?;
+    let inbox = inbox(&store)?;
     assert_eq!(inbox.skipped, 0);
     let mut groups = shown(&inbox);
     groups.iter_mut().for_each(|g| g.sort());
@@ -124,7 +132,7 @@ fn decided_voices_and_removed_audio_leave_the_list() -> Result<()> {
     let person = store.create_person("Participant", &[], "test consent")?;
     store.confirm_processed_track_speaker(&job, "speaker-0", Some("output"), &person, "human")?;
     store.reject_processed_track_speaker(&job, "speaker-1", Some("output"), "human")?;
-    assert_eq!(store.voice_inbox(Policy::default())?.groups.len(), 2);
+    assert_eq!(inbox(&store)?.groups.len(), 2);
     let state = retention::State {
         purged_at: Some(1),
         ..Default::default()
@@ -135,7 +143,7 @@ fn decided_voices_and_removed_audio_leave_the_list() -> Result<()> {
         outputs.join(retention::STATE_FILE),
         serde_json::to_vec(&state)?,
     )?;
-    assert!(store.voice_inbox(Policy::default())?.groups.is_empty());
+    assert!(inbox(&store)?.groups.is_empty());
     Ok(())
 }
 
@@ -154,7 +162,7 @@ fn audio_removed_first_comes_first_and_kept_audio_last() -> Result<()> {
     seen(&store, &soon, 10 * DAY)?;
     seen(&store, &kept, DAY)?;
     retention::set_keep(&store.root, &kept, true)?;
-    let inbox = store.voice_inbox(Policy::default())?;
+    let inbox = inbox(&store)?;
     assert_eq!(
         shown(&inbox),
         [
@@ -176,7 +184,7 @@ fn an_unreadable_recording_is_counted_and_the_rest_still_show() -> Result<()> {
     let outputs = store.root.join("raw").join(&bad).join("outputs");
     std::fs::create_dir_all(&outputs)?;
     std::fs::write(outputs.join(retention::STATE_FILE), b"not json")?;
-    let inbox = store.voice_inbox(Policy::default())?;
+    let inbox = inbox(&store)?;
     assert_eq!(shown(&inbox), [[pair("good", "a")]]);
     assert_eq!(inbox.skipped, 1);
     Ok(())
@@ -187,10 +195,41 @@ fn a_voice_without_a_print_is_an_entry_of_its_own() -> Result<()> {
     let (_d, mut store, config) = empty()?;
     recorded(&mut store, &config, "one", &[("mic", "a", [1., 0.], 8)])?;
     recorded(&mut store, &config, "two", &[("mic", "a", [1., 0.], 8)])?;
-    assert_eq!(store.voice_inbox(Policy::default())?.groups.len(), 1);
+    assert_eq!(inbox(&store)?.groups.len(), 1);
     store
         .profiles
         .execute("DELETE FROM processed_candidate", [])?;
-    assert_eq!(store.voice_inbox(Policy::default())?.groups.len(), 2);
+    assert_eq!(inbox(&store)?.groups.len(), 2);
+    Ok(())
+}
+
+#[test]
+fn a_voice_always_spoken_over_is_still_listed() -> Result<()> {
+    let (_d, mut store, config) = empty()?;
+    let (_, job) = recorded(
+        &mut store,
+        &config,
+        "over",
+        &[("output", "a", [1., 0.], 8), ("output", "b", [1., 0.], 8)],
+    )?;
+    // Both speak over the same 16 s.
+    let text: String = store.db.query_row(
+        "SELECT result_json FROM processing_run WHERE job_id=?1",
+        [&job],
+        |r| r.get(0),
+    )?;
+    let mut report: Value = serde_json::from_str(&text)?;
+    for turn in report["turns"].as_array_mut().unwrap() {
+        let start = turn["start_ms"].as_u64().unwrap() % 16_000;
+        turn["start_ms"] = json!(start);
+        turn["end_ms"] = json!(start + 2000);
+    }
+    store.db.execute(
+        "UPDATE processing_run SET result_json=?1 WHERE job_id=?2",
+        [&report.to_string(), &job],
+    )?;
+    let inbox = inbox(&store)?;
+    assert_eq!(inbox.groups.len(), 2);
+    assert!(inbox.groups.iter().all(|g| g[0].end_ms > g[0].start_ms));
     Ok(())
 }

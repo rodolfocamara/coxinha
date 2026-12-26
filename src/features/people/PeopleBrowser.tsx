@@ -26,7 +26,7 @@ type Props = {
   created: { personId: string; name: string } | null;
   notices: React.ReactNode;
   /** Spec 0149: the voices to name, shown instead of a person. */
-  voices?: { count: number | null; open: boolean; onOpen: () => void };
+  voices?: { count: number; unread: boolean; open: boolean; onOpen: () => void };
 };
 
 /**

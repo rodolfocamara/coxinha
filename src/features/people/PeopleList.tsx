@@ -22,7 +22,7 @@ type Props = {
   /** Alerts, status lines and paging controls under the rows. */
   footer: ReactNode;
   notices: ReactNode;
-  voices?: { count: number | null; open: boolean; onOpen: () => void };
+  voices?: { count: number; unread: boolean; open: boolean; onOpen: () => void };
 };
 
 function RowMeta({ summary }: { summary: PersonSummary | undefined }) {
@@ -131,7 +131,7 @@ export function PeopleList({
           onChange={(event) => onSearch(event.target.value)}
         />
       </div>
-      {!!voices?.count && (
+      {voices && (voices.open || voices.unread || voices.count > 0) && (
         <button
           type="button"
           aria-current={voices.open ? 'true' : undefined}

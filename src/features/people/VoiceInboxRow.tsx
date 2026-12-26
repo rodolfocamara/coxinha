@@ -24,6 +24,7 @@ export function VoiceInboxRow({
   invitees,
   player,
   disabled,
+  locked,
   run,
 }: {
   voices: UnnamedVoice[];
@@ -32,6 +33,8 @@ export function VoiceInboxRow({
   invitees: Map<string, ParticipantCandidate[]>;
   player: ReturnType<typeof useSamplePlayer>;
   disabled: boolean;
+  /** The list may be stale: a voice in it could have a name already. */
+  locked: boolean;
   run: (action: () => Promise<unknown>) => Promise<void>;
 }) {
   const { t, i18n } = useTranslation();
@@ -48,7 +51,7 @@ export function VoiceInboxRow({
   );
   // A name typed as new may exist by now, after a confirmation that failed halfway.
   const choice = picked?.kind === 'person' ? picked : resolveTyped(choices, text);
-  const ready = !disabled && checked.length > 0;
+  const ready = !disabled && !locked && checked.length > 0;
   const several = voices.length > 1;
 
   const day = (date: Date) =>

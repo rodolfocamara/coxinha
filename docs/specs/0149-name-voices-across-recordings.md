@@ -44,7 +44,7 @@ that nobody can hear can no longer be named or remembered.
   0.65 in the same embedding space.
 - Two voices of the same recording and track never join: the processing already
   heard them as different people.
-- A voice without clean turns is an entry of its own.
+- A voice without clean turns is an entry of its own, heard by its longest turn.
 - The grouping is a suggestion and says so. Every recording of the entry is
   visible, can be played, and can be unchecked before confirming.
 - The threshold only decides what is shown together. It never names a voice.
@@ -55,6 +55,7 @@ that nobody can hear can no longer be named or remembered.
   known people, then a new person, as in spec 0110.
 - Confirming names the voice in each checked recording and remembers it as in
   spec 0120. Unchecked recordings stay in the list.
+- Nothing can be confirmed on a list that is loading or failed to reload.
 - When one recording fails, the ones already named stay named, the error shows,
   and the rest stay in the list.
 - "Não participa" marks the checked recordings.
@@ -62,11 +63,13 @@ that nobody can hear can no longer be named or remembered.
 ### P4 Order and place
 
 - Entries whose audio goes first come first. Kept audio comes last.
-- Pessoas shows "Vozes sem nome" above the people. The list opens beside it.
+- Pessoas shows "Vozes sem nome" above the people, also when recordings could not
+  be read. The list opens beside it.
 
 ## Design notes
 
 - `coxinha-core/src/curation/inbox.rs`: a read-only query over the reports and
-  the vectors already stored. No audio is read except the microphone levels.
+  the vectors already stored. No audio is read except the microphone levels. It
+  runs on its own connections, off the library actor.
 - Command `library_voice_inbox`. Confirming reuses `library_confirm_speaker` and
   `library_reject_speaker`.

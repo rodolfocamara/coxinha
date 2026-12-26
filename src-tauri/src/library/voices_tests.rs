@@ -192,3 +192,18 @@ fn rejecting_retrying_and_forgetting_go_through_the_worker() -> anyhow::Result<(
     assert_eq!(voice(&mut worker, &job)?["samples"], 2);
     Ok(())
 }
+
+/// Spec 0149: the scan reads a library another connection holds open.
+#[tokio::test]
+async fn the_voice_inbox_reads_beside_the_open_library() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().join("library");
+    drop(processed(&root).unwrap());
+    let library = Library::open(root, None).unwrap();
+    let inbox = voice_inbox(&library).await.unwrap();
+    // Under 15 s of speech: noise, as in the meeting.
+    assert_eq!(inbox["groups"], json!([]));
+    assert_eq!(inbox["skipped"], 0);
+    assert_eq!(inbox["people"][0]["name"], "Synthetic participant");
+    library.shutdown().await.unwrap();
+}

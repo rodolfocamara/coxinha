@@ -22,7 +22,7 @@ mod inventory;
 mod remembered;
 mod selected;
 pub use comparison::PreparedComparison;
-pub use inbox::{UnnamedVoice, VoiceInbox, SAME_VOICE};
+pub use inbox::{InboxReader, UnnamedVoice, VoiceInbox, SAME_VOICE};
 pub use remembered::{Remembered, MIN_SAMPLE_MS, PER_CONFIRMATION};
 pub use selected::SelectedEnrollment;
 

@@ -5,9 +5,11 @@ import { library, type VoiceInboxData } from '../meetings/library';
 export function useVoiceInbox(version: unknown) {
   const [data, setData] = useState<VoiceInboxData | null>(null);
   const [failed, setFailed] = useState(false);
+  const [loading, setLoading] = useState(true);
   const latest = useRef(0);
   const reload = useCallback(async () => {
     const mine = ++latest.current;
+    setLoading(true);
     try {
       const next = await library.voiceInbox();
       if (mine !== latest.current) return;
@@ -15,6 +17,8 @@ export function useVoiceInbox(version: unknown) {
       setFailed(false);
     } catch {
       if (mine === latest.current) setFailed(true);
+    } finally {
+      if (mine === latest.current) setLoading(false);
     }
   }, []);
   useEffect(() => {
@@ -26,5 +30,5 @@ export function useVoiceInbox(version: unknown) {
     },
     []
   );
-  return { data, failed, reload };
+  return { data, failed, loading, reload };
 }

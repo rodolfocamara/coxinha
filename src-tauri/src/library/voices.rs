@@ -2,7 +2,10 @@
 //! are enrolled once the library is idle, one meeting per pass; the raw
 //! tracks are hashed on a helper thread so IPC never waits on audio IO.
 use super::*;
+use crate::cli::data::open_read_only;
+use coxinha_core::curation::InboxReader;
 use coxinha_core::identity::{verify_enrollment_source_at, VerifiedEnrollmentSource};
+use coxinha_core::store::retention::Policy;
 use std::collections::BTreeSet;
 use std::sync::mpsc::TryRecvError;
 
@@ -43,6 +46,7 @@ pub(super) enum VoiceAction {
     RememberAgain(String),
     Memory(String),
     Levels(String),
+    /// Audio policy and known people; the scan runs off the actor.
     Inbox,
 }
 
@@ -153,9 +157,7 @@ impl Worker {
             VoiceAction::Levels(job) => Ok(json!(self.store.speaker_levels(&job)?)),
             VoiceAction::Inbox => {
                 let policy = self.retention.policy.unwrap_or_default();
-                let mut inbox = json!(self.store.voice_inbox(policy)?);
-                inbox["people"] = json!(self.store.list_people()?);
-                Ok(inbox)
+                Ok(json!([policy, self.store.list_people()?]))
             }
         }
     }
@@ -233,7 +235,28 @@ pub async fn library_speaker_levels(
 #[tauri::command]
 #[specta::specta]
 pub async fn library_voice_inbox(state: State<'_, Library>) -> Result<Value, String> {
-    state.ask(Action::Voice(VoiceAction::Inbox)).await
+    voice_inbox(&state).await
+}
+/// Scans on its own connections: recording and every other call keep running.
+async fn voice_inbox(library: &Library) -> Result<Value, String> {
+    let context = library.ask(Action::Voice(VoiceAction::Inbox)).await?;
+    let (policy, people): (Policy, Value) =
+        serde_json::from_value(context).map_err(|e| e.to_string())?;
+    let root = library.root.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let db = open_read_only(&root.join("meetings.db"))?;
+        let profiles = open_read_only(&root.join("private/profiles.db"))?;
+        let reader = InboxReader {
+            db: &db,
+            profiles: &profiles,
+            root: &root,
+        };
+        let mut inbox = json!(reader.read(policy).map_err(|e| format!("{e:#}"))?);
+        inbox["people"] = people;
+        Ok(inbox)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[cfg(test)]

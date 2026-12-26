@@ -141,7 +141,7 @@ it('keeps what was named when one recording fails and creates the person once', 
 });
 
 it('marks a voice as not a participant and ends on the empty list', async () => {
-  db = { ...db, groups: [[voice(4, 'Interview')]] };
+  db = { ...db, groups: [[voice(4, 'Interview')]], skipped: 0 };
   render(<PeopleDirectory />);
   fireEvent.click(await screen.findByRole('button', { name: /Unnamed voices/ }));
   const row = await screen.findByRole('group', { name: 'Voice in Interview' });
@@ -161,4 +161,31 @@ it('says when a voice cannot be played', async () => {
   const row = await open();
   fireEvent.click(within(row).getByRole('button', { name: 'Listen to Weekly' }));
   expect(await within(row).findByRole('alert')).toHaveTextContent('Could not play');
+});
+
+it('locks the old list when it cannot be reloaded after a failure', async () => {
+  const row = await open();
+  vi.mocked(library.confirmSpeaker).mockImplementation(async (job) => {
+    if (job === 'j2') throw new Error('disk full');
+    settle(job);
+  });
+  vi.mocked(library.voiceInbox).mockRejectedValue(new Error('busy'));
+  type(row, 'ana prado');
+  confirm(row);
+  const retry = await screen.findByRole('button', { name: 'Try again' });
+  expect(within(row).getByRole('button', { name: 'Confirm' })).toBeDisabled();
+  expect(within(row).getByRole('button', { name: 'Not a participant' })).toBeDisabled();
+  vi.mocked(library.voiceInbox).mockImplementation(async () => db);
+  fireEvent.click(retry);
+  const rest = await screen.findByRole('group', { name: 'Voice in Weekly' });
+  type(rest, 'ana prado');
+  await waitFor(() => expect(within(rest).getByRole('button', { name: 'Confirm' })).toBeEnabled());
+});
+
+it('stays reachable when no recording could be read', async () => {
+  db = { ...db, groups: [], skipped: 2 };
+  render(<PeopleDirectory />);
+  fireEvent.click(await screen.findByRole('button', { name: /Unnamed voices/ }));
+  expect(await screen.findByText('Could not read 2 recordings.')).toBeInTheDocument();
+  expect(screen.queryByText(/No unnamed voices/)).toBeNull();
 });

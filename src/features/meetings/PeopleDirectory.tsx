@@ -104,7 +104,8 @@ export function PeopleDirectory({
           setNaming(false);
         }}
         voices={{
-          count: inbox.data?.groups.length ?? null,
+          count: inbox.data?.groups.length ?? 0,
+          unread: inbox.failed || !!inbox.data?.skipped,
           open: naming,
           onOpen: () => setNaming(true),
         }}
@@ -115,10 +116,11 @@ export function PeopleDirectory({
         created={created ?? (opened?.personId === selected ? opened : null)}
         notices={notices}
       />
-      {naming && inbox.data && (
+      {naming && (
         <VoiceInbox
           data={inbox.data}
           failed={inbox.failed}
+          loading={inbox.loading}
           reload={inbox.reload}
           disabled={busy}
           act={act}

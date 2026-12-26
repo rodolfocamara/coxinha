@@ -11,21 +11,27 @@ import { useSessions } from '../sessions/sessions';
 import { useSamplePlayer } from './useSamplePlayer';
 import { VoiceInboxRow, voiceId } from './VoiceInboxRow';
 
+const NOTHING: VoiceInboxData = { groups: [], skipped: 0, people: [] };
+
 /** Spec 0149: every unnamed voice that can still be heard, in one list. */
 export function VoiceInbox({
-  data,
+  data: loaded,
   failed,
+  loading,
   reload,
   disabled,
   act,
 }: {
-  data: VoiceInboxData;
+  data: VoiceInboxData | null;
   failed: boolean;
+  loading: boolean;
   reload: () => Promise<void>;
   disabled: boolean;
   act: (action: () => Promise<unknown>) => Promise<void>;
 }) {
   const { t } = useTranslation();
+  const data = loaded ?? NOTHING;
+  const [settling, setSettling] = useState(false);
   const k = (key: string, options?: Record<string, unknown>) => t(`voiceInbox.${key}`, options);
   const player = useSamplePlayer();
   const sessions = useSessions();
@@ -49,10 +55,12 @@ export function VoiceInbox({
 
   /** A failure halfway leaves some voices named, so the list always reloads. */
   async function run(action: () => Promise<unknown>) {
+    setSettling(true);
     try {
       await act(action);
     } finally {
       await reload();
+      setSettling(false);
     }
   }
   const title = (voice: UnnamedVoice) => titles.get(voice.meetingId) ?? voice.title;
@@ -80,7 +88,7 @@ export function VoiceInbox({
         )}
         {data.skipped > 0 && <Alert tone="warning">{k('skipped', { count: data.skipped })}</Alert>}
         {data.groups.length === 0 ? (
-          <EmptyState title={k('empty')} />
+          !failed && !loading && !data.skipped && <EmptyState title={k('empty')} />
         ) : (
           <ul className="divide-y divide-border rounded-lg border border-border bg-card">
             {data.groups.map((voices) => (
@@ -92,6 +100,7 @@ export function VoiceInbox({
                 invitees={invitees}
                 player={player}
                 disabled={disabled}
+                locked={failed || loading || settling}
                 run={run}
               />
             ))}
