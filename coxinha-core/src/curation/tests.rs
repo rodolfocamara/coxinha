@@ -6,6 +6,7 @@ use crate::{
 };
 mod comparison;
 mod enrollment;
+mod inbox;
 mod inventory;
 mod remembered;
 

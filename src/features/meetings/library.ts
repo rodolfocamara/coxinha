@@ -114,6 +114,26 @@ export type VoiceMemory = {
   pending: number;
   failed: { assignmentId: string; meetingId: string; error: string | null }[];
 };
+/** Spec 0149: one unnamed voice of one recording. */
+export type UnnamedVoice = {
+  meetingId: string;
+  title: string;
+  createdAt: string;
+  job: string;
+  track: string;
+  speaker: string;
+  speechMs: number;
+  startMs: number;
+  endMs: number;
+  /** Unix seconds; null while the audio is kept. */
+  removeAfter: number | null;
+};
+export type VoiceInboxData = {
+  /** Voices that sound alike, together. */
+  groups: UnnamedVoice[][];
+  skipped: number;
+  people: { id: string; name: string }[];
+};
 export type SpeakerLevel = { track: string; speaker: string; levelDb: number };
 export type ProcessingDetail = {
   jobs: { id: string; state: string; attempts: number; error: string | null }[];
@@ -249,6 +269,7 @@ export const library = {
     invoke<{ revoked: number }>('library_forget_voice', { personId, humanOrigin }),
   rememberVoice: (personId: string) => invoke<void>('library_remember_voice', { personId }),
   voiceMemory: (personId: string) => invoke<VoiceMemory>('library_voice_memory', { personId }),
+  voiceInbox: () => invoke<VoiceInboxData>('library_voice_inbox'),
   speakerLevels: (job: string) => invoke<SpeakerLevel[]>('library_speaker_levels', { job }),
   editSegment: (meetingId: string, target: string, body: string) =>
     invoke<void>('library_edit_segment', { meetingId, target, body }),

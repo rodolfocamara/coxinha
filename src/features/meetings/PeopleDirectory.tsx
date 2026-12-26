@@ -5,6 +5,8 @@ import { library } from './library';
 import { PersonFormSheet } from './PersonFormSheet';
 import { voiceCurationErrorText } from './voiceCurationError';
 import { PeopleBrowser } from '../people/PeopleBrowser';
+import { VoiceInbox } from '../people/VoiceInbox';
+import { useVoiceInbox } from '../people/useVoiceInbox';
 import { ImportPeopleSheet } from '../people/ImportPeopleSheet';
 import { useCaptureStore } from '../capture/captureStore';
 
@@ -30,9 +32,12 @@ export function PeopleDirectory({
   const [created, setCreated] = useState<{ personId: string; name: string } | null>(null);
   const [selected, setSelected] = useState<string | null>(opened?.personId ?? null);
   const [search, setSearch] = useState('');
+  const inbox = useVoiceInbox(version);
+  const [naming, setNaming] = useState(false);
   useEffect(() => {
     if (!opened) return;
     setSelected(opened.personId);
+    setNaming(false);
     setSearch('');
     // A new `?person=` arriving matters, not a new object for the same one.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -94,7 +99,15 @@ export function PeopleDirectory({
         disabled={busy}
         act={act}
         selected={selected}
-        onSelect={setSelected}
+        onSelect={(personId) => {
+          setSelected(personId);
+          setNaming(false);
+        }}
+        voices={{
+          count: inbox.data?.groups.length ?? null,
+          open: naming,
+          onOpen: () => setNaming(true),
+        }}
         search={search}
         onSearch={setSearch}
         onAdd={() => setAdding(true)}
@@ -102,6 +115,15 @@ export function PeopleDirectory({
         created={created ?? (opened?.personId === selected ? opened : null)}
         notices={notices}
       />
+      {naming && inbox.data && (
+        <VoiceInbox
+          data={inbox.data}
+          failed={inbox.failed}
+          reload={inbox.reload}
+          disabled={busy}
+          act={act}
+        />
+      )}
       <ImportPeopleSheet
         open={importing}
         onOpenChange={setImporting}
@@ -120,6 +142,7 @@ export function PeopleDirectory({
           setImported(null);
           setCreated({ personId, name });
           setSelected(personId);
+          setNaming(false);
           setSearch('');
         }}
       />

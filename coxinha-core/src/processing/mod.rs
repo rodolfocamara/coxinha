@@ -7,7 +7,7 @@ mod alignment;
 mod control;
 pub use control::{ProcessingCancelled, ProcessingControl};
 mod levels;
-pub use levels::SpeakerLevel;
+pub use levels::{median, SpeakerLevel};
 mod persistence;
 mod publication;
 mod report;

@@ -17,6 +17,7 @@ vi.mock('./library', () => ({
     list: vi.fn(),
     detail: vi.fn(),
     audioUrl: vi.fn(),
+    voiceInbox: vi.fn(),
   },
 }));
 vi.mock('./voiceCuration', async (original) => ({

@@ -43,7 +43,7 @@ pub(super) enum RetentionAction {
 /// No sweep until the app hands over the saved policy.
 #[derive(Default)]
 pub(super) struct RetentionSlot {
-    policy: Option<Policy>,
+    pub(super) policy: Option<Policy>,
     last: Option<Instant>,
 }
 

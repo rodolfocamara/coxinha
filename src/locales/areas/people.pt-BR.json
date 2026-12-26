@@ -361,5 +361,27 @@
       "retry": "Tentar de novo"
     },
     "photoAlt": "Foto de {{name}}"
+  },
+  "voiceInbox": {
+    "title": "Vozes sem nome",
+    "intro": "Ouça e diga quem é. O nome vale para todas as gravações marcadas, e a voz fica memorizada.",
+    "recordings_one": "{{count}} gravação",
+    "recordings_other": "{{count}} gravações",
+    "alike": "Parecem a mesma voz. Ouça e desmarque a que não for.",
+    "speech": "{{minutes}} min de fala",
+    "speechShort": "menos de 1 min de fala",
+    "until": "áudio até {{date}}",
+    "kept": "áudio mantido",
+    "listen": "Ouvir {{title}}",
+    "stop": "Parar de ouvir",
+    "include": "Incluir {{title}}",
+    "confirm": "Confirmar",
+    "empty": "Nenhuma voz sem nome nas gravações que ainda têm áudio.",
+    "skipped_one": "Não consegui ler {{count}} gravação.",
+    "skipped_other": "Não consegui ler {{count}} gravações.",
+    "failed": "Não deu para atualizar a lista.",
+    "retry": "Tentar de novo",
+    "origin": "Confirmado(a) por você na lista de vozes sem nome",
+    "rowLabel": "Voz em {{title}}"
   }
 }

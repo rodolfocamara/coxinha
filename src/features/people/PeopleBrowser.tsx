@@ -25,6 +25,8 @@ type Props = {
   /** Just-created person, shown before its profile page is loaded. */
   created: { personId: string; name: string } | null;
   notices: React.ReactNode;
+  /** Spec 0149: the voices to name, shown instead of a person. */
+  voices?: { count: number | null; open: boolean; onOpen: () => void };
 };
 
 /**
@@ -43,6 +45,7 @@ export function PeopleBrowser({
   onImport,
   created,
   notices,
+  voices,
 }: Props) {
   const { t } = useTranslation();
   const k = (name: string) => t(`voiceCuration.${name}`);
@@ -99,9 +102,10 @@ export function PeopleBrowser({
 
   // List + detail: open the first person when nothing (valid) is selected.
   useEffect(() => {
-    if (query.loaded && !person && visible.length > 0) onSelect(visible[0].personId);
+    if (!voices?.open && query.loaded && !person && visible.length > 0)
+      onSelect(visible[0].personId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query.loaded, person, visible[0]?.personId]);
+  }, [voices?.open, query.loaded, person, visible[0]?.personId]);
 
   const empty = query.loaded && query.items.length === 0 && !query.more;
 
@@ -169,7 +173,7 @@ export function PeopleBrowser({
     <>
       <PeopleList
         people={visible}
-        selected={person?.personId ?? null}
+        selected={voices?.open ? null : (person?.personId ?? null)}
         onSelect={onSelect}
         summaries={rowSummaries}
         search={search}
@@ -180,8 +184,9 @@ export function PeopleBrowser({
         refreshing={disabled || query.loading}
         footer={footer}
         notices={notices}
+        voices={voices}
       />
-      {person ? (
+      {voices?.open ? null : person ? (
         <PersonDetail
           key={person.personId}
           person={person}

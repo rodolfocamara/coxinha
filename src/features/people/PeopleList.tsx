@@ -1,6 +1,6 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CalendarPlus, RefreshCw, Search, UserPlus } from 'lucide-react';
+import { AudioLines, CalendarPlus, RefreshCw, Search, UserPlus } from 'lucide-react';
 import { Button, Input } from '../../components/ui';
 import { PersonAvatar } from './personVisual';
 import type { PersonSummary } from './PersonDetail';
@@ -22,6 +22,7 @@ type Props = {
   /** Alerts, status lines and paging controls under the rows. */
   footer: ReactNode;
   notices: ReactNode;
+  voices?: { count: number | null; open: boolean; onOpen: () => void };
 };
 
 function RowMeta({ summary }: { summary: PersonSummary | undefined }) {
@@ -52,6 +53,7 @@ export function PeopleList({
   refreshing,
   footer,
   notices,
+  voices,
 }: Props) {
   const { t } = useTranslation();
   const rows = useRef<(HTMLButtonElement | null)[]>([]);
@@ -129,6 +131,21 @@ export function PeopleList({
           onChange={(event) => onSearch(event.target.value)}
         />
       </div>
+      {!!voices?.count && (
+        <button
+          type="button"
+          aria-current={voices.open ? 'true' : undefined}
+          className={
+            'mx-3.5 my-1.5 flex items-center gap-2 rounded-md border px-2.5 py-2 text-left text-ui font-medium transition-colors focus-visible:outline focus-visible:outline-ring ' +
+            (voices.open ? 'border-primary bg-secondary' : 'border-border hover:bg-card')
+          }
+          onClick={voices.onOpen}
+        >
+          <AudioLines size={14} aria-hidden="true" className="text-primary-ink" />
+          <span className="flex-1">{t('voiceInbox.title')}</span>
+          <span className="text-xs text-muted-foreground tabular-nums">{voices.count}</span>
+        </button>
+      )}
       {notices}
       <div className="min-h-0 flex-1 overflow-auto">
         {people.length > 0 && (

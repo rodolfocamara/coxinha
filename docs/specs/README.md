@@ -191,6 +191,7 @@ drift apart.
 | [0139](./0139-first-run-welcome.md)                                      | First run: a welcome on Today, setup in one click per step                                    |                                                                    |
 | [0140](./0140-board-agent-threads.md)                                    | The board shows which agent works on each activity                                            |                                                                    |
 | [0148](./0148-link-recordings-by-agenda-and-conversation.md)             | Recordings link themselves when the agenda and the conversation agree                         |                                                                    |
+| [0149](./0149-name-voices-across-recordings.md)                          | One list of unnamed voices across recordings, named once                                      |                                                                    |
 
 ## Template
 

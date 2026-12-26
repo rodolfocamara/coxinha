@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { library, type LibraryDetail } from '../meetings/library';
 import type { VoiceSample } from './usePersonSamples';
 
+type Playable = Pick<VoiceSample, 'sampleId' | 'meetingId' | 'track' | 'startMs' | 'endMs'>;
+
 /**
  * Plays one voice sample: the meeting's track audio between the sample's
  * start and end. Reads `library_detail` once per meeting to get the granted
@@ -25,7 +27,7 @@ export function useSamplePlayer() {
     setPlaying(null);
   }
 
-  async function play(sample: VoiceSample) {
+  async function play(sample: Playable) {
     stop();
     const mine = token.current;
     setFailed(null);
@@ -61,6 +63,6 @@ export function useSamplePlayer() {
   return {
     playing,
     failed,
-    toggle: (sample: VoiceSample) => (playing === sample.sampleId ? stop() : void play(sample)),
+    toggle: (sample: Playable) => (playing === sample.sampleId ? stop() : void play(sample)),
   };
 }

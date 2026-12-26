@@ -43,6 +43,7 @@ pub(super) enum VoiceAction {
     RememberAgain(String),
     Memory(String),
     Levels(String),
+    Inbox,
 }
 
 impl Worker {
@@ -150,6 +151,12 @@ impl Worker {
             }
             VoiceAction::Memory(person) => self.store.voice_memory(&person),
             VoiceAction::Levels(job) => Ok(json!(self.store.speaker_levels(&job)?)),
+            VoiceAction::Inbox => {
+                let policy = self.retention.policy.unwrap_or_default();
+                let mut inbox = json!(self.store.voice_inbox(policy)?);
+                inbox["people"] = json!(self.store.list_people()?);
+                Ok(inbox)
+            }
         }
     }
 }
@@ -220,6 +227,13 @@ pub async fn library_speaker_levels(
     job: String,
 ) -> Result<Value, String> {
     state.ask(Action::Voice(VoiceAction::Levels(job))).await
+}
+
+/// Spec 0149: unnamed voices of every recording that still has audio.
+#[tauri::command]
+#[specta::specta]
+pub async fn library_voice_inbox(state: State<'_, Library>) -> Result<Value, String> {
+    state.ask(Action::Voice(VoiceAction::Inbox)).await
 }
 
 #[cfg(test)]
