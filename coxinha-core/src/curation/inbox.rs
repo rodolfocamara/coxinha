@@ -140,7 +140,7 @@ impl InboxReader<'_> {
         });
         Ok(VoiceInbox { groups, skipped })
     }
-    fn unnamed_voices(
+    pub(super) fn unnamed_voices(
         &self,
         meeting: &str,
         title: &str,
@@ -183,8 +183,12 @@ impl InboxReader<'_> {
         } else {
             BTreeSet::new()
         };
-        let remove_after = retention::read_state(self.root, meeting)?
-            .remove_after(policy, retention::kept(self.root, meeting));
+        let state = retention::read_state(self.root, meeting)?;
+        // Removed while this scan ran.
+        if state.purged_at.is_some() {
+            return Ok(vec![]);
+        }
+        let remove_after = state.remove_after(policy, retention::kept(self.root, meeting));
         let mut stored = self.profiles.prepare(
             "SELECT space_json,vector_json FROM processed_candidate WHERE job_id=?1 AND turn_id=?2",
         )?;

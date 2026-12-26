@@ -44,7 +44,9 @@ export function VoiceInboxRow({
   const [text, setText] = useState('');
   const [picked, setPicked] = useState<Pick | null>(null);
   const [out, setOut] = useState<ReadonlySet<string>>(new Set());
-  const checked = voices.filter((v) => !out.has(voiceId(v)));
+  const several = voices.length > 1;
+  // Alone it has no checkbox, so an earlier uncheck no longer applies.
+  const checked = several ? voices.filter((v) => !out.has(voiceId(v))) : voices;
   const choices = personChoices(
     people,
     mergeParticipants(...checked.map((v) => invitees.get(v.meetingId) ?? []))
@@ -52,7 +54,6 @@ export function VoiceInboxRow({
   // A name typed as new may exist by now, after a confirmation that failed halfway.
   const choice = picked?.kind === 'person' ? picked : resolveTyped(choices, text);
   const ready = !disabled && !locked && checked.length > 0;
-  const several = voices.length > 1;
 
   const day = (date: Date) =>
     new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(date);

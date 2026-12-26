@@ -233,3 +233,29 @@ fn a_voice_always_spoken_over_is_still_listed() -> Result<()> {
     assert!(inbox.groups.iter().all(|g| g[0].end_ms > g[0].start_ms));
     Ok(())
 }
+
+#[test]
+fn audio_removed_during_the_scan_is_not_shown_as_kept() -> Result<()> {
+    let (_d, mut store, config) = empty()?;
+    let (id, _) = recorded(&mut store, &config, "one", &[("output", "a", [1., 0.], 8)])?;
+    let reader = InboxReader {
+        db: &store.db,
+        profiles: &store.profiles,
+        root: &store.root,
+    };
+    let voices = || reader.unnamed_voices(&id, "one", "", Policy::default());
+    assert_eq!(voices()?.len(), 1);
+    let state = retention::State {
+        purged_at: Some(1),
+        ..Default::default()
+    };
+    let outputs = store.root.join("raw").join(&id).join("outputs");
+    std::fs::create_dir_all(&outputs)?;
+    std::fs::write(
+        outputs.join(retention::STATE_FILE),
+        serde_json::to_vec(&state)?,
+    )?;
+    // Past the check on the list: the second read still sees the removal.
+    assert!(voices()?.is_empty());
+    Ok(())
+}

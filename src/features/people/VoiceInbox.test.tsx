@@ -189,3 +189,24 @@ it('stays reachable when no recording could be read', async () => {
   expect(await screen.findByText('Could not read 2 recordings.')).toBeInTheDocument();
   expect(screen.queryByText(/No unnamed voices/)).toBeNull();
 });
+
+it('can name the unchecked recording that is left alone', async () => {
+  const row = await open();
+  fireEvent.click(within(row).getByRole('checkbox', { name: 'Include Renamed roadmap' }));
+  type(row, 'ana prado');
+  confirm(row);
+  await waitFor(() =>
+    expect(screen.queryByRole('checkbox', { name: 'Include Weekly' })).toBeNull()
+  );
+  const left = screen.getByRole('group', { name: 'Voice in Renamed roadmap' });
+  type(left, 'ana prado');
+  await waitFor(() => expect(within(left).getByRole('button', { name: 'Confirm' })).toBeEnabled());
+  confirm(left);
+  await waitFor(() =>
+    expect(vi.mocked(library.confirmSpeaker).mock.calls.map(([job]) => job)).toEqual([
+      'j2',
+      'j3',
+      'j1',
+    ])
+  );
+});
