@@ -45,6 +45,18 @@ impl Library {
         )
         .await
     }
+    /// False when the session no longer holds `expected` (spec 0148).
+    pub(crate) async fn replace_session_if(
+        &self,
+        storage: &Arc<Storage>,
+        session: &str,
+        expected: NewSession,
+        input: NewSession,
+    ) -> Result<bool, String> {
+        let action = SessionAction::ReplaceIf(session.to_owned(), expected, input);
+        let done = mutate(self, storage, Action::Session(action)).await?;
+        Ok(done == Value::Bool(true))
+    }
     /// Same as `library_start_session`: the title comes from the session.
     pub(crate) async fn start_session(
         &self,

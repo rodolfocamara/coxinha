@@ -839,6 +839,25 @@ async libraryCalendarMatches() : Promise<Result<JsonValue, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Sessions linked without a question, for the peek to offer the undo.
+ */
+async libraryAutomaticLinks() : Promise<Result<string[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_automatic_links") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async libraryUndoAutomaticLink(sessionId: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("library_undo_automatic_link", { sessionId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async universalSearch(query: string, limit: number | null) : Promise<Result<JsonValue, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("universal_search", { query, limit }) };
@@ -1364,7 +1383,11 @@ export type Snapshot = { account: string | null; syncedAt: string | null; events
 /**
  * Outlook's master category list (spec 0103).
  */
-categories?: Category[]; categoryAccess?: CategoryAccess }
+categories?: Category[]; categoryAccess?: CategoryAccess;
+/**
+ * Spec 0148 P3: the last refresh needs a new sign-in. In memory only.
+ */
+needsReconnect?: boolean }
 export type SpeakerCounts = { named: number; unnamed: number }
 export type TagCount = { tag: string; count: number }
 export type TitleLlmSettings = { enabled: boolean; sshTarget: string; remotePort: number; model: string;

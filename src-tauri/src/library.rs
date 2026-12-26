@@ -340,6 +340,8 @@ mod absorb;
 pub(crate) use absorb::blank_note;
 mod auto;
 mod backlog;
+mod calendar_auto;
+pub use calendar_auto::*;
 mod calendar_match;
 pub use calendar_match::*;
 mod reconcile;

@@ -32,6 +32,7 @@ pub(super) fn save(app: &tauri::AppHandle, snapshot: &Snapshot) -> Result<(), St
         .map_err(|_| SAFE_ERROR)?;
     file.as_file().sync_all().map_err(|_| SAFE_ERROR)?;
     file.persist(path).map_err(|_| SAFE_ERROR)?;
+    RECONNECT.store(snapshot.needs_reconnect, Ordering::Relaxed);
     changed(app);
     Ok(())
 }

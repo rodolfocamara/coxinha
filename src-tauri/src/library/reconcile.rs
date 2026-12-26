@@ -1,7 +1,7 @@
 //! Spec 0119 P1: the agenda's repairs of spec 0115 (joining a recording into
 //! its prepared session, dating unscheduled recordings) run after every
 //! calendar refresh and once at startup, not only while the agenda is open.
-use super::calendar_match::{recordings, Recording};
+use super::calendar_match::{recordings, Decisions, Recording};
 use super::*;
 use crate::calendar::Event;
 use crate::storage::Storage;
@@ -9,7 +9,7 @@ use sessions::SessionAction;
 use std::sync::Arc;
 
 /// IPC and the background refresh may overlap; one pass at a time.
-static PASS: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+pub(super) static PASS: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
 /// Joins duplicates, dates recordings closed without a time, and returns the
 /// closed recordings for the calendar match proposals.
@@ -19,10 +19,17 @@ pub(super) async fn reconcile(
     events: &[Event],
 ) -> Result<Vec<Recording>, String> {
     let _pass = PASS.lock().await;
-    super::absorb::sweep(library, storage, events).await;
+    // The app keeps its settings files next to the library.
+    let data = library.root.parent().map(std::path::Path::to_path_buf);
+    let decisions: Decisions = data
+        .as_ref()
+        .map(|d| crate::settings_file::load(&d.join(super::calendar_match::DECISIONS)))
+        .unwrap_or_default();
+    // Joining retires a session, so an automatic link could not be undone.
+    super::absorb::sweep(library, storage, events, &decisions.applied).await;
     let sessions = library.session_list().await?;
     let root = library.root.clone();
-    let (recordings, sessions) =
+    let (mut recordings, sessions) =
         tauri::async_runtime::spawn_blocking(move || (recordings(&root, &sessions), sessions))
             .await
             .map_err(|e| e.to_string())?;
@@ -40,6 +47,13 @@ pub(super) async fn reconcile(
             if let Err(error) = library.ask(Action::Session(action)).await {
                 tracing::warn!("recording kept no agenda time: {error}");
             }
+        }
+    }
+    if let Some(data) = data {
+        let linked =
+            super::calendar_auto::link(library, storage, &data, events, &mut recordings).await;
+        if let Err(error) = linked {
+            tracing::warn!("recordings not linked to the agenda: {error}");
         }
     }
     Ok(recordings)

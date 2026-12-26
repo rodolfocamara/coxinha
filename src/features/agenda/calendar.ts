@@ -57,6 +57,8 @@ export type CalendarSnapshot = {
   events: CalendarEvent[];
   categories?: OutlookCategory[];
   categoryAccess?: CategoryAccess;
+  /** Spec 0148 P3: the background refresh needs a new sign-in. */
+  needsReconnect?: boolean;
 };
 /** Emitted whenever the backend rewrites or clears the Outlook cache. */
 export const CALENDAR_CHANGED = 'calendar-changed';

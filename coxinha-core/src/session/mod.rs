@@ -234,6 +234,24 @@ impl Store {
         )? == 1)
     }
 
+    /// Changes title and time only while they still equal `expected`, so an
+    /// edit made meanwhile always wins (spec 0148, single statement).
+    pub fn replace_if(&self, id: &str, expected: &NewSession, input: &NewSession) -> Result<bool> {
+        input.validate()?;
+        Ok(self.db.execute(
+            "UPDATE session SET title=?5,starts_at=?6,ends_at=?7 WHERE id=?1 AND title=?2 AND starts_at IS ?3 AND ends_at IS ?4",
+            params![
+                id,
+                expected.title,
+                expected.starts_at,
+                expected.ends_at,
+                input.title,
+                input.starts_at,
+                input.ends_at
+            ],
+        )? == 1)
+    }
+
     pub fn session(&self, id: &str) -> Result<Option<Session>> {
         Ok(self
             .db

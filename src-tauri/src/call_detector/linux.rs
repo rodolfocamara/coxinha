@@ -147,6 +147,16 @@ mod tests {
         json!({"corked":false,"properties":{"application.process.binary":binary,"application.process.id":pid.to_string(),"media.role":role}})
     }
     #[test]
+    fn every_detected_app_is_a_known_automatic_title() {
+        for binary in [
+            "teams", "zoom", "webex", "slack", "discord", "chrome", "chromium", "msedge",
+            "firefox", "brave", "opera",
+        ] {
+            let name = app(binary).unwrap().0;
+            assert!(super::super::APP_NAMES.contains(&name), "{name}");
+        }
+    }
+    #[test]
     fn binary_replaced_on_disk_still_detects_as_the_same_app() {
         let input = stream("chrome", 7, "");
         let output = stream("chrome (deleted)", 7, "");

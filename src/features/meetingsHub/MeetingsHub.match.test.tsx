@@ -175,3 +175,38 @@ it('moves the peek to the prepared session that took the recording', async () =>
   await waitFor(() => expect(grid().querySelector('[data-key="s:s-chrome"]')).toBeNull());
   expect(grid().querySelector('[data-key="s:s-prep"]')).toHaveAttribute('data-selected');
 });
+
+/** Spec 0148 P2. */
+it('says a recording was linked automatically and undoes it', async () => {
+  chromeRecording();
+  db.calendarMatches = [];
+  db.sessions = db.sessions.map((s) =>
+    s.id === 's-chrome'
+      ? { ...s, title: 'IT committee', starts_at: at(-2, 9), ends_at: at(-2, 11) }
+      : s
+  );
+  db.automaticLinks = ['s-chrome'];
+  renderAt('/meetings');
+  await waitFor(() => expect(grid().querySelector('[data-key="s:s-chrome"]')).not.toBeNull());
+  fireEvent.click(grid().querySelector('[data-key="s:s-chrome"]')!);
+  const peek = await screen.findByRole('complementary', { name: 'IT committee' });
+  expect(await within(peek).findByText('Linked automatically')).toBeInTheDocument();
+  fireEvent.click(within(peek).getByRole('button', { name: 'Undo the automatic calendar link' }));
+  await waitFor(() =>
+    expect(calledWith(db, 'library_undo_automatic_link')).toEqual([{ sessionId: 's-chrome' }])
+  );
+  await waitFor(() => expect(screen.queryByText('Linked automatically')).toBeNull());
+  expect(
+    await screen.findByRole('complementary', { name: 'Meeting in Google Chrome' })
+  ).toBeInTheDocument();
+});
+
+/** Spec 0148 P3. */
+it('says since when the calendar stopped when Outlook needs a new sign-in', async () => {
+  db.needsReconnect = true;
+  renderAt('/meetings');
+  const alert = await within(await findRail()).findByRole('alert');
+  expect(alert).toHaveTextContent('The calendar stopped updating on');
+  fireEvent.click(within(alert).getByRole('button', { name: 'Reconnect' }));
+  expect(await screen.findByRole('dialog')).toBeInTheDocument();
+});

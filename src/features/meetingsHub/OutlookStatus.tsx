@@ -4,6 +4,7 @@ import { CalendarDays, RefreshCw, RotateCw, Settings2 } from 'lucide-react';
 import { Button } from '../../components/ui';
 import type { OutlookConnection } from '../agenda/useOutlookConnection';
 import { clockTime } from './format';
+import { dayKey } from '../sessions/sessionDates';
 
 /** Outlook sync state and account entry, at the foot of the calendar rail. */
 export function OutlookStatus({
@@ -40,6 +41,22 @@ export function OutlookStatus({
         ]
       : []),
   ]);
+  const when = (date: Date) =>
+    dayKey(date) === dayKey(new Date())
+      ? clockTime(date, locale)
+      : new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(date);
+  // Spec 0148 P3: the agenda is still on screen, but it stopped.
+  if (connection.needsReconnect && synced && !connection.busy)
+    return (
+      <footer {...context} className="ch-outlook" data-stopped="" role="alert">
+        <span className="min-w-0 flex-1 text-warning">
+          {k('outlookStopped', { date: when(synced) })}
+        </span>
+        <Button variant="secondary" size="xs" onClick={onOpen}>
+          {k('outlookReconnectShort')}
+        </Button>
+      </footer>
+    );
   if (connection.error && !connection.busy)
     return (
       <footer {...context} className="ch-outlook" role="alert">
@@ -82,7 +99,7 @@ export function OutlookStatus({
     <footer {...context} className="ch-outlook">
       <span className="mh-dot" data-tone="info" aria-hidden="true" />
       <span className="min-w-0 flex-1 truncate">
-        {synced ? k('outlookSynced', { time: clockTime(synced, locale) }) : k('outlook')}
+        {synced ? k('outlookSynced', { time: when(synced) }) : k('outlook')}
       </span>
       <Button
         variant="ghost"

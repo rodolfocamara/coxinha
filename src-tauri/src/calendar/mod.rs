@@ -8,7 +8,10 @@ use sha2::{Digest, Sha256};
 use std::{
     io::{Read, Write},
     net::TcpListener,
-    sync::{Mutex, OnceLock},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Mutex, OnceLock,
+    },
     time::Instant,
 };
 use tauri::Manager;
@@ -46,6 +49,14 @@ pub struct Snapshot {
     pub categories: Vec<Category>,
     #[serde(default)]
     pub category_access: CategoryAccess,
+    /// Spec 0148 P3: the last refresh needs a new sign-in. In memory only.
+    #[serde(default)]
+    pub needs_reconnect: bool,
+}
+/// Whether Outlook refused the stored sign-in since the last good refresh.
+static RECONNECT: AtomicBool = AtomicBool::new(false);
+fn sign_in_expired(code: &str) -> bool {
+    matches!(code, "calendar.reconnect" | "calendar.accountChanged")
 }
 #[derive(Clone, Serialize, Deserialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
@@ -121,7 +132,12 @@ fn pending() -> &'static Mutex<Option<Pending>> {
 #[specta::specta]
 pub fn calendar_status(app: tauri::AppHandle) -> Result<Snapshot, String> {
     match std::fs::read(cache_path(&app)?) {
-        Ok(bytes) => serde_json::from_slice(&bytes).map_err(|_| "calendar.cacheInvalid".into()),
+        Ok(bytes) => serde_json::from_slice(&bytes)
+            .map(|snapshot| Snapshot {
+                needs_reconnect: RECONNECT.load(Ordering::Relaxed),
+                ..snapshot
+            })
+            .map_err(|_| "calendar.cacheInvalid".into()),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Snapshot::default()),
         Err(_) => Err("calendar.cacheRead".into()),
     }
@@ -311,6 +327,15 @@ pub async fn calendar_complete(app: tauri::AppHandle, id: String) -> Result<Snap
 #[tauri::command]
 #[specta::specta]
 pub async fn calendar_sync(app: tauri::AppHandle) -> Result<Snapshot, String> {
+    let result = sync(app.clone()).await;
+    let expired = result.as_ref().is_err_and(|code| sign_in_expired(code));
+    // Only the change is news: the refresh fails again every few minutes.
+    if expired && !RECONNECT.swap(true, Ordering::Relaxed) {
+        changed(&app);
+    }
+    result
+}
+async fn sync(app: tauri::AppHandle) -> Result<Snapshot, String> {
     let _operation = OPERATION.lock().await;
     let (c, tokens) = refresh(&app).await?;
     let mut snapshot = fetch(&tokens.access_token, None).await?;
@@ -346,6 +371,7 @@ pub async fn calendar_disconnect(app: tauri::AppHandle) -> Result<(), String> {
         if path.exists() {
             std::fs::remove_file(path).map_err(|_| SAFE_ERROR)?;
         }
+        RECONNECT.store(false, Ordering::Relaxed);
         changed(&app);
         Ok(())
     })

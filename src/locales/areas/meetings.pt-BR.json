@@ -55,6 +55,8 @@
     "outlookConnect": "Conectar Outlook",
     "outlookReconnect": "Reconectar Outlook",
     "outlookSynced": "Outlook · {{time}}",
+    "outlookStopped": "A agenda parou de atualizar em {{date}}",
+    "outlookReconnectShort": "Reconectar",
     "outlookSync": "Sincronizar Outlook agora",
     "outlookAccount": "Conta do Outlook",
     "outlookSheet": {
@@ -218,6 +220,12 @@
       "label": "título sugerido",
       "undo": "Desfazer",
       "source": "Sugerido por {{model}} em {{host}} a partir da transcrição"
+    },
+    "automaticLink": {
+      "linked": "Vínculo automático",
+      "undo": "Desfazer",
+      "undoName": "Desfazer o vínculo automático com a agenda",
+      "failed": "Não deu para desfazer. Tente de novo."
     },
     "calendarMatch": {
       "banner_one": "{{count}} gravação parece uma reunião da sua agenda.",

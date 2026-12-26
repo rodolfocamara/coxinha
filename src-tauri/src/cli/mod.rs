@@ -24,6 +24,7 @@ mod tests;
 use crate::items::{files, folder, links};
 use args::Args;
 use data::Session;
+pub(crate) use meetings::fold;
 use meetings::{Filters, Summary};
 use paths::Paths;
 use serde_json::{json, Value};

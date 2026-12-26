@@ -226,6 +226,7 @@ export function MeetingsHubRoute() {
           }}
           events={outlook.snapshot.events}
           matches={calendarMatches.matches}
+          automaticLinks={calendarMatches.automatic}
           onMatchResolved={calendarMatches.reload}
         />
       )}

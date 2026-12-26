@@ -57,3 +57,22 @@ it('re-reads the cached agenda in open views when the backend reports a change',
   hub.unmount();
   await waitFor(() => expect(handlers.size).toBe(0));
 });
+
+/** Spec 0148 P3. */
+it('drops the expired sign-in error once a later refresh works', async () => {
+  cache = { ...connected, needsReconnect: true };
+  vi.mocked(invoke).mockImplementation(async (cmd) => {
+    if (cmd === 'calendar_sync') throw 'calendar.reconnect';
+    return cmd === 'calendar_status' ? cache : undefined;
+  });
+  const hub = renderHook(() => useOutlookConnection());
+  await waitFor(() => expect(hub.result.current.needsReconnect).toBe(true));
+  await waitFor(() => expect(handlers.size).toBe(1));
+  act(() => hub.result.current.sync());
+  await waitFor(() => expect(hub.result.current.error).not.toBe(''));
+  cache = connected;
+  act(() => handlers.forEach((notify) => notify()));
+  await waitFor(() => expect(hub.result.current.error).toBe(''));
+  expect(hub.result.current.connected).toBe(true);
+  hub.unmount();
+});

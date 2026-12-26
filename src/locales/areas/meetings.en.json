@@ -55,6 +55,8 @@
     "outlookConnect": "Connect Outlook",
     "outlookReconnect": "Reconnect Outlook",
     "outlookSynced": "Outlook · {{time}}",
+    "outlookStopped": "The calendar stopped updating on {{date}}",
+    "outlookReconnectShort": "Reconnect",
     "outlookSync": "Sync Outlook now",
     "outlookAccount": "Outlook account",
     "outlookSheet": {
@@ -218,6 +220,12 @@
       "label": "suggested title",
       "undo": "Undo",
       "source": "Suggested by {{model}} on {{host}} from the transcript"
+    },
+    "automaticLink": {
+      "linked": "Linked automatically",
+      "undo": "Undo",
+      "undoName": "Undo the automatic calendar link",
+      "failed": "Could not undo. Try again."
     },
     "calendarMatch": {
       "banner_one": "{{count}} recording looks like a meeting on your calendar.",

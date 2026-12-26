@@ -111,10 +111,12 @@ export function PropAction({
   children,
   name,
   onClick,
+  disabled,
 }: {
   children: ReactNode;
   name: string;
   onClick: () => void;
+  disabled?: boolean;
 }) {
   return (
     <button
@@ -122,6 +124,7 @@ export function PropAction({
       className="ch-peek-link ch-prop-action"
       aria-label={name}
       title={name}
+      disabled={disabled}
       onClick={onClick}
     >
       {children}

@@ -29,6 +29,8 @@ export function useOutlookConnection({ onReset }: Options = {}) {
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
   const [needsReconnect, setNeedsReconnect] = useState(false);
+  /** The shown error is the expired sign-in, which a later sync settles. */
+  const expired = useRef(false);
   const [busy, setBusy] = useState(false);
   const [connecting, setConnecting] = useState(false);
   // Empty fields mean the built-in app registration (spec 0137).
@@ -39,7 +41,13 @@ export function useOutlookConnection({ onReset }: Options = {}) {
     calendar
       .status()
       .then((s) => {
-        if (active) setSnapshot(s);
+        if (!active) return;
+        setSnapshot(s);
+        setNeedsReconnect(!!s.needsReconnect);
+        if (!s.needsReconnect && expired.current) {
+          expired.current = false;
+          setError('');
+        }
       })
       .catch(() => {
         if (active) setError(t('outlook.loadError'));
@@ -52,14 +60,15 @@ export function useOutlookConnection({ onReset }: Options = {}) {
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
+    expired.current = false;
     setError('');
     try {
       await action();
     } catch (e) {
       if (mounted.current) {
         const code = e instanceof Error ? e.message : String(e);
-        if (code === 'calendar.reconnect' || code === 'calendar.accountChanged')
-          setNeedsReconnect(true);
+        expired.current = code === 'calendar.reconnect' || code === 'calendar.accountChanged';
+        if (expired.current) setNeedsReconnect(true);
         setError(t(code.startsWith('calendar.') ? code : 'calendar.failed'));
       }
     } finally {

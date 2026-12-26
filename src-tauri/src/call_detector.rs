@@ -16,6 +16,21 @@ mod episodes;
 #[cfg(target_os = "linux")]
 mod linux;
 
+/// Every name a detected call can carry in an automatic title.
+pub(crate) const APP_NAMES: &[&str] = &[
+    "Microsoft Teams",
+    "Zoom",
+    "Webex",
+    "Slack",
+    "Discord",
+    "Google Chrome",
+    "Chromium",
+    "Microsoft Edge",
+    "Firefox",
+    "Brave",
+    "Opera",
+];
+
 #[derive(Clone, Debug)]
 struct Candidate {
     pid: u32,

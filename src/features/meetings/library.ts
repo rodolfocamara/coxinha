@@ -217,6 +217,10 @@ export const library = {
   calendarMatches: () => invoke<CalendarMatch[]>('library_calendar_matches'),
   resolveCalendarMatch: (sessionId: string, eventId: string, accept: boolean) =>
     invoke<unknown>('library_resolve_calendar_match', { sessionId, eventId, accept }),
+  /** Spec 0148: sessions linked to their event without a question. */
+  automaticLinks: () => invoke<string[]>('library_automatic_links'),
+  undoAutomaticLink: (sessionId: string) =>
+    invoke<null>('library_undo_automatic_link', { sessionId }),
   process: (meetingId: string, config: ProcessingConfig) =>
     invoke<CaptureStatus>('library_process', { meetingId, config }),
   createPerson: (name: string, consentOrigin: string) =>
