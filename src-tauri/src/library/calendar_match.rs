@@ -40,6 +40,8 @@ pub(super) struct Linked {
     pub after: NewSession,
     /// Invitees that were not participants yet.
     pub added: Vec<Candidate>,
+    /// False from the save until the session holds the link.
+    pub written: bool,
 }
 
 fn instant(value: &str) -> Option<DateTime<Utc>> {

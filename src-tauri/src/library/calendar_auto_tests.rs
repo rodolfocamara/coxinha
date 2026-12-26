@@ -155,6 +155,7 @@ async fn linked() -> Fixture {
             before: session_input(&before).unwrap(),
             after: named_after(&e, SessionStatus::Completed),
             added: plan::invitees(&e),
+            written: true,
         },
     );
     crate::settings_file::save(&data.join(matching::DECISIONS), &decisions).unwrap();
@@ -326,6 +327,22 @@ async fn a_pass_links_only_what_the_conversation_confirms_and_never_twice() {
     assert_eq!(title(agreed.clone()).await, "Roadmap");
     assert_eq!(title(silent.clone()).await, "Meeting in Google Chrome");
 
+    // The owner types the old title back: the link is not made again.
+    let retitle = |title: &str| NewSession {
+        title: title.into(),
+        ..named_after(&events[0], SessionStatus::Planned)
+    };
+    library
+        .update_session(&storage, &agreed, retitle("Meeting in Google Chrome"))
+        .await
+        .unwrap();
+    link(&library, &storage, &data, &events, &mut recordings())
+        .await
+        .unwrap();
+    assert_eq!(title(agreed.clone()).await, "Meeting in Google Chrome");
+    let saved: Decisions = crate::settings_file::load(&data.join(matching::DECISIONS));
+    assert!(saved.applied[&agreed].written);
+
     undo(&library, &storage, &data.join(matching::DECISIONS), &agreed)
         .await
         .unwrap();
@@ -360,7 +377,11 @@ async fn undo_keeps_the_time_and_the_people_the_owner_changed_after_the_link() {
         .unwrap();
     let mut people = f.people().await;
     let extra = json!({ "name": "Carla", "email": null });
-    people.as_array_mut().unwrap().push(extra.clone());
+    let rows = people.as_array_mut().unwrap();
+    let bruno = rows.iter_mut().find(|p| p["name"] == "Bruno").unwrap();
+    bruno["name"] = json!("Bruno Sá");
+    let renamed = bruno.clone();
+    rows.push(extra.clone());
     f.library
         .set_participants(&f.meeting, people)
         .await
@@ -373,7 +394,7 @@ async fn undo_keeps_the_time_and_the_people_the_owner_changed_after_the_link() {
     assert_eq!(back["ends_at"], "2026-11-03T11:30:00Z");
     assert_eq!(
         f.people().await,
-        json!([{ "name": "Guest", "email": null }, extra])
+        json!([{ "name": "Guest", "email": null }, renamed, extra])
     );
     f.library.shutdown().await.unwrap();
 }
@@ -471,6 +492,7 @@ async fn a_failed_or_interrupted_link_leaves_the_recording_as_it_was() {
             before: session_input(&after).unwrap(),
             after: named_after(&events[0], SessionStatus::Planned),
             added: vec![],
+            written: false,
         },
     );
     crate::settings_file::save(&path, &decisions).unwrap();

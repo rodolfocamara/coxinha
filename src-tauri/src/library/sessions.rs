@@ -21,6 +21,7 @@ pub(super) enum SessionAction {
     ReplaceIf(String, NewSession, NewSession),
     /// Spec 0148: (meeting, people), read and written in one step.
     AddPeople(String, Vec<Candidate>),
+    /// Only rows still exactly as added: an edited one is the owner's.
     RemovePeople(String, Vec<Candidate>),
     /// Spec 0115 P3: (kept, retired).
     Absorb(String, String),
@@ -169,7 +170,11 @@ impl Worker {
                 self.edit_people(&meeting, |now| calendar_match::merge(now, people))
             }
             SessionAction::RemovePeople(meeting, people) => self.edit_people(&meeting, |now| {
-                let gone = |p: &Candidate| people.iter().any(|q| calendar_match::same_person(p, q));
+                let gone = |p: &Candidate| {
+                    people
+                        .iter()
+                        .any(|q| p.name == q.name && p.email == q.email)
+                };
                 now.into_iter().filter(|p| !gone(p)).collect()
             }),
             SessionAction::Absorb(keep, retired) => {

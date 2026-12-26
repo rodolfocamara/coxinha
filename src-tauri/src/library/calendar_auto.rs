@@ -172,7 +172,7 @@ pub(super) async fn link(
         .iter()
         .filter(|r| {
             let linked = decisions.applied.get(&r.session);
-            linked.is_some_and(|l| l.before.title == r.title && l.after.title != r.title)
+            linked.is_some_and(|l| !l.written && l.before.title == r.title)
         })
         .map(|r| r.session.clone())
         .collect();
@@ -235,6 +235,7 @@ pub(super) async fn link(
             before,
             after,
             added: matching::merge(existing, plan::invitees(&event)).split_off(known),
+            written: false,
         };
         // Saved first: a link without its way back must not exist.
         decisions
@@ -242,7 +243,13 @@ pub(super) async fn link(
             .insert(recording.session.clone(), linked.clone());
         crate::settings_file::save(&path, &decisions)?;
         match write(library, storage, &recording.session, &linked).await {
-            Ok(true) => recording.title = linked.after.title,
+            Ok(true) => {
+                recording.title = linked.after.title;
+                if let Some(link) = decisions.applied.get_mut(&recording.session) {
+                    link.written = true;
+                }
+                crate::settings_file::save(&path, &decisions)?;
+            }
             Ok(false) => {
                 decisions.applied.remove(&recording.session);
                 crate::settings_file::save(&path, &decisions)?;
