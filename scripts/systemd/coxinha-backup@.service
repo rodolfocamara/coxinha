@@ -1,0 +1,15 @@
+[Unit]
+Description=Verified Coxinha backup (%i)
+StartLimitIntervalSec=6h
+StartLimitBurst=6
+
+[Service]
+Type=oneshot
+UMask=0077
+Nice=15
+IOSchedulingClass=idle
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=-%h/.config/coxinha-backup/settings
+ExecStart=%h/.local/bin/coxinha-backup %i
+Restart=on-failure
+RestartSec=30min

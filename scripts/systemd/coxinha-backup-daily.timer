@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the daily Coxinha backup
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+Unit=coxinha-backup@daily.service
+
+[Install]
+WantedBy=timers.target
