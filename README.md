@@ -183,6 +183,11 @@ binary must be built on Windows (WebView2, WASAPI). Workflow:
 - [CONTRIBUTING.md](./CONTRIBUTING.md) — branch, commit, and PR conventions
 - [CLAUDE.md](./CLAUDE.md) — minimum context for Claude Code
 
+## Linux backups
+
+[Back up and restore the meeting library and vault](docs/backup.md)
+with a local snapshot and optional encrypted weekly archives.
+
 ## License
 
 MIT — see [LICENSE](./LICENSE).
