@@ -2,6 +2,7 @@ import contextlib
 import os
 from pathlib import Path
 import shutil
+import socket
 import sqlite3
 import subprocess
 import tarfile
@@ -32,7 +33,16 @@ class BackupTests(unittest.TestCase):
         self.db.commit()
         self.board = backup.VAULT / ".coxinha/board.json"
         self.audio = backup.LIB / "raw/example/mic.wav"
-        for path in [self.board, self.audio, backup.VAULT / ".coxinha/index.db",
+        self.prefs = backup.APP / "localstorage/app.localstorage"
+        for store in (backup.INDEX, self.prefs):
+            (self.live / store).parent.mkdir(parents=True, exist_ok=True)
+            conn = sqlite3.connect(self.live / store)
+            self.addCleanup(conn.close)
+            conn.execute("PRAGMA journal_mode=WAL")
+            conn.execute("CREATE TABLE data(value TEXT)")
+            conn.execute("INSERT INTO data VALUES ('committed')")
+            conn.commit()
+        for path in [self.board, self.audio, backup.APP / "recorder.enabled",
                      backup.VAULT / "notes/example.md", backup.APP / "auto-record.json"]:
             (self.live / path).parent.mkdir(parents=True, exist_ok=True)
             (self.live / path).write_bytes(b"example")
@@ -43,7 +53,11 @@ class BackupTests(unittest.TestCase):
     def test_online_restore_and_rotation(self):
         first = self.save()
         self.assertEqual(backup.verify(first), 1)
-        self.assertFalse((first / backup.VAULT / ".coxinha/index.db").exists())
+        for store in (backup.INDEX, self.prefs):
+            with backup.database(first / store, immutable=True) as conn:
+                self.assertEqual(conn.execute("SELECT * FROM data").fetchall(), [("committed",)])
+            self.assertFalse((first / (str(store) + "-wal")).exists())
+        self.assertTrue((first / backup.APP / "recorder.enabled").is_file())
         self.assertTrue((first / self.audio).is_file())
         (self.live / self.board).write_text("changed")
         self.assertEqual((first / self.board).read_bytes(), b"example")
@@ -58,6 +72,23 @@ class BackupTests(unittest.TestCase):
         (second / self.audio).write_text("changed")
         with self.assertRaises(ValueError):
             backup.verify(second)
+
+    def test_recorder_endpoint_is_runtime_only(self):
+        endpoint = self.live / backup.RECORDER_SOCKET
+        with socket.socket(socket.AF_UNIX) as recorder:
+            recorder.bind(str(endpoint))
+            first = self.save()
+            self.assertFalse((first / backup.RECORDER_SOCKET).exists())
+            self.assertTrue(endpoint.is_socket())
+            with socket.socket(socket.AF_UNIX) as other:
+                other.bind(str(self.live / "vault/other.sock"))
+                with self.assertRaises(backup.Rejected):
+                    self.save(2)
+        (self.live / "vault/other.sock").unlink()
+        endpoint.unlink()
+        endpoint.symlink_to(self.live / self.board)
+        with self.assertRaises(backup.Rejected):
+            self.save(2)
 
     def test_capture_and_changes_keep_prior(self):
         first = self.save()
@@ -137,6 +168,9 @@ class BackupTests(unittest.TestCase):
             backup.restore(file, dest, self.key)
             self.assertEqual((dest / self.audio).exists(), bool(i))
             self.assertTrue((dest / self.board).is_file())
+            if i:
+                self.assertEqual((dest / backup.MANIFEST).read_bytes(),
+                                 (src / backup.MANIFEST).read_bytes())
         files[0].write_bytes(files[0].read_bytes()[:-1])
         with self.assertRaises((ValueError, EOFError, tarfile.ReadError)):
             backup.restore(files[0], self.local / "damaged", self.key)

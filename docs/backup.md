@@ -9,9 +9,9 @@ encrypted removable or network storage. Run as the profile owner.
 | Location under the profile | Policy |
 | --- | --- |
 | `data/br.dev.coxinha.app/meeting-library` | Both canonical SQLite stores, private profiles, manifests, remaining audio, transcripts, corrections, retention state and outputs |
-| `vault` | Markdown, attachments, Workspace, links, memory and configuration |
-| App preferences | Auto-record, calendar matches, calendar cache and week context |
-| Rebuildable note index, locks, logs, browser storage and OS keyring | Excluded. Sign in again after migration. |
+| `vault` | Markdown, attachments, Workspace, links, memory, configuration and the SQLite note index |
+| Other app data | Preferences, app local storage, calendar cache, delivery marker and week context |
+| Recorder socket, locks, logs, browser caches, cookies and OS keyring | Excluded. Sign in again after migration. |
 | Build directories, previous executables and application state | Outside the profile. Never target these with backup retention. |
 
 Use the directory containing both `data` and `vault` as the profile.
@@ -35,9 +35,9 @@ systemctl --user enable --now coxinha-backup-daily.timer
 
 At 03:30 local time the service publishes one private generation under
 `~/.local/share/coxinha-backups/latest`. It uses SQLite online backup,
-checks for changes across both databases and files, then restores the
-candidate into an isolated directory. A successful check covers both
-SQLite integrity checks, the meeting count and every file digest. A
+checks for changes across all databases and files, then restores the
+candidate into an isolated directory. A successful check covers every
+SQLite integrity check, the meeting count and every file digest. A
 recording, changing data or missing stores abort the run. A lower meeting
 count or disappearance of the board or raw directory blocks rotation.
 After an intentional reduction, retain the old backup separately and
@@ -62,7 +62,7 @@ age-keygen -o ~/.config/coxinha-backup/identity
 cat > ~/.config/coxinha-backup/settings <<'SETTINGS'
 COXINHA_BACKUP_MOUNT=/mnt/backup
 COXINHA_BACKUP_FOLDER=archives/coxinha
-COXINHA_BACKUP_AUDIO=0
+COXINHA_BACKUP_AUDIO=1
 SETTINGS
 systemctl --user start coxinha-backup@weekly.service
 systemctl --user enable --now coxinha-backup-weekly.timer
@@ -77,10 +77,12 @@ two successful archives are kept. The local ledger tracks only archives
 created by this installation. Keep the same mount, folder and key for
 each retention series. Changing destinations may leave older archives.
 
-The default compresses the archive and excludes audio tracks by extension. Manifests, voice profiles,
-text, attachments and other private metadata remain sensitive. To include
-recordings set `COXINHA_BACKUP_AUDIO=1`. Archives are independent. Existing
-archives keep their original policy.
+The example explicitly enables a complete copy. With `COXINHA_BACKUP_AUDIO=1`
+the encrypted archive must restore exactly the local snapshot, including
+every remaining recording. Compression is lossless. Omit the setting or
+use `0` to exclude audio by extension. Existing archives keep their
+original policy. Voice profiles, notes and metadata remain sensitive
+even without recordings.
 
 Timers catch up after the next user login. Failed jobs retry every 30
 minutes up to six starts in six hours. Inspect the journal for a verified
@@ -105,7 +107,7 @@ coxinha-backup restore --source "$ARCHIVE" --key "$IDENTITY" --to ~/restore-week
 Only use the result after the command exits successfully. Verify the expected
 meeting count and inspect the notes. To recover, keep the old profile,
 quit the desktop when idle and point the launcher at the restored copy.
-Use Settings → Storage → Rebuild index to index the restored Markdown.
+For older snapshots without the note index, use Settings → Storage → Rebuild index.
 Check the board and meeting list before resuming scheduled backups.
 An archive without audio restores text and metadata but cannot replay
 or retranscribe missing tracks.

@@ -10,13 +10,17 @@ See [ADR 0032](../architecture/decisions/0032-verified-backup.md).
   open or closed. Refuse active capture, changing sources or missing stores.
   Never pause capture or require a desktop restart.
 - Back up the closed library, both canonical SQLite databases including WAL
-  transactions, notes, board, metadata and preferences. Exclude rebuildable
-  search data, credentials, browser state, builds and logs.
+  transactions, notes, board, metadata, note index and app preferences.
+  Snapshot the optional SQLite stores online too. Exclude OS credentials,
+  browser caches, runtime locks, the recorder socket, builds and logs.
+  An idle recorder can keep its socket open. Reject other unexpected links
+  and special files.
 - Keep one verified local generation including remaining audio. Use copy on
   write when available. Only rotate after a successful isolated restore,
   matching file hashes, SQLite integrity checks and meeting counts.
 - A separate weekly job encrypts a fresh snapshot on an explicitly mounted
-  destination. Exclude audio by default. Keep two verified generations.
+  destination. With audio enabled, restore the complete local file set
+  without filtering by extension. Keep two verified generations.
   Skip an absent mount without creating a local substitute.
 - Restore into a new directory only. Reject damage, unexpected paths and
   links. Report counts without titles, identities or note contents.

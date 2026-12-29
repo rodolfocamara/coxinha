@@ -25,8 +25,12 @@ LIB = APP / "meeting-library"
 DB = LIB / "meetings.db"
 PROFILES = LIB / "private/profiles.db"
 VAULT = Path("vault")
-SETTINGS = ("auto-record.json", "calendar-matches.json", "week-context.json",
-            "outlook-cache.json")
+INDEX = VAULT / ".coxinha/index.db"
+RECORDER_SOCKET = LIB / "private/recorder-v1.sock"
+RUNTIME = {"logs", "CacheStorage", "WebKitCache", "mediakeys", "storage",
+           "hsts-storage.sqlite", "hsts-storage.sqlite-wal", "hsts-storage.sqlite-shm",
+           "hsts-storage.sqlite-journal", "cookies.sqlite", "cookies.sqlite-wal",
+           "cookies.sqlite-shm", "cookies.sqlite-journal"}
 MANIFEST = "coxinha-backup.json"
 NAME = r"coxinha-v1-\d{8}T\d{12}Z-[a-f0-9]{12}"
 HOME = Path.home()
@@ -50,43 +54,47 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def walk(root):
+def walk(root, *, live=None):
     for path in root.iterdir():
+        if live and root == live / APP and path.name in RUNTIME:
+            continue
         mode = path.lstat().st_mode
+        if live and path == live / RECORDER_SOCKET and stat.S_ISSOCK(mode):
+            continue
         if stat.S_ISDIR(mode):
-            yield from walk(path)
+            yield from walk(path, live=live)
         else:
             require(stat.S_ISREG(mode), "unsupported file or link")
             yield path
 
 
+def store_paths(paths):
+    stores = {DB, PROFILES}
+    for path in paths:
+        if path == INDEX or (path.parent == APP / "localstorage" and
+                             path.suffix == ".localstorage"):
+            stores.add(path)
+    return stores
+
+
 def inventory(profile):
-    result = {}
-    sqlite_files = {Path(str(db) + suffix) for db in (DB, PROFILES)
-                    for suffix in ("", "-wal", "-shm", "-journal")}
     for folder in (APP.parent, APP, LIB, LIB / "private", VAULT):
         require(stat.S_ISDIR((profile / folder).lstat().st_mode), "missing or linked directory")
-    for folder in (LIB, VAULT):
-        for file in walk(profile / folder):
-            path = file.relative_to(profile)
-            if path.parent == VAULT / ".coxinha" and path.name in (
-                "index.db", "index.db-wal", "index.db-shm", "index.db-journal"
-            ):
-                continue
-            if path.is_relative_to(VAULT / ".coxinha/logs"):
-                continue
-            if path in sqlite_files:
-                continue
-            if path in (LIB / "library.lock", LIB / "private/recorder.lock"):
-                continue
-            if path.suffix == ".lock" and path.is_relative_to(VAULT / ".coxinha"):
-                continue
-            result[path] = stamp(file)
-    for name in SETTINGS:
-        if os.path.lexists(profile / APP / name):
-            result[APP / name] = stamp(profile / APP / name)
+    paths = {f.relative_to(profile) for folder in (APP, VAULT)
+             for f in walk(profile / folder, live=profile)}
+    stores = store_paths(paths)
+    skip = {LIB / "library.lock", LIB / "private/recorder.lock"}
+    for db in stores:
+        skip.update(Path(str(db) + suffix) for suffix in ("", "-wal", "-shm", "-journal"))
+    result = {}
+    for path in paths - skip:
+        if path.is_relative_to(VAULT / ".coxinha/logs"):
+            continue
+        if path.suffix == ".lock" and path.is_relative_to(VAULT / ".coxinha"):
+            continue
+        result[path] = stamp(profile / path)
     require(any(p.is_relative_to(VAULT) for p in result), "empty vault")
-    return result
+    return result, stores
 
 
 def stamp(path):
@@ -128,18 +136,18 @@ def capture(profile, out):
         if time.monotonic() > deadline:
             raise Retry("database busy")
 
-    files = inventory(profile)
-    with database(profile / DB) as meetings, database(profile / PROFILES) as people:
-        stores = {DB: meetings, PROFILES: people}
+    files, paths = inventory(profile)
+    with contextlib.ExitStack() as stack:
+        stores = {p: stack.enter_context(database(profile / p)) for p in paths}
         versions = [(version(db), stamp(profile / p)[:2]) for p, db in stores.items()]
-        total = counts(meetings)
+        total = counts(stores[DB])
         for path, db in stores.items():
             (out / path).parent.mkdir(parents=True, exist_ok=True)
             with contextlib.closing(sqlite3.connect(out / path)) as dest:
                 db.backup(dest, pages=256, progress=progress)
         for path in files:
             clone(profile / path, out / path)
-        if (files != inventory(profile) or
+        if ((files, paths) != inventory(profile) or
                 versions != [(version(db), stamp(profile / p)[:2]) for p, db in stores.items()]):
             raise Retry("source changed")
     return total
@@ -154,13 +162,13 @@ def manifest(root, total):
 
 def verify(root):
     report = json.loads((root / MANIFEST).read_bytes())
-    for path in (DB, PROFILES):
+    for path in store_paths(p.relative_to(root) for p in walk(root)):
         with database(root / path, immutable=True) as db:
             require(db.execute("PRAGMA integrity_check").fetchall() == [("ok",)],
                     "database integrity failure")
             if path == DB:
                 total = counts(db)
-            else:
+            elif path == PROFILES:
                 db.execute("SELECT count(*) FROM person")
     require(manifest(root, total) == report, "restore mismatch")
     return total
@@ -177,7 +185,10 @@ def restore(source, target, key, expected=None):
     if expected is not None:
         require(json.loads((target / MANIFEST).read_bytes()) == expected, "wrong generation")
     total = verify(target)
-    print(f"Restore verified: {total} meetings, both databases OK, file hashes OK", flush=True)
+    paths = [Path(p) for p in json.loads((target / MANIFEST).read_bytes())["sha256"]]
+    tracks = sum(p.suffix.lower() == ".wav" for p in paths)
+    print(f"Restore verified: {total} meetings, {tracks} WAV files, "
+          f"{len(store_paths(paths))} databases OK, {len(paths)} file hashes OK", flush=True)
 
 
 def sync_dir(directory):
@@ -238,15 +249,14 @@ def weekly(source, root, destination, key, audio):
             p: h for p, h in report["sha256"].items()
             if Path(p).suffix.lower() not in (".wav", ".pcm", ".flac", ".ogg", ".mp3", ".m4a", ".opus")
         }
-    suffix = ".tar.age" if audio else ".tar.gz.age"
-    final = destination / (source.name + suffix)
+    final = destination / (source.name + ".tar.gz.age")
     temp = final.with_suffix(".partial")
     require(not os.path.lexists(final), "archive exists")
     ledger = root / "weekly.json"
     history = json.loads(ledger.read_bytes()) if ledger.exists() else []
     with temp.open("xb") as stream:
         try:
-            pack(source, report, MANIFEST, key, stream, compress=not audio)
+            pack(source, report, MANIFEST, key, stream)
             os.fsync(stream.fileno())
             with tempfile.TemporaryDirectory(dir=root) as tmp:
                 restore(temp, Path(tmp) / "restore", key, report)

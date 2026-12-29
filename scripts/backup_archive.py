@@ -44,7 +44,7 @@ def mounted_destination(mount, folder):
         yield Path(f"/proc/self/fd/{fd}")
 
 
-def pack(source, report, name, key, stream, compress):
+def pack(source, report, name, key, stream):
     if key.lstat().st_mode & 0o077 or not stat.S_ISREG(key.lstat().st_mode):
         raise ValueError("recovery identity must be private")
     recipient = subprocess.check_output(["age-keygen", "-y", key], stderr=subprocess.DEVNULL)
@@ -52,10 +52,9 @@ def pack(source, report, name, key, stream, compress):
     with subprocess.Popen(args, stdin=subprocess.PIPE, stdout=stream,
                           stderr=subprocess.DEVNULL) as proc:
         with contextlib.ExitStack() as stack:
-            output = stack.enter_context(proc.stdin)
-            if compress:
-                output = stack.enter_context(gzip.GzipFile(
-                    fileobj=output, mode="wb", compresslevel=1))
+            stack.enter_context(proc.stdin)
+            output = stack.enter_context(gzip.GzipFile(
+                fileobj=proc.stdin, mode="wb", compresslevel=1))
             tar = stack.enter_context(tarfile.open(fileobj=output, mode="w|"))
             data = json.dumps(report).encode()
             header = tarfile.TarInfo(name)
